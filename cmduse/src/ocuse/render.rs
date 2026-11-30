@@ -504,6 +504,27 @@ pub fn render_dashboard(
             }
         }
         out.push('\n');
+
+        // The meter above is the month, with its own reset. These are only the
+        // shorter windows behind it, each with the reset the endpoint gave it —
+        // printing the month again here would say the same thing twice.
+        // Information, not explanation: no bars, no pace, no footnotes.
+        let windows = crate::render::windows_line(&[
+            (
+                "5h",
+                format!("{}%", given_pct(account.rolling.percent)),
+                crate::render::reset_countdown(account.rolling.reset_ms(), report.now_ms),
+            ),
+            (
+                "wk",
+                format!("{}%", given_pct(account.weekly.percent)),
+                crate::render::reset_countdown(account.weekly.reset_ms(), report.now_ms),
+            ),
+        ]);
+        for piece in crate::wrap_line(&ink.dim_on(windows), width) {
+            out.push_str(&piece);
+            out.push('\n');
+        }
     }
 
     // `totals.month.cost` is the all-model period spend; a row's own spend is
@@ -3442,9 +3463,10 @@ mod tests {
         );
         assert!(!row.contains("console"), "{row}");
         assert!(!row.contains(" now"), "{row}");
-        // One console percent in the headline, one local percent in the row,
-        // and no third figure anywhere else.
-        assert_eq!(text.matches('%').count(), 2, "{text}");
+        // One console percent in the headline, one in each of the two shorter
+        // window cells, and one local percent in the row. The month is the
+        // headline, not a third cell. No other figure is invented.
+        assert_eq!(text.matches('%').count(), 4, "{text}");
     }
 
     /// A free model prints its spend and no percentage, no dash columns.
@@ -3484,6 +3506,62 @@ mod tests {
         }
         // The baked seed is itself the one environmental warning in tests.
         assert!(text.contains("catalogue: baked seed"), "{text}");
+    }
+
+    /// The meter is one number; the shorter windows behind it are still
+    /// information, not noise. The month is the headline, so it is absent here,
+    /// and the per-model table keeps only `SPEND LIMIT LOCAL` — no per-model 5H/WK.
+    #[test]
+    fn the_default_dashboard_shows_all_three_windows() {
+        let text = render_dashboard(&report_with_account(), 10, false, None);
+        let windows = text
+            .lines()
+            .find(|line| line.starts_with("5h ") && line.contains(" · wk "))
+            .expect("one compact windows line");
+        for label in ["5h ", " · wk "] {
+            assert!(windows.contains(label), "{label} missing from {windows}");
+        }
+        assert_eq!(windows.matches("(reset").count(), 2, "{windows}");
+        assert!(!windows.contains("mo "), "month repeated: {windows}");
+        let header = text
+            .lines()
+            .find(|line| line.starts_with("MODEL"))
+            .expect("the table header");
+        assert_eq!(
+            header.split_whitespace().collect::<Vec<_>>(),
+            vec!["MODEL", "SPEND", "LIMIT", "LOCAL"],
+            "{header}"
+        );
+    }
+
+    /// The endpoint hands back three different instants; none may be replaced
+    /// with the month's reset or with a locally cut `now - window` estimate.
+    #[test]
+    fn each_window_carries_its_own_reset() {
+        let text = render_dashboard(&report_with_account(), 10, false, None);
+        let windows = text
+            .lines()
+            .find(|line| line.starts_with("5h "))
+            .expect("the windows line");
+        // 2027-01-15T08:00Z now: rolling 12:31 is 4h31m away, weekly Monday is
+        // 2d16h away, monthly anniversary is 31d away.
+        for reset in ["5h 5% (reset 4h 31m)", "wk 59% (reset 2d 16h)"] {
+            assert!(windows.contains(reset), "{reset} missing from {windows}");
+        }
+    }
+
+    /// The month is the headline: one figure, one reset, no second cell.
+    #[test]
+    fn the_month_is_rendered_once_with_its_reset() {
+        let text = render_dashboard(&report_with_account(), 10, false, None);
+        let month = text
+            .lines()
+            .find(|line| line.contains("of limit used"))
+            .expect("the month headline");
+        assert!(month.starts_with("29% of limit used"), "{month}");
+        assert!(month.contains("resets in 31d 0h"), "{month}");
+        assert_eq!(text.matches("31d 0h").count(), 1, "one month reset: {text}");
+        assert!(!text.contains("mo 29%"), "month printed twice: {text}");
     }
 
     /// `--verbose` is the compatibility escape hatch: the original full

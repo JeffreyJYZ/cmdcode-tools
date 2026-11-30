@@ -213,7 +213,7 @@ fn dashboard_report() -> crate::oduse::window::Report {
 
 #[test]
 fn the_account_meter_leads_and_is_the_only_headline_percentage() {
-    let text = render::render_dashboard(&dashboard_report(), 10, false);
+    let text = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
     let lines: Vec<&str> = text.lines().collect();
     assert!(lines[0].starts_with("OpenDesign · "), "{text}");
     assert!(
@@ -224,7 +224,7 @@ fn the_account_meter_leads_and_is_the_only_headline_percentage() {
     assert_eq!(text.matches("credits used").count(), 1, "{text}");
     // With no snapshot there is no meter, so dollars are printed instead of a
     // percentage that has no denominator.
-    let local = render::render_dashboard(&live_report(), 10, false);
+    let local = render::render_dashboard(&live_report(), &plan("go"), 10, false);
     assert!(
         local
             .lines()
@@ -236,8 +236,110 @@ fn the_account_meter_leads_and_is_the_only_headline_percentage() {
 }
 
 #[test]
+fn the_default_dashboard_shows_its_published_windows() {
+    let text = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
+    // The snapshot's 5-hour meter owns the headline, so only the local 7-day
+    // cut and the month remain below it. The month carries the period end; the
+    // rolling 7-day cut carries no reset to invent.
+    let windows = text
+        .lines()
+        .find(|line| line.starts_with("wk ") && line.contains(" · mo "))
+        .expect("one compact windows line");
+    assert_eq!(windows.matches("(reset").count(), 1, "{windows}");
+    assert!(!windows.contains("5h "), "headline repeated: {windows}");
+    assert!(!text.contains("LIMIT"), "{text}");
+    assert!(!text.contains("LOCAL"), "{text}");
+}
+
+#[test]
+fn the_month_is_rendered_once_with_its_reset() {
+    // With no meter the month is the headline, with its own reset, and never a
+    // second cell on the windows line.
+    let text = render::render_dashboard(&live_report(), &plan("go"), 10, false);
+    let month = text.lines().nth(1).expect("the month headline").to_string();
+    assert!(
+        month.contains("credits this month (local estimate)"),
+        "{month}"
+    );
+    assert_eq!(
+        text.matches(" · mo ").count(),
+        0,
+        "month printed twice: {text}"
+    );
+    let metered = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
+    let lines: Vec<&str> = metered.lines().collect();
+    assert!(lines[1].contains("5-hour credits used"), "{metered}");
+    assert!(lines[1].contains("resets in"), "{metered}");
+}
+
+#[test]
+fn a_window_without_a_reading_prints_nothing() {
+    // Rows older than five hours and seven days but inside the month: the two
+    // short windows have no reading, so no `0%` stands in for a measurement.
+    let mut report = report(&[row(
+        NOW_MS - 10 * 86_400_000,
+        "deepseek-v4.1-flash",
+        30_892,
+        147,
+    )]);
+    report.snapshot = None;
+    let text = render::render_dashboard(&report, &plan("go"), 10, false);
+    assert!(
+        text.contains("credits this month (local estimate)"),
+        "{text}"
+    );
+    for gone in ["5h ", "wk ", "mo ", "0%", "(reset"] {
+        assert!(!text.contains(gone), "unfounded {gone}: {text}");
+    }
+}
+
+#[test]
+fn a_local_window_says_it_is_local_once() {
+    let text = render::render_dashboard(&live_report(), &plan("go"), 10, false);
+    let windows = text
+        .lines()
+        .find(|line| line.starts_with("5h ") && line.contains(" · wk "))
+        .expect("the local windows line");
+    assert_eq!(
+        windows.matches("(local estimate)").count(),
+        1,
+        "one marker for the line: {windows}"
+    );
+    assert!(!windows.contains("(reset"), "no invented reset: {windows}");
+}
+
+#[test]
+fn no_window_is_shown_that_the_source_does_not_publish() {
+    // Plus publishes a 7-day cap and no 5-hour one; a plan that does not
+    // throttle on a 5-hour basis must not get a 5-hour cell or a footnote.
+    let mut report = live_report();
+    report.snapshot = Some(crate::oduse::snapshot::Snapshot {
+        windows: vec![crate::oduse::snapshot::Window {
+            kind: "7d".into(),
+            remaining_credits: 40_000.0,
+            limit_credits: 50_000.0,
+            window_start: None,
+            resets_at: Some("2027-01-22T08:00:00.000Z".into()),
+        }],
+        ..Default::default()
+    });
+    let text = render::render_dashboard(&report, &plan("plus"), 10, false);
+    for gone in ["5h ", "five-hour", "no 5-hour"] {
+        assert!(!text.contains(gone), "{gone} printed for Plus: {text}");
+    }
+    // The snapshot's 7-day meter owns the headline; only the month is left on
+    // the windows line, with the period end.
+    assert!(
+        text.lines().nth(1).unwrap().contains("weekly credits used"),
+        "{text}"
+    );
+    let windows = text.lines().nth(2).expect("the windows line");
+    assert!(windows.starts_with("mo "), "{windows}");
+}
+
+#[test]
 fn local_rows_sit_under_a_column_that_names_them() {
-    let text = render::render_dashboard(&dashboard_report(), 10, false);
+    let text = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
     assert!(text.contains("MODEL SPEND\n"), "{text}");
     let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
     assert!(row.starts_with("deepseek-v4.1-flash $"), "{row}");
@@ -247,7 +349,7 @@ fn local_rows_sit_under_a_column_that_names_them() {
 
 #[test]
 fn no_explanatory_footnote_in_the_default_dashboard() {
-    let text = render::render_dashboard(&dashboard_report(), 10, false);
+    let text = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
     for gone in [
         "caps are per model class",
         "LIMIT and LOCAL",
@@ -266,7 +368,7 @@ fn a_long_model_id_is_not_clipped() {
     let mut report = dashboard_report();
     let id = format!("{}-flash", "x".repeat(90));
     report.models[0].id = id.clone();
-    let text = render::render_dashboard(&report, 10, false);
+    let text = render::render_dashboard(&report, &plan("go"), 10, false);
     let wrapped = crate::wrap_text(&text, Some(30));
     assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
 }

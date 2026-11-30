@@ -715,9 +715,51 @@ fn no_local_rows_print_no_table_and_no_footnote() {
         spend: 0.004,
     }];
     let text = render_dashboard(&s, false);
-    assert_eq!(text.lines().count(), 2, "{text}");
+    // Header, authoritative figure, and the one windows line — no table.
+    assert_eq!(text.lines().count(), 3, "{text}");
     assert!(!text.contains("MODEL"), "{text}");
     assert!(!text.contains("$0.00"), "{text}");
+}
+
+#[test]
+fn the_default_dashboard_shows_five_hour_weekly_and_monthly_windows() {
+    let text = render_dashboard(&dashboard_fixture(), false);
+    let windows = text
+        .lines()
+        .find(|line| line.starts_with("5h ") && line.contains(" · wk "))
+        .expect("one compact windows line");
+    for label in ["5h ", " · wk "] {
+        assert!(windows.contains(label), "{label} missing from {windows}");
+    }
+    assert_eq!(windows.matches("(reset").count(), 2, "{windows}");
+    assert!(windows.contains("5h 19.9%"), "{windows}");
+    assert!(windows.contains("wk 8.0%"), "{windows}");
+    // The 5-hour window already hit its reset; the weekly has its own boundary
+    // from the account API. The month is the headline, not a third cell.
+    assert!(windows.contains("5h 19.9% (reset now)"), "{windows}");
+    assert!(windows.contains("wk 8.0% (reset 6d 7h)"), "{windows}");
+    assert!(!windows.contains("mo "), "month repeated: {windows}");
+}
+
+#[test]
+fn the_month_is_rendered_once_with_its_reset() {
+    let text = render_dashboard(&dashboard_fixture(), false);
+    let month = text
+        .lines()
+        .find(|line| line.contains("monthly credits used"))
+        .expect("the month headline");
+    assert!(month.contains("resets in"), "{month}");
+    assert!(
+        !text.contains("12.2%"),
+        "the month's share is not published here"
+    );
+    assert!(month.contains("resets in 13d 5h"), "{month}");
+    assert_eq!(text.matches("13d 5h").count(), 1, "one month reset: {text}");
+    assert_eq!(
+        text.lines().filter(|l| l.contains("mo ")).count(),
+        0,
+        "{text}"
+    );
 }
 
 #[test]

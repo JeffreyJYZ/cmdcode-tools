@@ -340,7 +340,10 @@ The default frame is deliberately short.  One header line names the plan and
 the period's end date; the next line is the account API's own monthly credit
 pool \(em used dollars from remaining credits against the published cap, with
 its reset \(em and is the only headline figure.  No console percentage exists
-here, so none is invented.  Only columns the source can fill are printed.  A
+here, so none is invented.  One dim line below carries only the shorter windows
+\(em 5\-hour and weekly, each with \fBits own\fR reset instant from the account
+API.  The month is the headline and is never repeated.  Only columns the source
+can fill are printed.  A
 table appears only when this machine actually recorded model spend; its header
 is \fIMODEL SPEND (local sessions)\fR and a row whose spend rounds to $0.00 is
 omitted.  A gap between the account total and local spend prints both figures
@@ -975,7 +978,10 @@ Anything else exits 2.
 The default dashboard ranks figures by what they are.  One header line names
 the billing period and its end date; the next line is the console's own meter
 alone, \fIN% of limit used\fR with its reset, the vendor's figure that gates and
-the only unqualified percentage.  Everything priced from local turns is
+the only unqualified percentage.  One dim line below carries only the shorter
+windows \(em \fI5h N% (reset T) . wk N% (reset T)\fR \(em each with the
+endpoint's own reset instant.  The month is that headline, so it is never
+printed a second time.  Everything priced from local turns is
 reference: one line per model that spent, with its spend, published limit and
 a share under a \fILOCAL\fR column that names it.  The endpoint publishes no
 per\-model meter, so none is invented.  A model with no published limit prints
@@ -1167,8 +1173,12 @@ comes from \fB\-\-plan\fR or the catalogue default, and no profile is
 resolved.
 .SS arkuse data and windows
 The default dashboard leads with the control plane's own monthly percentage,
-\fIN% of limit used\fR with its reset, once and unqualified.  The rows below
-are this machine's AFP.  Only columns the source can fill are printed: ARK
+\fIN% of limit used\fR with its reset, once and unqualified.  One dim line below
+carries only the shorter windows the control plane published \(em 5\-hour and
+weekly, plus daily only for a workload that has one \(em each with its own
+reset; the month is the headline.  No profile means no meters and no windows
+line \(em the existing \fIusage API:\fR line names the reason once.  The rows
+below are this machine's AFP.  Only columns the source can fill are printed: ARK
 caps the plan, not a model, so there is no per\-model \fILIMIT\fR/\fILOCAL\fR
 block and no footnote explaining one, and no account\-vs\-local gap line
 either.  Without a meter the headline prints AFP as a named local estimate,
@@ -1342,8 +1352,15 @@ As in \fBocuse\fR.
 The default dashboard leads with the account's own 5\-hour window when a
 session cookie answered, \fIN% of 5\-hour credits used\fR with its reset; with
 no per\-window meter the line prints this store's monthly credits in dollars
-as a named local estimate, never a fabricated percentage.  Rows show local
-credits under \fISPEND\fR.  Only columns the source can fill are printed: caps
+as a named local estimate, never a fabricated percentage.  One dim line below
+carries only the shorter windows the plan publishes \(em a 5\-hour cell only on
+a plan with a 5\-hour cap, and a 7\-day cell every plan has.  A window with no
+reading prints nothing, never \fI0%\fR; a snapshot meter carries its own reset
+and a local cut carries none, with one \fI(local estimate)\fR marker for the
+whole line.  The month is the headline when no meter answered and is never
+repeated.  A plan without a 5\-hour window gets no cell and no footnote.
+Rows show local credits under
+\fISPEND\fR.  Only columns the source can fill are printed: caps
 are per model class, so there is no per\-model \fILIMIT\fR/\fILOCAL\fR block
 and no footnote explaining one, and no account\-vs\-local gap line either.
 \fB\-\-verbose\fR restores the full layout byte\-for\-byte.

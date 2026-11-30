@@ -220,6 +220,33 @@ pub fn window_line(
     )
 }
 
+/// One compact windows line: every window the source publishes, each labelled,
+/// each with its own reset when the source gave one. The caller owns the labels
+/// and the percentages' precision; no slot is filled with a guessed window or a
+/// derived reset. `5h 3% (reset 2h 31m) · wk 59% (reset 3d)` is the register.
+pub fn windows_line(parts: &[(&str, String, Option<String>)]) -> String {
+    parts
+        .iter()
+        .map(|(label, pct, reset)| match reset {
+            Some(reset) => format!("{label} {pct} (reset {reset})"),
+            None => format!("{label} {pct}"),
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// Countdown to a reset instant in epoch ms from a clock in epoch ms. A window
+/// already past its reset reads `now`, not a clamped zero and not a guessed
+/// next boundary.
+pub fn reset_countdown(reset_ms: Option<i64>, now_ms: i64) -> Option<String> {
+    let secs = (reset_ms? - now_ms).max(0) / 1000;
+    Some(if secs > 0 {
+        cmduse_core::duration(secs as u64)
+    } else {
+        "now".into()
+    })
+}
+
 /// One local model row for the compact dashboard. The Account API has no
 /// per-model dimension, so these come from this machine's sessions; no limit is
 /// published for one, so the `LIMIT`/`LOCAL` cells stay blank.
@@ -274,22 +301,29 @@ pub fn render_dashboard(s: &Snapshot, colour: bool) -> String {
     // figure. No server publishes a percentage here, so none is invented: the
     // used dollar pair comes from the API's remaining credits against the
     // plan's published cap, under a name that says exactly what it is.
+    let period_end_ms = s
+        .sub
+        .current_period_end
+        .as_deref()
+        .and_then(cmduse_core::dates::parse_iso_utc)
+        .map(|ms| ms as i64);
+    let cap = plan_monthly_cap(&s.sub.plan_id).filter(|cap| *cap > 0.0);
     if let Some(why) = &s.err {
         out.push_str(&paint(format!("usage API: {why}"), colour, DIM));
         out.push('\n');
-    } else if let Some(cap) = plan_monthly_cap(&s.sub.plan_id).filter(|cap| *cap > 0.0) {
+    } else if let Some(cap) = cap {
         let used = (cap - s.credits.credits.monthly_credits).max(0.0);
         let mut head = format!(
             "{} of {} monthly credits used (account)",
             money(used),
             money(cap)
         );
-        if let Some(secs) = s.sub.current_period_end.as_deref().and_then(|end| {
-            cmduse_core::dates::parse_iso_utc(end)
-                .map(|ms| ((ms / 1000.0) as i64 - s.now as i64).max(0) as u64)
-        }) {
+        if let Some(secs) = period_end_ms.map(|at| (at - s.now as i64 * 1000).max(0) / 1000) {
             if secs > 0 {
-                head.push_str(&format!(" · resets in {}", cmduse_core::duration(secs)));
+                head.push_str(&format!(
+                    " · resets in {}",
+                    cmduse_core::duration(secs as u64)
+                ));
             }
         }
         out.push_str(&paint(head, colour, CYAN));
@@ -306,6 +340,32 @@ pub fn render_dashboard(s: &Snapshot, colour: bool) -> String {
             CYAN,
         ));
         out.push('\n');
+    }
+
+    // The shorter windows behind the headline. The month already owns the line
+    // above with its own reset, so repeating it here would print one figure
+    // twice. A failed account call leaves stale windows unprinted rather than
+    // dressing them up as current. No bars, no pace and no explanation of absent
+    // windows.
+    if s.err.is_none() {
+        let now_ms = s.now as i64 * 1000;
+        let mut parts: Vec<(&str, String, Option<String>)> = Vec::new();
+        for (label, window) in [
+            ("5h", &s.credits.window_limits.five_hour),
+            ("wk", &s.credits.window_limits.weekly),
+        ] {
+            if let Some(window) = window.as_ref().filter(|w| w.cap > 0.0) {
+                parts.push((
+                    label,
+                    cmduse_core::pct(window.used, window.cap),
+                    reset_countdown(window.reset_at.map(|at| at as i64), now_ms),
+                ));
+            }
+        }
+        if !parts.is_empty() {
+            out.push_str(&paint(windows_line(&parts), colour, DIM));
+            out.push('\n');
+        }
     }
 
     // The account API has no per-model dimension, so this table is this

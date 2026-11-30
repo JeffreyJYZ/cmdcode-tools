@@ -20,6 +20,7 @@ cargo install cmd-usage              # any platform with Rust
 ```text
 Command Code · GOAT, ends 2026-09-27
 $10.56 of $70.00 monthly credits used (account) · resets in 22d 9h
+5h 19.9% (reset 2h 22m) · wk 8.0% (reset 6d 7h)
 
 MODEL SPEND (local sessions)
 deepseek-v4.1-flash $10.20
@@ -29,12 +30,17 @@ glm-5.3 $0.36
 The default ranks figures by what they are. The headline is the account API's
 own monthly credit pool: used dollars from remaining credits against the plan's
 published cap, with its reset. No console percentage exists on this endpoint,
-so none is invented. The only columns printed are ones this source can fill; a
-table appears only when this machine recorded model spend, and its header names
-the source. A gap between the account total and local spend is printed with
-both figures and attributed only to usage outside this store (another harness
-or machine) — this source has no per-model limits that could move.
-`cmduse -1 --verbose` restores the full window/gauge/pace frame byte-for-byte.
+so none is invented. One dim line below carries only the shorter windows the
+source publishes — 5-hour and weekly here, each with **its own** reset instant
+from the account API. The month already owns the headline with its reset, so it
+is never printed again. A window with no reading is absent without a footnote.
+The only columns printed are ones
+this source can fill; a table appears only when this machine recorded model
+spend, and its header names the source. A gap between the account total and
+local spend is printed with both figures and attributed only to usage outside
+this store (another harness or machine) — this source has no per-model limits
+that could move. `cmduse -1 --verbose` restores the full window/gauge/pace frame
+byte-for-byte.
 
 ## Usage
 
@@ -236,7 +242,7 @@ ocuse statusline [--json]         # compact one-liner, or its numbers as JSON
 ocuse mcp                    # MCP stdio server (usage/plans/models/daily/hourly/session/model)
 ```
 
-The dashboard's default is deliberately short and ranks the numbers by what they are. One header line names the billing period and its end date; the next line is the console's own meter alone — `89% of limit used · resets in 13d 5h` — the vendor's figure that actually gates and the only unqualified percentage. Everything computed from the local store is reference: one line per model that spent, with its spend, published limit and a share under a `LOCAL` column that says what it is. The endpoint publishes no per-model meter, so none is invented. Models with no published limit show spend and leave limit/local blank. Only real warnings get a dim line: a baked/stale catalogue, a cap change inside the period, or a usage-API error. `--verbose` restores the original full layout byte-for-byte (window rows, TOP 3, bars, pace, both percentages and the column legends) and is shared by all four binaries. A gap between the console's figure and this store's spend is printed as a discrepancy with both numbers, never diagnosed as a cap change from the gap alone; only a change the store actually sampled is stated as fact.
+The dashboard's default is deliberately short and ranks the numbers by what they are. One header line names the billing period and its end date; the next line is the console's own meter alone — `89% of limit used · resets in 13d 5h` — the vendor's figure that actually gates and the only unqualified percentage. One dim line below carries only the shorter windows — `5h 3% (reset 2h 31m) · wk 59% (reset 3d)` — each with the endpoint's own reset instant; the month is the headline already, with its own reset, and is never printed twice. Everything computed from the local store is reference: one line per model that spent, with its spend, published limit and a share under a `LOCAL` column that says what it is. The endpoint publishes no per-model meter, so none is invented. Models with no published limit show spend and leave limit/local blank. Only real warnings get a dim line: a baked/stale catalogue, a cap change inside the period, or a usage-API error. `--verbose` restores the original full layout byte-for-byte (window rows, TOP 3, bars, pace, both percentages and the column legends) and is shared by all four binaries. A gap between the console's figure and this store's spend is printed as a discrepancy with both numbers, never diagnosed as a cap change from the gap alone; only a change the store actually sampled is stated as fact.
 
 Two upstream facts shape it: OpenCode Go **does** have a usage API (the console's own source), and Go's allowance is **per model** — each model has a monthly dollar limit with windows of 5h = 20%, weekly = 50%, monthly = 100%. So `ocuse` reads **`GET https://opencode.ai/zen/go/v1/usage`** with the Go key (`OCUSE_API_KEY`, `OPENCODE_API_KEY`, else the live credential opencode itself is using — `credential` in `opencode.db`, which is where v2 and `/connect` write it, with the legacy `~/.local/share/opencode/auth.json` as the fallback for a v1 install) for the three account meters — `rolling` (5-hour), `weekly`, `monthly`, each a percent and a reset instant, exactly what `opencode.ai/console` prints — and reports its own local usage from `opencode.db` (providers `opencode-go` and `opencode`, which record real `cost`) against a catalogue of token rates and per-model limits for everything the endpoint cannot give: the per-model table, `daily`/`hourly`/`session`, tokens. That catalogue is **fetched live** from `GET https://opencode.ai/zen/go/v1/models` (no key; 8s timeout, one retry on a transport fault), cached 6h under `~/.cache/cmduse/` (`CMDUSE_CACHE_DIR` moves it, `--cache 30s|15m|6h|1d|0` sets the TTL, `0` disabling the cache), and only falls back to the copy baked into the binary from `core/zen.json` (regenerated with `bun scripts/extract-zen.ts`) when the endpoint and the cache both fail — `--no-catalog` forces that baked copy for offline use. Which one answered is never silent: the dashboard's `catalogue:` line, `-1 --json`'s `catalog` object, `statusline --json`'s `catalogSource`/`catalogAt`/`catalogAgeSecs`, the `{catalog}` statusline placeholder and the headers of `plans`/`models` all name `live`, `cache, 3h old` or `builtin`, with the fetch/generation time and, on a fallback, why the fetch failed. The endpoint carries the plan allowances too (`go.monthly_usage`, so every plan it publishes is listed, `go-teams` included), the token rates, the peak multiplier and model membership; each plan's $/month price and the 5h/weekly/monthly window split are the docs' and stay from the baked copy, as does the Zen pay-as-you-go table (a second endpoint). The endpoint's figures win wherever both exist, because the server's windows are not reproducible locally: its 5-hour window is a _block_ that resets at its own instant, its week is anchored to Monday 00:00 UTC, its month is the subscription anniversary, and it meters with its own price basis (fitted from real rows, opencode's recorded `cost` sits below it). The local half is not opencode's store alone: `pi` (`~/.pi/agent/sessions`) and `dsh` (`~/.dsh/sessions`, zstd-compressed) run on `opencode-go` too and record a provider, model and token count per call, so their rows are read and counted, and the header names every client it read (`from …/opencode.db + pi, dsh`); both are opt-out-free and additive — override the roots with `PI_SESSIONS_DIR` / `DSH_SESSIONS_DIR`, and `--json` carries the list as `clients`. No key, no network, or `--no-api` leaves the windows as a **local estimate**, and the dashboard labels them that way. Go comes in **three plans** — Go ($10/mo), Go Plus ($40/mo) and Go Teams ($20/member/mo, 2-member minimum) — that share the token prices but grant different per-model limits; neither the store nor the endpoint names your plan, so `ocuse` selects it with `--plan go|go-plus|go-teams` (default `go`). `ocuse models` lists that catalogue for the plan (`--gated` keeps only the models the plan grants); `ocuse models --json` is one object per line, like `cmduse models --json`.
 
@@ -269,7 +275,11 @@ arkuse mcp                   # MCP stdio server (usage/plans/models/daily/hourly
 
 The default dashboard puts the control plane's own monthly percentage on the
 line under the header (`53% of limit used · resets in …`), unqualified and only
-once. The rows below are this machine's AFP. Only columns this source can fill
+once. One dim line below carries only the shorter windows the control plane
+published — 5h and weekly, plus the daily one only for a workload that has it —
+each with its own reset instant; the month stays in the headline. With no
+arkcli profile there are no meters, so no windows line: the `usage API:` line
+below names the missing profile once. The rows below are this machine's AFP. Only columns this source can fill
 are printed: ARK caps the plan, not a model, so there is no per-model
 `LIMIT`/`LOCAL` block and no footnote explaining one, and no account-vs-local
 gap line either. `--verbose` restores the original full frame byte-for-byte.
@@ -306,8 +316,15 @@ oduse mcp                    # MCP stdio server (usage/plans/models/daily/hourly
 The default dashboard leads with the account's own 5-hour window when a session
 cookie answered (`16.3% of 5-hour credits used · resets in …`); without one there
 is no per-window meter, so the line prints this store's monthly credits in
-dollars as a named local estimate — never a fabricated percentage. Rows show
-local credits under `SPEND`. Only columns the source can fill are printed: caps
+dollars as a named local estimate — never a fabricated percentage. One dim line
+below carries only the shorter windows the plan publishes: a 5-hour cell only
+on a plan with a 5-hour cap (Go), and a 7-day cell every plan has. A window with
+no reading — no store rows inside it — prints nothing, not `0%`. A snapshot
+meter carries its own server reset; a local cut carries none, and one
+`(local estimate)` marker covers the whole line. The month is the headline when
+no meter answered, with the period end, and is never repeated. A plan with no
+5-hour window gets no such cell and no footnote about it. Rows show local
+credits under `SPEND`. Only columns the source can fill are printed: caps
 are per model class, so there is no per-model `LIMIT`/`LOCAL` block and no
 footnote explaining one, and no account-vs-local gap line either. `--verbose`
 restores the original full frame byte-for-byte.

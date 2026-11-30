@@ -41,7 +41,7 @@ pub fn render_text(
     if VERBOSE.load(Ordering::Relaxed) {
         render_verbose(report, plan, db_path, rows, colour, bar_width)
     } else {
-        render_dashboard(report, rows, colour)
+        render_dashboard(report, plan, rows, colour)
     }
 }
 
@@ -62,7 +62,7 @@ fn pct_label(value: f64) -> String {
 /// meter. Only columns the source can fill are printed: caps are per model
 /// class here, so there is no per-model `LIMIT`/`LOCAL` to show and no footnote
 /// explaining their absence. Single spaces let `wrap_text` wrap a long id.
-pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
+pub fn render_dashboard(report: &Report, plan: &Plan, rows: usize, colour: bool) -> String {
     let ink = Ink::new(colour);
     let mut out = String::from("OpenDesign");
     if !report.period_label.is_empty() {
@@ -77,6 +77,12 @@ pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
         .snapshot
         .as_ref()
         .and_then(|snapshot| snapshot.five_hour().or_else(|| snapshot.weekly()));
+    // The 5-hour or 7-day meter that owns the headline also owns its reset.
+    // With no answer the month is the headline instead, so the windows line
+    // below must not print it a second time.
+    let headline_kind = window
+        .filter(|w| w.left_pct().is_some())
+        .map(|w| w.kind.as_str());
     match window {
         Some(window) if window.left_pct().is_some() => {
             let used = 100.0 - window.left_pct().unwrap_or(0.0);
@@ -103,6 +109,88 @@ pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
         ))),
     }
     out.push('\n');
+
+    // A window appears only when the source gave a reading. A snapshot meter's
+    // `leftPct` is one; a local cut is one only when rows actually fell inside
+    // it — no rows means no percentage, not `0%`. Only Go has a 5-hour cap, so
+    // the other plans get no such cell and no footnote about it. The snapshot's
+    // resets win when a cookie answered; the local cuts are rolling and carry
+    // no reset to invent. Local windows carry one marker for the whole line.
+    let snapshot_reset = |at: Option<&str>| {
+        crate::render::reset_countdown(
+            at.and_then(cmduse_core::dates::parse_iso_utc)
+                .map(|ms| ms as i64),
+            report.now_ms,
+        )
+    };
+    let pct_of = |used: f64, cap: f64| format!("{}%", pct_label(used / cap * 100.0));
+    let mut parts: Vec<(&str, String, Option<String>)> = Vec::new();
+    let mut local_line = false;
+    let five_cap = window::window_caps(&report.models, plan, Span::FiveHour)
+        .chosen
+        .five_hour_usd;
+    if headline_kind != Some("5h") {
+        if let Some(window) = report
+            .snapshot
+            .as_ref()
+            .and_then(|s| s.five_hour())
+            .filter(|w| w.left_pct().is_some())
+        {
+            let left = window.left_pct().unwrap_or(0.0);
+            parts.push((
+                "5h",
+                pct_of(100.0 - left, 100.0),
+                snapshot_reset(window.resets_at.as_deref()),
+            ));
+        } else if let Some(cap) = five_cap.filter(|cap| *cap > 0.0) {
+            if report.five_hour.requests > 0 {
+                parts.push(("5h", pct_of(report.five_hour.credits, cap), None));
+                local_line = true;
+            }
+        }
+    }
+    let week_cap = window::window_caps(&report.models, plan, Span::Weekly)
+        .chosen
+        .weekly_usd;
+    if headline_kind != Some("7d") {
+        if let Some(window) = report
+            .snapshot
+            .as_ref()
+            .and_then(|s| s.weekly())
+            .filter(|w| w.left_pct().is_some())
+        {
+            let left = window.left_pct().unwrap_or(0.0);
+            parts.push((
+                "wk",
+                pct_of(100.0 - left, 100.0),
+                snapshot_reset(window.resets_at.as_deref()),
+            ));
+        } else if let Some(cap) = week_cap.filter(|cap| *cap > 0.0) {
+            if report.weekly.requests > 0 {
+                parts.push(("wk", pct_of(report.weekly.credits, cap), None));
+                local_line = true;
+            }
+        }
+    }
+    let month_cap = window::window_caps(&report.models, plan, Span::Month)
+        .chosen
+        .monthly_usd;
+    if headline_kind.is_some() && month_cap > 0.0 && report.month.requests > 0 {
+        parts.push((
+            "mo",
+            pct_of(report.month.credits, month_cap),
+            crate::render::reset_countdown(report.period_end_ms, report.now_ms),
+        ));
+        local_line = true;
+    }
+    if !parts.is_empty() {
+        let mut line = crate::render::windows_line(&parts);
+        if local_line {
+            line.push_str(" (local estimate)");
+        }
+        out.push_str(&ink.dim_on(line));
+        out.push('\n');
+    }
 
     let models: Vec<&crate::oduse::window::ModelUsage> = report
         .models
