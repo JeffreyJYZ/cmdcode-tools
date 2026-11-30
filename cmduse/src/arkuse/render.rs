@@ -472,6 +472,32 @@ pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
                 }
             }
             out.push_str(&head);
+            out.push('\n');
+
+            // The month is the headline above, with its reset. The line below is
+            // only the shorter windows: 5-hour and weekly for every workload,
+            // daily only for media/Harness, each with its own reset.
+            let countdown = |meter: &crate::arkuse::api::Meter| {
+                crate::render::reset_countdown(meter.reset_ms(), report.now_ms)
+            };
+            let mut parts: Vec<(&str, String, Option<String>)> = vec![(
+                "5h",
+                format!("{}%", given_pct(account.five_hour.percent)),
+                countdown(&account.five_hour),
+            )];
+            if let Some(daily) = &account.daily {
+                parts.push((
+                    "day",
+                    format!("{}%", given_pct(daily.percent)),
+                    countdown(daily),
+                ));
+            }
+            parts.push((
+                "wk",
+                format!("{}%", given_pct(account.weekly.percent)),
+                countdown(&account.weekly),
+            ));
+            out.push_str(&ink.dim_on(crate::render::windows_line(&parts)));
         }
         None => out.push_str(&ink.cyan_on(format!(
             "{} AFP this month (local estimate)",
@@ -2246,6 +2272,71 @@ mod tests {
         assert!(lines[1].starts_with("53% of limit used"), "{text}");
         assert!(lines[1].contains("resets in"), "{text}");
         assert_eq!(text.matches("of limit used").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn the_default_dashboard_shows_five_hour_weekly_and_monthly_windows() {
+        let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
+        let windows = text
+            .lines()
+            .find(|line| line.starts_with("5h ") && line.contains(" · wk "))
+            .expect("one compact windows line");
+        for label in ["5h ", " · wk "] {
+            assert!(windows.contains(label), "{label} missing from {windows}");
+        }
+        assert_eq!(windows.matches("(reset").count(), 1, "{windows}");
+        assert!(!windows.contains("mo "), "month repeated: {windows}");
+        // A text-only workload carries no daily meter, so no `day` cell.
+        assert!(!windows.contains("day "), "{windows}");
+    }
+
+    #[test]
+    fn the_month_is_rendered_once_with_its_reset() {
+        let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
+        let month = text
+            .lines()
+            .find(|line| line.contains("of limit used"))
+            .expect("the month headline");
+        assert!(month.starts_with("53% of limit used"), "{month}");
+        assert!(month.contains("resets in"), "{month}");
+        assert!(!text.contains("mo 53%"), "month printed twice: {text}");
+    }
+
+    /// No arkcli profile means no meters at all. The existing dim `usage API:`
+    /// line names the missing profile, so a second apology or invented windows
+    /// would only repeat it.
+    #[test]
+    fn arkuse_prints_no_windows_without_a_profile() {
+        let mut report = report();
+        report.account_error = Some("no agent-plan arkcli profile".into());
+        let text = render_dashboard(&report, 10, false);
+        let lines: Vec<&str> = text.lines().collect();
+        assert!(
+            lines[1].contains("AFP this month (local estimate)"),
+            "{text}"
+        );
+        assert!(!text.contains("(reset"), "no reset without a meter: {text}");
+        for label in ["5h ", "wk ", "mo ", "day "] {
+            assert!(!text.contains(label), "invented window {label}: {text}");
+        }
+        assert_eq!(
+            text.matches("usage API: no agent-plan arkcli profile")
+                .count(),
+            1,
+            "one reason, not two apologies: {text}"
+        );
+    }
+
+    #[test]
+    fn the_daily_window_appears_only_when_the_control_plane_publishes_it() {
+        let mut account = dashboard_account();
+        account.daily = Some(meter(500.0, 50_000.0, Some("2027-01-16T00:00:00+08:00")));
+        let text = render_dashboard(&metered_account(&account), 10, false);
+        let windows = text
+            .lines()
+            .find(|line| line.starts_with("5h "))
+            .expect("the windows line");
+        assert!(windows.contains(" · day 1% ("), "{windows}");
     }
 
     #[test]
