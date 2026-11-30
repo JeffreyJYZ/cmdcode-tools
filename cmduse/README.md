@@ -18,29 +18,30 @@ cargo install cmd-usage              # any platform with Rust
 ## Quick start
 
 ```text
-Command Code Usage · GOAT · active
-Period ends 2026-09-27
+Command Code · GOAT, ends 2026-09-27
+$10.56 of $70.00 monthly credits used (account) · resets in 22d 9h
 
-Credits $59.12 / $70.00 monthly · $0.00 purchased · $0.00 free
-
-Usage windows
- Monthly   15.1% ━━╱╱╱╱╱╱╱╱  $10.56 / $70.00 · resets in 22d 9h · window 28% elapsed · $19.60 by now
- 5-hour     1.5% ╱╱╱╱╱╱╱╱╱╱  $0.21 / $14.00 · resets in 4h 58m · window 0% elapsed
- Weekly    15.8% ━╱╱╱╱╱╱╱╱╱  $5.54 / $35.00 · resets in 6d 5h · window 11% elapsed · on pace to hit cap in 4d 3h
-
-This billing period
- Requests 856 · Cost $10.69 · Tokens 89.5M in / 265.7K out · Success 100% · 15.3% of credits
+MODEL SPEND (local sessions)
+deepseek-v4.1-flash $10.20
+glm-5.3 $0.36
 ```
 
-The trailing `N% of credits` is this period's cost against the plan table's
-monthly cap — the one period-wide share the dashboard states, and absent on a
-plan with no published cap. It is computed locally, so it keeps one decimal.
+The default ranks figures by what they are. The headline is the account API's
+own monthly credit pool: used dollars from remaining credits against the plan's
+published cap, with its reset. No console percentage exists on this endpoint,
+so none is invented. The only columns printed are ones this source can fill; a
+table appears only when this machine recorded model spend, and its header names
+the source. A gap between the account total and local spend is printed with
+both figures and attributed only to usage outside this store (another harness
+or machine) — this source has no per-model limits that could move.
+`cmduse -1 --verbose` restores the full window/gauge/pace frame byte-for-byte.
 
 ## Usage
 
 ```sh
 cmduse                       # live dashboard, redraws in place (default every 5s)
 cmduse -1                    # one-shot fetch, print, exit
+cmduse -1 --verbose          # full legacy dashboard: windows, gauges, pace
 cmduse -V                    # print version
 cmduse -p -1                 # plain output, no ANSI (for scripts/pipes)
                              # same fields as the colored dashboard: period end,
@@ -218,11 +219,12 @@ Keyed on a Command Code account — either one connected through opencode (v2 ke
 
 ### ocuse — OpenCode Go/Zen (same crate, second binary)
 
-The same crate ships `ocuse`, which tracks **OpenCode Go** (the Go subscription) and **OpenCode Zen** (pay-as-you-go) at full command/flag parity with `cmduse` — same subcommands, same `--json`/`--csv`, same config keys, same update check and cap notification. The two share one front-end (`cli.rs` parses both binaries' argv, `config.rs` owns both config files) and `cmduse`'s render/watch/sparkline helpers; only the data source and the flags it forces differ (`--plan`/`--window`/`--period-start`/`--infer-anniversary`/`--db`/`--no-api`/`--no-catalog`/`--cache` are ocuse-only, `--local` is cmduse-only).
+The same crate ships `ocuse`, which tracks **OpenCode Go** (the Go subscription) and **OpenCode Zen** (pay-as-you-go) at full command/flag parity with `cmduse` — same subcommands, same `--json`/`--csv`, same config keys, same update check and cap notification. The two share one front-end (`cli.rs` parses both binaries' argv, `config.rs` owns both config files) and `cmduse`'s render/watch/sparkline helpers; only the data source and the flags it forces differ (`--plan`/`--window`/`--period-start`/`--infer-anniversary`/`--db`/`--no-api`/`--no-catalog`/`--cache` are ocuse-only, `--local` is cmduse-only). `--verbose` is shared by all four.
 
 ```sh
 ocuse                        # watch: live frame (colour, gauges, spend-burst sparkline)
 ocuse -1                     # one-shot dashboard
+ocuse -1 --verbose           # full legacy layout: window rows, TOP 3, gauges
 ocuse -1 --json              # one-shot, machine-readable
 ocuse daily [--days N] [--json|--csv] [--tz ±HH:MM]
 ocuse hourly [--hours N] [--json|--csv] [--tz ±HH:MM]
@@ -234,13 +236,15 @@ ocuse statusline [--json]         # compact one-liner, or its numbers as JSON
 ocuse mcp                    # MCP stdio server (usage/plans/models/daily/hourly/session/model)
 ```
 
+The dashboard's default is deliberately short and ranks the numbers by what they are. One header line names the billing period and its end date; the next line is the console's own meter alone — `89% of limit used · resets in 13d 5h` — the vendor's figure that actually gates and the only unqualified percentage. Everything computed from the local store is reference: one line per model that spent, with its spend, published limit and a share under a `LOCAL` column that says what it is. The endpoint publishes no per-model meter, so none is invented. Models with no published limit show spend and leave limit/local blank. Only real warnings get a dim line: a baked/stale catalogue, a cap change inside the period, or a usage-API error. `--verbose` restores the original full layout byte-for-byte (window rows, TOP 3, bars, pace, both percentages and the column legends) and is shared by all four binaries. A gap between the console's figure and this store's spend is printed as a discrepancy with both numbers, never diagnosed as a cap change from the gap alone; only a change the store actually sampled is stated as fact.
+
 Two upstream facts shape it: OpenCode Go **does** have a usage API (the console's own source), and Go's allowance is **per model** — each model has a monthly dollar limit with windows of 5h = 20%, weekly = 50%, monthly = 100%. So `ocuse` reads **`GET https://opencode.ai/zen/go/v1/usage`** with the Go key (`OCUSE_API_KEY`, `OPENCODE_API_KEY`, else the live credential opencode itself is using — `credential` in `opencode.db`, which is where v2 and `/connect` write it, with the legacy `~/.local/share/opencode/auth.json` as the fallback for a v1 install) for the three account meters — `rolling` (5-hour), `weekly`, `monthly`, each a percent and a reset instant, exactly what `opencode.ai/console` prints — and reports its own local usage from `opencode.db` (providers `opencode-go` and `opencode`, which record real `cost`) against a catalogue of token rates and per-model limits for everything the endpoint cannot give: the per-model table, `daily`/`hourly`/`session`, tokens. That catalogue is **fetched live** from `GET https://opencode.ai/zen/go/v1/models` (no key; 8s timeout, one retry on a transport fault), cached 6h under `~/.cache/cmduse/` (`CMDUSE_CACHE_DIR` moves it, `--cache 30s|15m|6h|1d|0` sets the TTL, `0` disabling the cache), and only falls back to the copy baked into the binary from `core/zen.json` (regenerated with `bun scripts/extract-zen.ts`) when the endpoint and the cache both fail — `--no-catalog` forces that baked copy for offline use. Which one answered is never silent: the dashboard's `catalogue:` line, `-1 --json`'s `catalog` object, `statusline --json`'s `catalogSource`/`catalogAt`/`catalogAgeSecs`, the `{catalog}` statusline placeholder and the headers of `plans`/`models` all name `live`, `cache, 3h old` or `builtin`, with the fetch/generation time and, on a fallback, why the fetch failed. The endpoint carries the plan allowances too (`go.monthly_usage`, so every plan it publishes is listed, `go-teams` included), the token rates, the peak multiplier and model membership; each plan's $/month price and the 5h/weekly/monthly window split are the docs' and stay from the baked copy, as does the Zen pay-as-you-go table (a second endpoint). The endpoint's figures win wherever both exist, because the server's windows are not reproducible locally: its 5-hour window is a _block_ that resets at its own instant, its week is anchored to Monday 00:00 UTC, its month is the subscription anniversary, and it meters with its own price basis (fitted from real rows, opencode's recorded `cost` sits below it). The local half is not opencode's store alone: `pi` (`~/.pi/agent/sessions`) and `dsh` (`~/.dsh/sessions`, zstd-compressed) run on `opencode-go` too and record a provider, model and token count per call, so their rows are read and counted, and the header names every client it read (`from …/opencode.db + pi, dsh`); both are opt-out-free and additive — override the roots with `PI_SESSIONS_DIR` / `DSH_SESSIONS_DIR`, and `--json` carries the list as `clients`. No key, no network, or `--no-api` leaves the windows as a **local estimate**, and the dashboard labels them that way. Go comes in **three plans** — Go ($10/mo), Go Plus ($40/mo) and Go Teams ($20/member/mo, 2-member minimum) — that share the token prices but grant different per-model limits; neither the store nor the endpoint names your plan, so `ocuse` selects it with `--plan go|go-plus|go-teams` (default `go`). `ocuse models` lists that catalogue for the plan (`--gated` keeps only the models the plan grants); `ocuse models --json` is one object per line, like `cmduse models --json`.
 
 The billing period comes from the endpoint's own monthly reset instant (the anniversary — hence the dashboard's `Go billing month` label); without it the default is the calendar month, `--period-start YYYY-MM-DD` pins a real one, `--window all|<n>d` reports other ranges, `--since <ISO-8601>` pins an exact instant for `model`/`session`, and `--tz` shifts day/hour buckets. `--days` (default 120; `-l` and `--last` are aliases) bounds the read window; `hourly` uses `--hours` (default 24, max 168). `ocuse -1 --json` carries the period bounds in epoch milliseconds — `periodStart` (with the alias `periodStartAt`) and `periodEndAt`, the resolved end of the period (`null` for `--window all`, whose range has no boundary), whose display date is `periodEnd` — plus `summary`, the period's own aggregate (`{cost, requests, tokens}`, the same figures as `totals.month`), the per-model `models`, an `account` object with the three meters (`{status, percent, resetsAt}` each, `null` when the endpoint did not answer) and an `accountError` string naming why it is null when that is worth saying (`HTTP 401 api_key_expired`, `no Go key`, a transport fault — `null` when the endpoint answered, and for `--no-api`, where the missing meters are a deliberate choice). It also carries `catalog` (`{source, at, ageSecs, error}`): which catalogue priced the limits — `live`, `cache` or `builtin` — when it was fetched or generated, and why a fetch failed. The dashboard prints that reason under the `GO` heading, because "estimated locally" on its own cannot tell a missing key from an expired one, and only the expired one is something to act on (re-login does not renew it: create a new key in the OpenCode console). The dashboard names that end date on its `period:` line, splits period tokens `in / out`, and — when the endpoint answered — ends the line with the monthly share. When cap history is available that share is a **time-weighted blend**: the allowance actually in force is averaged over the elapsed part of the window, so a $80 limit raised to $100 a third of the way in yields ~$93.33 and $70 spent reads **75% used**, not 70%. No dollar cap is printed beside the blend, because a blend has no single denominator. A fresh install has no cap history, so the endpoint's own figure is the headline and the line says `(server)`. Cap changes are sampled on each catalogue load from a history file at `~/.cache/cmduse/ocuse-cap-history.json` (`$CMDUSE_CACHE_DIR` moves it); a first run only establishes a baseline, a baked-seed load never writes, and recorded changes are never rewritten.
 
 The current-cap figure is always filled from the **published catalogue limit of the model actually used**, never from history, so it is present even on a fresh install: `$69.87 of $100 (69.9%) — current cap, not the period blend`. When history sampled a move inside the period, one dim line names it (`allowance raised $80 → $100 during this period`). With no history, a gap between the server's figure and today's cap is itself evidence the basis moved: the output says `the allowance changed during this period (DeepSeek V4.1 Flash); the server meters 76%, today's cap implies 69.9%`, naming the model only when one accounts for nearly all the spend, and never inventing the unsampled old cap. The JSON adds `account.monthly.percentSource` (`"blended"` or `"server"`), `serverPercent` (the endpoint's number, carried unchanged), `currentCap`, `currentCapPercent`, an optional `note` for either kind of disagreement, and a top-level `capChanges: [{model, from, to, at}]`. The `{month_pct}` statusline placeholder, `statusline --json`'s `month_pct` and `month_pct_source`, and the dashboard all carry the same blend — the server's figure when no blend was computed, `null` without an account. No dollar/percent pair is ever produced by dividing spend by a percentage — that would invent a ceiling the source never published. cmduse's `Success N%` is absent: opencode's own store records no per-request success/error signal.
 
-`ocuse` renders with `cmduse`'s own presentation: the same palette, the same severity-coloured gauges (green &lt;70%, yellow 70–90%, red ≥90%), the same in-place watch redraw (`cmduse`'s `redraw_frame`, so a shrinking frame never scrolls), and the same spend-burst sparkline. Both watch loop and gauges reuse `cmduse/src/render.rs` rather than a second copy. Every subcommand takes the colour flag — `daily`, `hourly`, `session`, `model`, `models`, `plans` and `statusline` included (bold headings, dim secondary text, cyan figures, an over-cap window _or_ model flagged `LIMIT EXCEEDED`, and a `TOP 3 MODELS` block stating each of the period's biggest models' spend and share of period spend beside its tokens and share of all tokens). With the account meters in play each window row carries this store's own spend beside the server's share of the limit (`$28.00 · 55% of limit`), priced on the documented peak/off-peak schedule — opencode records the off-peak sheet for every turn, so its recorded cost reads ~40% under the console on peak-heavy days and is not what the rows use — keeping the elapsed share measured against the server's own resets, an `on pace to hit cap in …` ETA, and the monthly window's `$X by now` pro-rata figure. Each dollar/percent pair divides against the **published** per-model cap and its 20/50/100% window shares — a ceiling is never reverse-solved from a percentage (`spend / share` offered `$40` against a documented `$80` allowance, and the summed per-model limits were the old `$215`). Pace and the monthly `$X by now` use the published cap, or the time-weighted allowance when cap history sampled a move, and abstain entirely when no allowance is published. Each model's own limit, and its spend against it, stay in the table below. The _per-model_ `5H`/`WK` columns in the table stay local rolling windows and the dashboard says so. `statusline`'s `{five_hour_pct}`/`{weekly_pct}`/`{month_pct}` (and their `_bar` forms) resolve to the account's shares when it answers and to a dash without it, while money placeholders stay local. `--plain`, `NO_COLOR` and a piped stdout drop colour and gauges; scripted output stays escape-free, and `--json`/`--csv` are never coloured.
+`ocuse` renders with `cmduse`'s own presentation: the same palette, the same severity-coloured gauges (green &lt;70%, yellow 70–90%, red ≥90%), the same in-place watch redraw (`cmduse`'s `redraw_frame`, so a shrinking frame never scrolls), and the same spend-burst sparkline. Both watch loop and gauges reuse `cmduse/src/render.rs` rather than a second copy. Every subcommand takes the colour flag — `daily`, `hourly`, `session`, `model`, `models`, `plans` and `statusline` included (bold headings, dim secondary text, cyan figures, an over-cap window _or_ model flagged `LIMIT EXCEEDED`, and, with `--verbose`, a `TOP 3 MODELS` block stating each of the period's biggest models' spend and share of period spend beside its tokens and share of all tokens). With the account meters in play each window row carries this store's own spend beside the server's share of the limit (`$28.00 · 55% of limit`), priced on the documented peak/off-peak schedule — opencode records the off-peak sheet for every turn, so its recorded cost reads ~40% under the console on peak-heavy days and is not what the rows use — keeping the elapsed share measured against the server's own resets, an `on pace to hit cap in …` ETA, and the monthly window's `$X by now` pro-rata figure. Each dollar/percent pair divides against the **published** per-model cap and its 20/50/100% window shares — a ceiling is never reverse-solved from a percentage (`spend / share` offered `$40` against a documented `$80` allowance, and the summed per-model limits were the old `$215`). Pace and the monthly `$X by now` use the published cap, or the time-weighted allowance when cap history sampled a move, and abstain entirely when no allowance is published. Each model's own limit, and its spend against it, stay in the table below. The _per-model_ `5H`/`WK` columns in the table stay local rolling windows and the dashboard says so. `statusline`'s `{five_hour_pct}`/`{weekly_pct}`/`{month_pct}` (and their `_bar` forms) resolve to the account's shares when it answers and to a dash without it, while money placeholders stay local. `--plain`, `NO_COLOR` and a piped stdout drop colour and gauges; scripted output stays escape-free, and `--json`/`--csv` are never coloured.
 
 Config lives at `~/.config/ocuse/config.json` with the same keys as cmduse's: `interval_secs`, `bar_width`, `burst_enabled`, `burst_samples`, `notify_on_cap`, `statusline_template`, `statusline_colors`, `statusline_ascii`, `check_updates`, `dismissed_update`. The live frame refreshes every **5s**, like `cmduse`'s — `interval_secs` (or `-i`) is the knob. Set with `ocuse config set interval=<s> width=<n> burst_on=<bool> burst=<n> notify=<bool> sl=<tpl> sl_colors=<bool> sl_ascii=<bool> update_check=<bool> dismissed_update=<ver>`. The statusline template placeholders: `{plan}` `{period}` `{month}` `{month_pct}` `{month_bar}` `{five_hour}` `{five_hour_pct}` `{five_hour_bar}` (aliases `{5h}` `{5h_pct}` `{5h_bar}`), `{weekly}` `{weekly_pct}` `{weekly_bar}` (aliases `{wk}` `{wk_pct}` `{wk_bar}`), `{catalog}` (the catalogue in force: `live`, `cache, 3h old`, `builtin`) and `{models}` (top model by period spend).
 
@@ -251,6 +255,7 @@ The same crate ships `arkuse`, which tracks a **Volcengine ARK Agent Plan** at t
 ```sh
 arkuse                       # watch: live frame (meters, gauges, model block)
 arkuse -1                    # one-shot dashboard
+arkuse -1 --verbose          # full legacy layout: meters, TOP 3, gauges
 arkuse -1 --json             # one-shot, machine-readable
 arkuse daily [--days N] [--json|--csv] [--tz ±HH:MM]
 arkuse hourly [--hours N] [--json|--csv] [--tz ±HH:MM]
@@ -261,6 +266,13 @@ arkuse plans [--json]              # personal tiers, AFP quotas, window shares
 arkuse statusline [--json]
 arkuse mcp                   # MCP stdio server (usage/plans/models/daily/hourly/session/model)
 ```
+
+The default dashboard puts the control plane's own monthly percentage on the
+line under the header (`53% of limit used · resets in …`), unqualified and only
+once. The rows below are this machine's AFP. Only columns this source can fill
+are printed: ARK caps the plan, not a model, so there is no per-model
+`LIMIT`/`LOCAL` block and no footnote explaining one, and no account-vs-local
+gap line either. `--verbose` restores the original full frame byte-for-byte.
 
 Two sources, and the split matters. The **control plane** (`arkcli usage plan --profile <name>`, which `arkuse` shells out to so `arkcli` keeps owning the credential chain) returns the plan's own 5-hour / daily / weekly / monthly meters with their reset instants — the only figures that see every machine and every harness on the subscription. This store (`opencode.db`, provider `agent-plan` only) supplies the per-model attribution and the local estimate; `pi` and `dsh` session logs are read too, and only their `agent-plan` rows count, so the local half covers every client on this machine rather than opencode alone. Where both exist the meter wins for the window rows and the local AFP is printed beside it, labelled `local`; with no profile, no `arkcli`, or `--no-api`, the windows fall back to a rolling cut and say `estimated locally` — still as `used / quota` against the plan's published split (5-hour 10%, daily 50%, weekly 35%, monthly 100% of its AFP), so a window never degrades to AFP alone. The server's windows are not reproducible locally: the 5-hour window is a _block_ with its own reset, the week is anchored to Monday 00:00, and the month is the subscription anniversary — so `arkuse` cuts this store's rows at `reset − window` rather than a rolling `now − window`, and prints dates in the server's own offset. A window the control plane reports without figures (a just-reset block comes back as `total` + `percent` only) is derived rather than rejected, and its countdown falls back to the oldest row still inside the cut. A text-only workload has **no daily window** (only media/Harness items do), so that row simply does not appear.
 
@@ -277,6 +289,7 @@ The same crate ships `oduse`, which tracks an **OpenDesign** subscription at the
 ```sh
 oduse                        # watch: live frame (windows, wallet, model block)
 oduse -1                     # one-shot dashboard
+oduse -1 --verbose           # full legacy layout: windows, wallet, gauges
 oduse -1 --json              # one-shot, machine-readable
 oduse -1 --cache 30m         # override the 6h price-list cache TTL (0 = off)
 oduse -1 --no-catalog        # skip the live price list; price from the baked seed
@@ -289,6 +302,15 @@ oduse plans [--json]         # all four plans: prices, caps, concurrency, rates
 oduse statusline [--json]
 oduse mcp                    # MCP stdio server (usage/plans/models/daily/hourly/session/model)
 ```
+
+The default dashboard leads with the account's own 5-hour window when a session
+cookie answered (`16.3% of 5-hour credits used · resets in …`); without one there
+is no per-window meter, so the line prints this store's monthly credits in
+dollars as a named local estimate — never a fabricated percentage. Rows show
+local credits under `SPEND`. Only columns the source can fill are printed: caps
+are per model class, so there is no per-model `LIMIT`/`LOCAL` block and no
+footnote explaining one, and no account-vs-local gap line either. `--verbose`
+restores the original full frame byte-for-byte.
 
 Two upstream facts shape it. OpenDesign **publishes its caps but exposes no per-window usage API**, so the 5-hour / 7-day / monthly windows are computed from the local stores and labelled an estimate; and the app's **local daemon** serves the one server-side number that exists, a **wallet balance** (a balance, not a window meter, so it prints beside the windows rather than replacing them). Rates come from Open Design's own published price list (`GET https://amr-api.open-design.ai/api/v1/public/model-prices` — public: no key, no cookie, no account), fetched **at run time** and cached on disk at `~/.cache/cmduse/od-model-prices.json` (`$CMDUSE_CACHE_DIR` moves the directory) for **6 hours**; `--cache <dur>` overrides that TTL (`--cache 0` disables the cache) and `--no-catalog` skips the list and its cache entirely. `core/od.json` is the **offline seed**: it answers when the fetch and the cache both fail, and it is the only source for plan caps, model labels and **credit multipliers** — the price list publishes none of those, so the two halves are merged field by field. A payload is written to the cache only after it parses to at least one row (an empty answer is never persisted, so it cannot poison every run inside the TTL), a transport error gets one retry while a 4xx does not, and a model the price list adds but the baked table has no multiplier for is counted on the provenance line rather than listed at an invented 1×. Credits are `list-price $ × the model's multiplier`, the plan's own unit.
 

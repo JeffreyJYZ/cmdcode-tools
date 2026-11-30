@@ -11,6 +11,7 @@
 use crate::oduse::od::Plan;
 use crate::oduse::window::{self, Report, Span};
 use cmduse_core::{compact, money};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::ink::Ink;
 use super::model_table::model_table;
@@ -18,8 +19,126 @@ use super::shorten;
 use super::wallet::wallet_line;
 use super::windows::{window_line, RowSpec};
 
-/// `limit` rows to show; `usize::MAX` for all.
+/// Whether the full legacy dashboard is in force. `--verbose` is shared by all
+/// four binaries; each renderer keeps its own original layout for it.
+static VERBOSE: AtomicBool = AtomicBool::new(cfg!(test));
+
+/// Restore the full dashboard for this process (CLI `--verbose` only).
+pub fn set_verbose(on: bool) {
+    VERBOSE.store(on, Ordering::Relaxed);
+}
+
+/// `limit` rows to show; `usize::MAX` for all. The compact default is one line
+/// per model; `--verbose` keeps the original frame.
 pub fn render_text(
+    report: &Report,
+    plan: &Plan,
+    db_path: &str,
+    rows: usize,
+    colour: bool,
+    bar_width: usize,
+) -> String {
+    if VERBOSE.load(Ordering::Relaxed) {
+        render_verbose(report, plan, db_path, rows, colour, bar_width)
+    } else {
+        render_dashboard(report, rows, colour)
+    }
+}
+
+/// A percentage exactly as the server's credits allow: whole when it lands on
+/// one, one decimal otherwise, so `90` never becomes `90.0`.
+fn pct_label(value: f64) -> String {
+    if (value - value.round()).abs() < 1e-9 {
+        format!("{}", value.round() as i64)
+    } else {
+        format!("{value:.1}")
+    }
+}
+
+/// The compact dashboard: the account's own window meter leads when a session
+/// cookie answered; without one there is no per-window usage API, so the
+/// figure printed is this store's monthly credits in dollars, named as the
+/// local estimate it is. No percentage is invented for a source that has no
+/// meter. Only columns the source can fill are printed: caps are per model
+/// class here, so there is no per-model `LIMIT`/`LOCAL` to show and no footnote
+/// explaining their absence. Single spaces let `wrap_text` wrap a long id.
+pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
+    let ink = Ink::new(colour);
+    let mut out = String::from("OpenDesign");
+    if !report.period_label.is_empty() {
+        out.push_str(&format!(" · {}", report.period_label));
+    }
+    if let Some(end) = report.period_end_ms {
+        out.push_str(&format!(", ends {}", super::date_of(end / 86_400_000)));
+    }
+    out.push('\n');
+
+    let window = report
+        .snapshot
+        .as_ref()
+        .and_then(|snapshot| snapshot.five_hour().or_else(|| snapshot.weekly()));
+    match window {
+        Some(window) if window.left_pct().is_some() => {
+            let used = 100.0 - window.left_pct().unwrap_or(0.0);
+            let mut head = format!(
+                "{}% of {} credits used",
+                ink.cyan_on(pct_label(used)),
+                window.label().to_lowercase()
+            );
+            if let Some(at) = window
+                .resets_at
+                .as_deref()
+                .and_then(cmduse_core::dates::parse_iso_utc)
+            {
+                let secs = ((at as i64 - report.now_ms) / 1000).max(0) as u64;
+                if secs > 0 {
+                    head.push_str(&format!(" · resets in {}", cmduse_core::duration(secs)));
+                }
+            }
+            out.push_str(&head);
+        }
+        _ => out.push_str(&ink.cyan_on(format!(
+            "{} credits this month (local estimate)",
+            money(report.month.credits)
+        ))),
+    }
+    out.push('\n');
+
+    let models: Vec<&crate::oduse::window::ModelUsage> = report
+        .models
+        .iter()
+        .filter(|model| model.month.credits > 0.0)
+        .collect();
+    let shown = models.len().min(rows);
+    if !models.is_empty() {
+        out.push('\n');
+        out.push_str("MODEL SPEND\n");
+        for model in models.iter().take(shown) {
+            out.push_str(&format!(
+                "{} {}\n",
+                model.id,
+                ink.cyan_on(money(model.month.credits))
+            ));
+        }
+        if models.len() > shown {
+            out.push_str(&ink.dim_on(format!("… {} more", models.len() - shown)));
+            out.push('\n');
+        }
+    }
+    if let Some(why) = &report.snapshot_error {
+        out.push_str(&ink.dim_on(format!("usage API: {why}")));
+        out.push('\n');
+    }
+    for note in &report.notes {
+        out.push_str(&ink.dim_on(note.clone()));
+        out.push('\n');
+    }
+    out
+}
+
+/// The original full dashboard, kept for `--verbose` and pinned byte-for-byte
+/// by `verbose_renders_yesterday_output_byte_for_byte`.
+pub fn render_verbose(
     report: &Report,
     plan: &Plan,
     db_path: &str,

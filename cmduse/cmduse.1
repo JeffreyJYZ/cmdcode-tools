@@ -335,6 +335,18 @@ With no subcommand, \fBcmduse\fR renders a frame and rewrites it in place
 every interval.  All line content is clipped to the terminal width and the
 frame never exceeds what the window holds, so it cannot wrap or scroll
 during normal operation.
+.SS Layout (default)
+The default frame is deliberately short.  One header line names the plan and
+the period's end date; the next line is the account API's own monthly credit
+pool \(em used dollars from remaining credits against the published cap, with
+its reset \(em and is the only headline figure.  No console percentage exists
+here, so none is invented.  Only columns the source can fill are printed.  A
+table appears only when this machine actually recorded model spend; its header
+is \fIMODEL SPEND (local sessions)\fR and a row whose spend rounds to $0.00 is
+omitted.  A gap between the account total and local spend prints both figures
+and attributes it only to usage outside this store (another harness or
+machine) \(em this source has no per\-model limits that could move.
+\fB\-\-verbose\fR restores the full layout below byte\-for\-byte.
 .SS Layout (full mode)
 The frame is, top to bottom:
 .RS
@@ -944,6 +956,13 @@ Table rows to print for \fBdaily\fR, \fBhourly\fR, \fBmodel\fR and
 ends with \fI\[u2026] N more\fR; \fB\-\-json\fR and \fB\-\-csv\fR always carry
 every row.
 .TP
+.B \-\-verbose
+Restore each binary's full dashboard instead of the default one line per
+model: window rows, \fITOP 3 MODELS\fR where the source has a per\-model share,
+gauges, pace and the column legends.  Shared by \fBcmduse\fR, \fBocuse\fR,
+\fBarkuse\fR and \fBoduse\fR; each keeps its own original layout byte\-for\-byte.
+Ignored by \fB\-\-json\fR and \fB\-\-csv\fR.
+.TP
 .B \-\-plain
 No colour and no gauges.  Colour is also dropped automatically on a
 non\-terminal stdout or when \fBNO_COLOR\fR is set.
@@ -953,6 +972,17 @@ Display timezone for the \fBdaily\fR/\fBhourly\fR buckets.  Accepts
 .IR +05:30 ", " -08:00 ", " +0530 .
 Anything else exits 2.
 .SS ocuse data and windows
+The default dashboard ranks figures by what they are.  One header line names
+the billing period and its end date; the next line is the console's own meter
+alone, \fIN% of limit used\fR with its reset, the vendor's figure that gates and
+the only unqualified percentage.  Everything priced from local turns is
+reference: one line per model that spent, with its spend, published limit and
+a share under a \fILOCAL\fR column that names it.  The endpoint publishes no
+per\-model meter, so none is invented.  A model with no published limit prints
+its spend alone.  Only warnings get a dim line: a
+baked/stale catalogue, a cap change inside the period, or a usage\-API error.
+The rest of this section describes the full layout, which \fB\-\-verbose\fR
+restores byte\-for\-byte.
 When Go's usage endpoint answers, the header's three window lines are the
 account's own meters (the shares and resets \fBopencode.ai/console\fR shows),
 each with this store's own spend beside the server's share of the
@@ -1136,6 +1166,14 @@ Skip \fBarkcli\fR entirely and report the local estimate only.  The tier then
 comes from \fB\-\-plan\fR or the catalogue default, and no profile is
 resolved.
 .SS arkuse data and windows
+The default dashboard leads with the control plane's own monthly percentage,
+\fIN% of limit used\fR with its reset, once and unqualified.  The rows below
+are this machine's AFP.  Only columns the source can fill are printed: ARK
+caps the plan, not a model, so there is no per\-model \fILIMIT\fR/\fILOCAL\fR
+block and no footnote explaining one, and no account\-vs\-local gap line
+either.  Without a meter the headline prints AFP as a named local estimate,
+never a fabricated percentage.  \fB\-\-verbose\fR restores the full layout
+byte\-for\-byte.
 Two sources.  \fBarkcli usage plan\fR returns the plan's own meters with their
 reset instants \(em the only figures that see every machine and harness on the
 subscription \(em and the local stores (\fIopencode.db\fR plus the \fBpi\fR and
@@ -1301,6 +1339,14 @@ expired one as \fIapi HTTP 401\fR.  Without it the local daemon is the fallback.
 .B \-\-window \fIw\fR, \-\-period\-start \fIdate\fR, \-\-infer\-anniversary, \-\-rows \fIn\fR
 As in \fBocuse\fR.
 .SS oduse data and windows
+The default dashboard leads with the account's own 5\-hour window when a
+session cookie answered, \fIN% of 5\-hour credits used\fR with its reset; with
+no per\-window meter the line prints this store's monthly credits in dollars
+as a named local estimate, never a fabricated percentage.  Rows show local
+credits under \fISPEND\fR.  Only columns the source can fill are printed: caps
+are per model class, so there is no per\-model \fILIMIT\fR/\fILOCAL\fR block
+and no footnote explaining one, and no account\-vs\-local gap line either.
+\fB\-\-verbose\fR restores the full layout byte\-for\-byte.
 Two facts shape the figures.  OpenDesign publishes its caps but exposes no
 per\-window usage API, so the 5\-hour, 7\-day and monthly windows are this
 machine's own cut of the store (em a rolling cut for the two throttles, and the

@@ -17,7 +17,7 @@ pub mod windows;
 
 pub use catalog::{models_text, plans_text};
 pub use catalog_json::{models_json, plans_json};
-pub use dash::render_text;
+pub use dash::{render_dashboard, render_text, render_verbose, set_verbose};
 pub use ink::Ink;
 pub use json::render_json;
 pub use live::{compact_line, watch_frame};

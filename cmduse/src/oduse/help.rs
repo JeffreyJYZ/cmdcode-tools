@@ -52,6 +52,8 @@ Options:
       --period-start <date>  pin the period start (YYYY-MM-DD, UTC)
       --infer-anniversary   infer the period start from the first turn
       --rows <n>        table rows to print (0 = all)
+      --verbose         full dashboard: window rows, gauges, pace, figures
+                        and legends (default is one line per model)
   -V, --version         Print version
   -h, --help            This help
   Respects NO_COLOR; colors auto-off when stdout is not a terminal.

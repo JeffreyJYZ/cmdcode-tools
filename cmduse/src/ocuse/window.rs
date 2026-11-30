@@ -58,6 +58,18 @@ impl ModelUsage {
     }
 }
 
+/// The model whose published cap the cap-bearing rows divide against.
+/// `report.models` is already sorted by period spend, so this is the biggest
+/// spender that actually has a limit; free and Zen-only models cannot supply
+/// one. A period with no capped spender has no cap rows at all, rather than a
+/// cap invented from a percentage.
+pub fn cap_model(report: &Report) -> Option<&ModelUsage> {
+    report
+        .models
+        .iter()
+        .find(|model| model.limit.is_some_and(|limit| limit > 0.0))
+}
+
 /// Which of this model's windows is over its share of the monthly limit, if
 /// any — the verdict the sidebar's flag, the watch frame and the cap
 /// notification all read from. Go meters per model AND per window (5-hour =
@@ -106,15 +118,22 @@ pub struct CapBlend {
     pub current_cap_percent: Option<f64>,
     /// The time-weighted allowance used by the blend, for pace and pro-rata.
     pub weighted_allowance: Option<f64>,
-    /// The spend the two percentages are shares of.
+    /// The one spend that may be divided by `current_cap`: the period spend of
+    /// `model`, the same model the model table prints. `report.month.cost` is a
+    /// different figure — the all-model total — and is never a numerator for a
+    /// single model's cap. The renderer's header, Monthly row, today's-limit row
+    /// and model row must all read this value.
     pub spend: f64,
     /// The model whose cap history produced this picture.
     pub model: Option<String>,
     /// Changes that fell inside the period, for the output's explanation and
     /// the top-level JSON `capChanges`.
     pub changes: Vec<CapChange>,
-    /// A real signal: the local blend and the console disagree by more than a
-    /// point, so a cap moved somewhere the sampled history did not see.
+    /// Either a sampled limit change for `model`, stated as the fact it is with
+    /// its date, or a disagreement between the console's share and this store's
+    /// spend share, stated without naming a cause. A discrepancy alone is not
+    /// evidence that a limit moved: the same gap comes from usage this store
+    /// never saw (another machine, harness, or the web console).
     pub note: Option<String>,
 }
 
@@ -411,6 +430,22 @@ pub fn build(
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| a.id.cmp(&b.id))
     });
+    // Every cap-bearing surface reads one spend and one model, resolved here
+    // rather than re-derived by each renderer — the MCP `usage` path calls
+    // `build` without `apply_cap_history`, so leaving this to history made its
+    // today's-limit row show `$0.00` beside a real $100 cap. The all-model total
+    // in `report.month` stays untouched: it is the JSON period total and the
+    // denominator of each model's share, not a numerator for one model's cap.
+    let focus_spend = cap_model(&report)
+        .map(|model| model.month.cost)
+        .unwrap_or(0.0);
+    let focus_id = cap_model(&report).map(|model| model.id.clone());
+    let focus_cap = cap_model(&report).and_then(|model| model.limit.filter(|limit| *limit > 0.0));
+    report.cap_blend.spend = focus_spend;
+    report.cap_blend.model = focus_id;
+    report.cap_blend.current_cap = focus_cap;
+    report.cap_blend.current_cap_percent =
+        focus_cap.and_then(|cap| cmduse_core::share_of(focus_spend, cap));
     report
 }
 
@@ -441,34 +476,51 @@ fn spans_from_changes(changes: &[&CapChange]) -> Vec<(f64, i64, i64)> {
     spans
 }
 
-/// Name a model only when one model accounts for nearly all the period spend;
-/// with several meaningful spenders the gap has no single owner. The catalogue's
-/// display name is used when it has one, the id otherwise.
-fn focus_label(report: &Report, model: &ModelUsage) -> String {
-    let share = if report.month.cost > 0.0 {
-        model.month.cost / report.month.cost
-    } else {
-        0.0
-    };
-    if share < 0.9 {
-        return String::new();
+/// Whole published caps read as `$80`, not `$80.00`; cents survive when a cap
+/// actually has them. Rounding still comes from `cmduse_core::money`.
+fn note_money(value: f64) -> String {
+    let text = cmduse_core::money(value);
+    text.strip_suffix(".00").unwrap_or(&text).to_string()
+}
+
+/// A sampled change is a fact: this store saw one catalogue limit before and
+/// another after, so it may be named with the day it was recorded.
+fn sampled_change_note(changes: &[&CapChange]) -> Option<String> {
+    if changes.is_empty() {
+        return None;
     }
-    crate::ocuse::catalogue::catalog()
-        .go
-        .models
+    let parts: Vec<String> = changes
         .iter()
-        .find(|entry| entry.id == model.id)
-        .map(|entry| entry.name.clone())
-        .unwrap_or_else(|| model.id.clone())
+        .map(|change| {
+            format!(
+                "limit for {} recorded {} → {} on {}",
+                change.model,
+                note_money(change.from),
+                note_money(change.to),
+                cmduse_core::dates::civil_from_days(change.at.div_euclid(86_400_000))
+            )
+        })
+        .collect();
+    Some(parts.join("; "))
+}
+
+/// A gap between two percentages is a discrepancy, not a diagnosis. Name both
+/// figures and stop; usage outside this store and a change this store never
+/// sampled are candidates, not a finding.
+fn disagreement_note(server: f64, local: f64) -> String {
+    format!(
+        "console {server:.0}% vs {local:.1}% from this store's spend — usage outside this store, or a limit change not sampled here"
+    )
 }
 
 /// Complete a report's utilization picture. The current-cap figure always comes
 /// from the **published catalogue limit** of the model actually used — history
 /// says when a limit moved, never what it is today — so it is filled even on a
 /// fresh install with no cap history at all. History is used only to replace the
-/// headline with a time-weighted blend; with no spans the endpoint's number
-/// stands, but a gap between it and today's cap is itself evidence the basis
-/// moved and is explained without inventing an unsampled old cap.
+/// headline with a time-weighted blend. The note states a sampled change as a
+/// fact with its date; when no change was sampled it reports the disagreement
+/// between the console's share and this store's share without naming a cause —
+/// usage outside this store explains the same gap a limit move would.
 pub fn apply_cap_history(report: &mut Report, changes: &[CapChange]) {
     let start = report.since_ms.div_euclid(1000).max(0);
     let now = report.now_ms.div_euclid(1000).max(0);
@@ -482,19 +534,20 @@ pub fn apply_cap_history(report: &mut Report, changes: &[CapChange]) {
         .collect();
     let server = report.cap_blend.server_percent;
 
-    // A model whose cap moved inside the window is the subject; otherwise the
-    // biggest spender that actually has a published limit. Free models publish
-    // none, so they cannot supply a current-cap figure.
+    // A model whose cap moved inside the window is the subject, but only when it
+    // actually spent in this period and publishes a cap: a historical sample for
+    // a model nobody used cannot supply this period's spend. Otherwise the
+    // biggest spender with a published limit — the same model `cap_model` picks
+    // and the model table prints. Free models publish no cap.
     let focus = report
         .models
         .iter()
-        .find(|model| in_window.iter().any(|change| change.model == model.id))
-        .or_else(|| {
-            report
-                .models
-                .iter()
-                .find(|model| model.limit.is_some_and(|limit| limit > 0.0))
-        });
+        .find(|model| {
+            in_window.iter().any(|change| change.model == model.id)
+                && model.month.cost > 0.0
+                && model.limit.is_some_and(|limit| limit > 0.0)
+        })
+        .or_else(|| cap_model(report));
     let current_cap = focus.and_then(|model| model.limit.filter(|limit| *limit > 0.0));
     let spend = focus.map(|model| model.month.cost).unwrap_or(0.0);
     let current_cap_percent = current_cap.and_then(|cap| cmduse_core::share_of(spend, cap));
@@ -513,39 +566,29 @@ pub fn apply_cap_history(report: &mut Report, changes: &[CapChange]) {
         .unwrap_or_default();
     let allowance = cmduse_core::weighted_allowance(&spans, start, now);
 
+    // Only a sampled change for the model whose cap is displayed is a fact
+    // about this row; a move sampled for some other model says nothing about
+    // this cap. Without one, a gap between the console and this store's share
+    // stays a disagreement — it is also produced by usage this store never
+    // saw, on another machine, harness, or in the web console.
+    let sampled: Vec<&CapChange> = in_window
+        .iter()
+        .filter(|change| focus.is_some_and(|model| model.id == change.model))
+        .collect();
+    let sampled_note = sampled_change_note(&sampled);
+    let gap_note = match (report.account.as_ref(), current_cap_percent) {
+        (Some(_), Some(local)) if (server - local).abs() > 1.0 => {
+            Some(disagreement_note(server, local))
+        }
+        _ => None,
+    };
+
     let (percent, percent_source, weighted_allowance, note) = match allowance {
         Some(allowance) => {
             let blend = cmduse_core::share_of(spend, allowance).unwrap_or(server);
-            let note = ((blend - server).abs() > 1.0).then(|| {
-                format!(
-                    "local blend {blend:.1}% differs from the console's {server:.0}% by more than a point; the allowance may have moved outside the sampled window"
-                )
-            });
-            (blend, "blended", Some(allowance), note)
+            (blend, "blended", Some(allowance), sampled_note.or(gap_note))
         }
-        None => {
-            // No sampled spans: the server's figure is the only blend available.
-            // A real gap against today's cap means the basis moved inside the
-            // window somewhere we did not sample. Say so without inventing the
-            // old value, and name the model only when one dominates the spend.
-            let note = match (report.account.as_ref(), current_cap_percent) {
-                (Some(_), Some(today)) if (server - today).abs() > 1.0 => {
-                    let label = focus
-                        .map(|model| focus_label(report, model))
-                        .unwrap_or_default();
-                    let who = if label.is_empty() {
-                        String::new()
-                    } else {
-                        format!(" ({label})")
-                    };
-                    Some(format!(
-                        "the allowance changed during this period{who}; the server meters {server:.0}%, today's cap implies {today:.1}%"
-                    ))
-                }
-                _ => None,
-            };
-            (server, "server", None, note)
-        }
+        None => (server, "server", None, sampled_note.or(gap_note)),
     };
 
     report.cap_blend = CapBlend {
@@ -837,5 +880,208 @@ mod tests {
             None,
         );
         assert_eq!(report.clients, ["opencode", "dsh"]);
+    }
+
+    /// Two spenders in one period: the cap-bearing surfaces read the focus
+    /// model's spend, while `report.month` stays the all-model total. The gap
+    /// is the other model, not a rounding error to be averaged away.
+    #[test]
+    fn one_period_spend_feeds_the_account_row_and_the_model_row() {
+        let now = days_from_civil(2026, 11, 20) * 86_400_000;
+        let rows = vec![
+            row(now / 1000 - 60, "deepseek-v4.1-flash", 80.82),
+            row(now / 1000 - 60, "glm-5.3-flash", 0.46),
+        ];
+        let report = build(
+            &rows,
+            crate::ocuse::zen::catalog(),
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now,
+            Some(now - 30 * 86_400_000),
+            None,
+        );
+        let focus = cap_model(&report).expect("a capped spender");
+        assert_eq!(focus.id, "deepseek-v4.1-flash");
+        assert_eq!(
+            report.cap_blend.model.as_deref(),
+            Some("deepseek-v4.1-flash")
+        );
+        assert_eq!(report.models[0].month.cost, focus.month.cost);
+        assert_eq!(report.cap_blend.spend, focus.month.cost);
+        assert!((report.month.cost - 81.28).abs() < 1e-9, "all-model total");
+        let residual = report.month.cost - report.cap_blend.spend;
+        assert!(
+            (residual - 0.46).abs() < 1e-9,
+            "the other model's spend: {residual}"
+        );
+    }
+
+    /// Every percentage printed beside a dollar pair divides those same
+    /// dollars by the cap printed beside them — the model's own `USE` and the
+    /// cap blend's `currentCapPercent` are one computation, not two bases.
+    #[test]
+    fn a_percentage_is_computable_from_the_dollars_beside_it() {
+        let now = days_from_civil(2026, 11, 20) * 86_400_000;
+        let rows = vec![row(now / 1000 - 60, "deepseek-v4.1-flash", 80.82)];
+        let report = build(
+            &rows,
+            crate::ocuse::zen::catalog(),
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now,
+            Some(now - 30 * 86_400_000),
+            None,
+        );
+        let cap = report.cap_blend.current_cap.expect("a published cap");
+        let spend = report.cap_blend.spend;
+        let expected = cmduse_core::share_of(spend, cap);
+        assert_eq!(report.cap_blend.current_cap_percent, expected);
+        let focus = cap_model(&report).unwrap();
+        assert_eq!(
+            focus
+                .month_use()
+                .and_then(|fraction| cmduse_core::share_of(fraction * 100.0, 100.0)),
+            expected
+        );
+        assert_eq!(focus.month.cost, spend);
+    }
+
+    /// `build` alone is the path MCP takes: it must already carry the one
+    /// spend and cap, never `$0.00` beside a real published limit.
+    #[test]
+    fn the_authoritative_spend_is_ready_before_cap_history_is_applied() {
+        let now = days_from_civil(2026, 11, 20) * 86_400_000;
+        let report = build(
+            &[row(now / 1000 - 60, "deepseek-v4.1-flash", 69.873)],
+            crate::ocuse::zen::catalog(),
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now,
+            Some(now - 30 * 86_400_000),
+            None,
+        );
+        assert_eq!(report.cap_blend.spend, 69.873);
+        assert_eq!(
+            report.cap_blend.model.as_deref(),
+            Some("deepseek-v4.1-flash")
+        );
+        assert_eq!(report.cap_blend.current_cap, Some(100.0));
+        assert_eq!(report.cap_blend.current_cap_percent, Some(69.9));
+    }
+
+    /// A cap change sampled for a model that spent nothing this period cannot
+    /// replace the spend beside the displayed cap or be named as the cause of
+    /// a gap on this model's row.
+    #[test]
+    fn a_change_on_an_unused_model_keeps_the_spending_models_cap() {
+        let now = days_from_civil(2026, 11, 20) * 86_400_000;
+        let rows = vec![
+            row(now / 1000 - 60, "deepseek-v4.1-flash", 70.0),
+            row(now / 1000 - 60, "glm-5.3-flash", 1.0),
+        ];
+        let mut report = build(
+            &rows,
+            crate::ocuse::zen::catalog(),
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now,
+            Some(now - 30 * 86_400_000),
+            None,
+        );
+        report.account = Some(crate::ocuse::api::Usage {
+            rolling: meter("ok", 5.0, &iso(now / 1000 + 3_600)),
+            weekly: meter("ok", 7.0, &iso(now / 1000 + 7 * 86_400)),
+            monthly: meter("ok", 76.0, &iso(now / 1000 + 20 * 86_400)),
+        });
+        report.cap_blend = CapBlend::from_server(76.0);
+        apply_cap_history(
+            &mut report,
+            &[CapChange {
+                model: "kimi-k3.1-pro".into(),
+                from: 15.0,
+                to: 60.0,
+                at: now - 5 * 86_400_000,
+            }],
+        );
+        assert_eq!(
+            report.cap_blend.model.as_deref(),
+            Some("deepseek-v4.1-flash")
+        );
+        assert_eq!(report.cap_blend.spend, 70.0);
+        assert_eq!(report.cap_blend.current_cap, Some(100.0));
+        let note = report.cap_blend.note.as_deref().expect("an explanation");
+        assert_eq!(
+            note,
+            "console 76% vs 70.0% from this store's spend — usage outside this store, or a limit change not sampled here"
+        );
+        let lower = note.to_ascii_lowercase();
+        assert!(!lower.contains("kimi"), "{note}");
+        assert!(!lower.contains("changed"), "{note}");
+    }
+
+    /// A gap with no sampled change for the displayed model is reported as a
+    /// disagreement with both figures. It is not a diagnosis: usage outside
+    /// this store is as plausible as a limit move this store did not sample.
+    #[test]
+    fn an_unsampled_disagreement_does_not_name_a_cause() {
+        let now = days_from_civil(2026, 11, 20) * 86_400_000;
+        let mut report = build(
+            &[row(now / 1000 - 60, "deepseek-v4.1-flash", 82.0)],
+            crate::ocuse::zen::catalog(),
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now,
+            Some(now - 30 * 86_400_000),
+            None,
+        );
+        report.account = Some(crate::ocuse::api::Usage {
+            rolling: meter("ok", 5.0, &iso(now / 1000 + 3_600)),
+            weekly: meter("ok", 7.0, &iso(now / 1000 + 7 * 86_400)),
+            monthly: meter("ok", 90.0, &iso(now / 1000 + 20 * 86_400)),
+        });
+        report.cap_blend = CapBlend::from_server(90.0);
+        apply_cap_history(&mut report, &[]);
+        assert_eq!(
+            report.cap_blend.note.as_deref(),
+            Some("console 90% vs 82.0% from this store's spend — usage outside this store, or a limit change not sampled here")
+        );
+        let lower = report
+            .cap_blend
+            .note
+            .as_deref()
+            .unwrap()
+            .to_ascii_lowercase();
+        assert!(!lower.contains("changed"), "{lower}");
+        assert!(!lower.contains("mid-period"), "{lower}");
+    }
+
+    /// Only a change this store sampled for the displayed model is a fact, and
+    /// it carries the day it was recorded rather than an inferred date.
+    #[test]
+    fn a_sampled_change_is_stated_with_its_date() {
+        let now = days_from_civil(2026, 11, 20) * 86_400_000;
+        let mut report = build(
+            &[row(now / 1000 - 60, "deepseek-v4.1-flash", 70.0)],
+            crate::ocuse::zen::catalog(),
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now,
+            Some(now - 30 * 86_400_000),
+            None,
+        );
+        report.account = Some(crate::ocuse::api::Usage {
+            rolling: meter("ok", 5.0, &iso(now / 1000 + 3_600)),
+            weekly: meter("ok", 7.0, &iso(now / 1000 + 7 * 86_400)),
+            monthly: meter("ok", 75.0, &iso(now / 1000 + 20 * 86_400)),
+        });
+        report.cap_blend = CapBlend::from_server(75.0);
+        apply_cap_history(
+            &mut report,
+            &[CapChange {
+                model: "deepseek-v4.1-flash".into(),
+                from: 80.0,
+                to: 100.0,
+                at: days_from_civil(2026, 11, 19) * 86_400_000,
+            }],
+        );
+        assert_eq!(
+            report.cap_blend.note.as_deref(),
+            Some("limit for deepseek-v4.1-flash recorded $80 → $100 on 2026-11-19")
+        );
     }
 }
