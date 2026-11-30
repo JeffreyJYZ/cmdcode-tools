@@ -1,6 +1,13 @@
 {
-	"generatedAt": "2026-11-23T16:30:18.716Z",
+	"generatedAt": "2026-11-30T14:36:10.040Z",
 	"github": [
+		{
+			"tag": "cmduse-v0.8.8",
+			"name": "cmduse-v0.8.8",
+			"publishedAt": "2026-11-30T05:08:01Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.8.8",
+			"notes": "## What's Changed\n* feat(cmduse): one number and one table on every dashboard by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/52\n* fix(cmduse): windows back, each with its own reset by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/53\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.8.7...cmduse-v0.8.8"
+		},
 		{
 			"tag": "cmduse-v0.8.7",
 			"name": "cmduse-v0.8.7",
@@ -946,6 +953,12 @@
 		}
 	],
 	"crates": [
+		{
+			"crate": "cmd-usage",
+			"version": "0.8.8",
+			"date": "2026-11-30T04:55:56.099840Z",
+			"url": "https://crates.io/crates/cmd-usage/0.8.8"
+		},
 		{
 			"crate": "cmd-usage",
 			"version": "0.8.7",
