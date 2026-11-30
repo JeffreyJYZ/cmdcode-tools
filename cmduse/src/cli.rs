@@ -74,6 +74,9 @@ pub struct Args {
     /// Skip the Open Design daemon's wallet (`--no-wallet`): stay local-only,
     /// for the one binary whose meter is a local listener rather than a key.
     pub no_wallet: bool,
+    /// Restore each binary's full dashboard instead of the compact one-line-per-model
+    /// default. Shared by all four; each renderer keeps its own legacy layout.
+    pub verbose: bool,
 }
 
 impl Args {
@@ -169,6 +172,15 @@ pub(crate) fn parse_args_from(
                 a.gated = true;
             }
             Long("dismiss-update") => a.dismiss_update = true,
+            Long("verbose") => {
+                a.verbose = true;
+                match binary {
+                    Binary::Cmduse => crate::render::set_verbose(true),
+                    Binary::Ocuse => crate::ocuse::render::set_verbose(true),
+                    Binary::Arkuse => crate::arkuse::render::set_verbose(true),
+                    Binary::Oduse => crate::oduse::render::set_verbose(true),
+                }
+            }
             Long("tz") => {
                 let v = need_value(&mut parser, "--tz needs an offset like +05:30 or -08:00")?;
                 match parse_tz(&v) {
@@ -206,7 +218,10 @@ pub(crate) fn parse_args_from(
             Long("width") => {
                 let v = need_value(&mut parser, "--width needs a number 1–1000")?;
                 match v.parse::<usize>() {
-                    Ok(n) if (1..=1000).contains(&n) => a.width = Some(n),
+                    Ok(n) if (1..=1000).contains(&n) => {
+                        a.width = Some(n);
+                        crate::ocuse::render::set_width(n);
+                    }
                     _ => return Err(format!("--width needs a number 1–1000 (got '{v}')")),
                 }
             }
@@ -503,6 +518,8 @@ Options:
       --hours <n>       hourly: number of hours back (default 24, max 168)
       --since <ISO>     model/session: count from this instant instead of --days
       --rows <n>        table rows to print (0 = all)
+      --verbose         full dashboard: window rows, gauges, pace, figures
+                        and legends (default is one line per model)
       --local           daily: use local CLI logs only (skip account API)
   -V, --version         Print version
   -h, --help            This help
@@ -568,6 +585,8 @@ Options:
       --period-start <date>  pin the period start (YYYY-MM-DD, UTC)
       --infer-anniversary   infer the period start from the first Go request
       --rows <n>        table rows to print (0 = all)
+      --verbose         full dashboard: window rows, TOP 3, gauges, both
+                        percentages and legends (default is one line per model)
   -V, --version         Print version
   -h, --help            This help
   Respects NO_COLOR; colors auto-off when stdout is not a terminal.
@@ -632,6 +651,8 @@ Options:
       --period-start <date>  pin the period start (YYYY-MM-DD)
       --infer-anniversary   infer the period start from the first plan request
       --rows <n>        table rows to print (0 = all)
+      --verbose         full dashboard: window rows, gauges, pace, figures
+                        and legends (default is one line per model)
   -V, --version         Print version
   -h, --help            This help
   Respects NO_COLOR; colors auto-off when stdout is not a terminal.

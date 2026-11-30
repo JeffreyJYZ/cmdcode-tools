@@ -1,6 +1,6 @@
 // Presentation: the colour contract and the wording the dashboard must not lose
 // (estimate, absent cap, wallet reason).
-use super::fixture::{live_report, plan, row, NOW_MS};
+use super::fixture::{live_report, plan, report, row, NOW_MS};
 use crate::oduse::render::{self, DEFAULT_BAR_WIDTH};
 use crate::oduse::wallet::Wallet;
 use crate::report_render::Fmt;
@@ -193,3 +193,121 @@ fn every_renderer_respects_the_colour_flag() {
         }
     }
 }
+
+// --- Dashboard UX: the compact default -------------------------------------
+
+fn dashboard_report() -> crate::oduse::window::Report {
+    let mut report = report(&[row(NOW_MS - 60_000, "deepseek-v4.1-flash", 30_892, 147)]);
+    report.snapshot = Some(crate::oduse::snapshot::Snapshot {
+        windows: vec![crate::oduse::snapshot::Window {
+            kind: "5h".into(),
+            remaining_credits: 41_850.0,
+            limit_credits: 50_000.0,
+            window_start: None,
+            resets_at: Some("2027-01-15T14:21:22.000Z".into()),
+        }],
+        ..Default::default()
+    });
+    report
+}
+
+#[test]
+fn the_account_meter_leads_and_is_the_only_headline_percentage() {
+    let text = render::render_dashboard(&dashboard_report(), 10, false);
+    let lines: Vec<&str> = text.lines().collect();
+    assert!(lines[0].starts_with("OpenDesign · "), "{text}");
+    assert!(
+        lines[1].starts_with("16.3% of 5-hour credits used"),
+        "{text}"
+    );
+    assert!(lines[1].contains("resets in"), "{text}");
+    assert_eq!(text.matches("credits used").count(), 1, "{text}");
+    // With no snapshot there is no meter, so dollars are printed instead of a
+    // percentage that has no denominator.
+    let local = render::render_dashboard(&live_report(), 10, false);
+    assert!(
+        local
+            .lines()
+            .nth(1)
+            .unwrap()
+            .contains("credits this month (local estimate)"),
+        "{local}"
+    );
+}
+
+#[test]
+fn local_rows_sit_under_a_column_that_names_them() {
+    let text = render::render_dashboard(&dashboard_report(), 10, false);
+    assert!(text.contains("MODEL SPEND\n"), "{text}");
+    let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
+    assert!(row.starts_with("deepseek-v4.1-flash $"), "{row}");
+    assert!(!text.contains("LIMIT"), "{text}");
+    assert!(!text.contains("LOCAL"), "{text}");
+}
+
+#[test]
+fn no_explanatory_footnote_in_the_default_dashboard() {
+    let text = render::render_dashboard(&dashboard_report(), 10, false);
+    for gone in [
+        "caps are per model class",
+        "LIMIT and LOCAL",
+        "usage outside this store",
+        "limit change",
+        "allowance changed",
+        "credits = list-price",
+        "cache reads priced",
+    ] {
+        assert!(!text.contains(gone), "footnote: {gone} in {text}");
+    }
+}
+
+#[test]
+fn a_long_model_id_is_not_clipped() {
+    let mut report = dashboard_report();
+    let id = format!("{}-flash", "x".repeat(90));
+    report.models[0].id = id.clone();
+    let text = render::render_dashboard(&report, 10, false);
+    let wrapped = crate::wrap_text(&text, Some(30));
+    assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+}
+
+#[test]
+fn verbose_renders_yesterday_output_byte_for_byte() {
+    let full = render::render_verbose(
+        &live_report(),
+        &plan("go"),
+        "/tmp/a.db",
+        10,
+        false,
+        DEFAULT_BAR_WIDTH,
+    );
+    // The catalogue's origin depends on this machine's cache; normalise that
+    // one environment line before pinning the layout.
+    let normalised: String = full
+        .lines()
+        .map(|line| {
+            if line.starts_with("catalogue: ") {
+                "catalogue: <provenance>"
+            } else {
+                line
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert_eq!(normalised, GOLDEN_VERBOSE, "the full layout moved");
+}
+
+const GOLDEN_VERBOSE: &str = r#"OpenDesign usage — credits, from /tmp/a.db
+period: calendar month · ends 2027-02-01 · 1 requests · $0.00 credits · 30.9K in / 147 out tokens
+catalogue: <provenance>
+
+DESIGN Go $220.00/month · $55.00/week · $18.00/5h · 10 concurrent (per model: Flash $120.00/mo; Eco $220.00/mo)
+  windows: local estimate — no session cookie
+  5-hour   $0.00 · 0.0% of $10.00 (Flash caps; Eco would be $18.00) · rolling 5h
+  Weekly   $0.00 · 0.0% of $30.00 (Flash caps; Eco would be $55.00) · rolling 7d
+  Monthly  $0.00 · 0.0% of $120.00 (Flash caps; Eco would be $220.00) · ends 2027-02-01 · no period anchor
+
+MODEL                        MULT    CREDITS   SHARE       5H       WK     REQ
+deepseek-v4.1-flash          x0.5      $0.00  100.0%    $0.00    $0.00       1
+
+credits = list-price $ x the model's multiplier; cache reads priced from Open Design's published model-prices list. Only a rate with no published source is an estimate, and any turn priced that way is counted below."#;

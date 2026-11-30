@@ -193,6 +193,15 @@ fn arkuse_accepts_the_shared_flags_and_its_own_profile() {
 }
 
 #[test]
+fn verbose_is_shared_by_all_four() {
+    for binary in [Binary::Cmduse, Binary::Ocuse, Binary::Arkuse, Binary::Oduse] {
+        let a = parse_args_from(argv(&["-1", "--verbose"]), binary).expect("verbose accepted");
+        assert!(a.verbose, "{:?} must carry verbose", binary);
+        assert!(usage_text(binary).contains("--verbose"));
+    }
+}
+
+#[test]
 fn parse_flags() {
     // usage text stays in sync with the parser's flags
     let u = usage_text(Binary::Cmduse);

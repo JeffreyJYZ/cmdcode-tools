@@ -1,6 +1,7 @@
 use crate::api::{CreditsResp, SubData, UsageSummary};
 pub use cmduse_core::{compact, money, plan_monthly_cap, plan_name, PLANS};
 use std::io::IsTerminal;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Colors unless `NO_COLOR` is set non-empty (no-color.org) or stdout is not a
 /// terminal — piping a report must never leak SGR escapes.
@@ -219,6 +220,15 @@ pub fn window_line(
     )
 }
 
+/// One local model row for the compact dashboard. The Account API has no
+/// per-model dimension, so these come from this machine's sessions; no limit is
+/// published for one, so the `LIMIT`/`LOCAL` cells stay blank.
+#[derive(Debug, Clone)]
+pub struct ModelRow {
+    pub id: String,
+    pub spend: f64,
+}
+
 pub struct Snapshot {
     pub sub: SubData,
     pub credits: CreditsResp,
@@ -228,11 +238,152 @@ pub struct Snapshot {
     /// Per-model panel rendered from the local stores, the same source
     /// `cmduse model` reads. `ocuse` shows one on its dashboard, and parity is a
     /// standing rule; the Account API has no per-model dimension, so this block
-    /// is a local subset and says so.
+    /// is a local subset and says so. Kept for `--verbose`, byte-for-byte.
     pub models: Option<String>,
+    /// Structured form of the same local rows, for the compact dashboard.
+    pub model_rows: Vec<ModelRow>,
 }
 
+/// Whether the full legacy dashboard is in force. `--verbose` (shared by all
+/// four binaries) is parsed once before any render. Tests render the full layout
+/// through `render` so the compatibility snapshot stays exercised; tests of the
+/// default call `render_dashboard` directly.
+static VERBOSE: AtomicBool = AtomicBool::new(cfg!(test));
+
+/// Restore the full dashboard for this process. Called by the CLI when
+/// `--verbose` is parsed; never writes a config or a file.
+pub fn set_verbose(on: bool) {
+    VERBOSE.store(on, Ordering::Relaxed);
+}
+
+/// The compact default: the Account API's own totals lead. A table appears
+/// only when this machine actually recorded model spend; its header names the
+/// source, and no column is printed that the API cannot fill. Fields are
+/// single-space separated so `wrap_text` wraps an overlong id, never clips it.
+pub fn render_dashboard(s: &Snapshot, colour: bool) -> String {
+    let mut out = String::from("Command Code");
+    if !s.sub.plan_id.is_empty() {
+        out.push_str(&format!(" · {}", plan_name(&s.sub.plan_id)));
+    }
+    if let Some(end) = &s.sub.current_period_end {
+        out.push_str(&format!(", ends {}", &end[..10.min(end.len())]));
+    }
+    out.push('\n');
+
+    // The account's own monthly credit pool is this binary's authoritative
+    // figure. No server publishes a percentage here, so none is invented: the
+    // used dollar pair comes from the API's remaining credits against the
+    // plan's published cap, under a name that says exactly what it is.
+    if let Some(why) = &s.err {
+        out.push_str(&paint(format!("usage API: {why}"), colour, DIM));
+        out.push('\n');
+    } else if let Some(cap) = plan_monthly_cap(&s.sub.plan_id).filter(|cap| *cap > 0.0) {
+        let used = (cap - s.credits.credits.monthly_credits).max(0.0);
+        let mut head = format!(
+            "{} of {} monthly credits used (account)",
+            money(used),
+            money(cap)
+        );
+        if let Some(secs) = s.sub.current_period_end.as_deref().and_then(|end| {
+            cmduse_core::dates::parse_iso_utc(end)
+                .map(|ms| ((ms / 1000.0) as i64 - s.now as i64).max(0) as u64)
+        }) {
+            if secs > 0 {
+                head.push_str(&format!(" · resets in {}", cmduse_core::duration(secs)));
+            }
+        }
+        out.push_str(&paint(head, colour, CYAN));
+        out.push('\n');
+    } else {
+        // No published cap means no denominator; print the account's remaining
+        // credits rather than a share that cannot be checked.
+        out.push_str(&paint(
+            format!(
+                "{} monthly credits remaining (account)",
+                money(s.credits.credits.monthly_credits)
+            ),
+            colour,
+            CYAN,
+        ));
+        out.push('\n');
+    }
+
+    // The account API has no per-model dimension, so this table is this
+    // machine's sessions and the header says so. A row whose spend rounds to
+    // $0.00 is not data: printing it would read as money vanishing against the
+    // account line above. With no rows there is no table and no explanation.
+    let rows: Vec<&ModelRow> = s
+        .model_rows
+        .iter()
+        .filter(|row| (row.spend * 100.0).round() >= 1.0)
+        .collect();
+    if !rows.is_empty() {
+        out.push('\n');
+        out.push_str("MODEL SPEND (local sessions)\n");
+        for row in rows.iter().take(MODEL_ROWS) {
+            out.push_str(&format!(
+                "{} {}\n",
+                row.id,
+                paint(money(row.spend), colour, CYAN)
+            ));
+        }
+        // The only gap this source can have is account-wide versus this
+        // machine: another harness or another machine spent the rest. There
+        // are no per-model limits here that could move, so no limit-change
+        // cause belongs on this line.
+        let local: f64 = rows.iter().map(|row| row.spend).sum();
+        if let Some(account) = s.summary.total_cost.filter(|cost| *cost > 0.0) {
+            if (account - local).abs() > 0.01 {
+                out.push_str(&paint(
+                    format!(
+                        "account {} vs {} from this store's sessions — usage outside this store (another harness or machine)",
+                        money(account),
+                        money(local)
+                    ),
+                    colour,
+                    DIM,
+                ));
+                out.push('\n');
+            }
+        }
+    }
+    out
+}
+
+fn paint(text: impl Into<String>, colour: bool, code: &str) -> String {
+    let text = text.into();
+    if colour {
+        format!("{code}{text}{RESET}")
+    } else {
+        text
+    }
+}
+
+/// Rows shown in the compact per-model panel. `cmduse model` prints all; the
+/// dashboard keeps the same short panel the legacy frame used.
+pub const MODEL_ROWS: usize = 6;
+
+/// Default dashboard for a coloured terminal; `--verbose` keeps the original
+/// full layout byte-for-byte.
 pub fn render(s: &Snapshot, bar_width: usize) -> String {
+    if VERBOSE.load(Ordering::Relaxed) {
+        render_verbose(s, bar_width)
+    } else {
+        render_dashboard(s, true)
+    }
+}
+
+/// Plain (no-SGR) path for scripts and pipes; `--verbose` keeps the original
+/// full layout byte-for-byte.
+pub fn render_plain(s: &Snapshot) -> String {
+    if VERBOSE.load(Ordering::Relaxed) {
+        render_plain_verbose(s)
+    } else {
+        render_dashboard(s, false)
+    }
+}
+
+pub fn render_verbose(s: &Snapshot, bar_width: usize) -> String {
     // error: single minimal frame. Don't render fake zero-data plan/credits
     // below it (was: "Free · —" with $0.00 everywhere on API failure).
     if let Some(e) = &s.err {
@@ -372,8 +523,8 @@ pub fn render(s: &Snapshot, bar_width: usize) -> String {
     o
 }
 
-/// One-shot plain output (no ANSI colors), for scripts.
-pub fn render_plain(s: &Snapshot) -> String {
+/// One-shot plain output (no ANSI colors), for scripts — the legacy layout.
+pub fn render_plain_verbose(s: &Snapshot) -> String {
     if let Some(e) = &s.err {
         return format!("Command Code Usage · fetch failed\nerror: {e}\n");
     }

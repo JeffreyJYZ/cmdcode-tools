@@ -355,6 +355,7 @@ fn snapshot_fixture() -> Snapshot {
         now: 1_789_368_000_000 / 1000,
         err: None,
         models: None,
+        model_rows: vec![],
     }
 }
 
@@ -648,3 +649,144 @@ fn report_json_envelopes_are_the_shared_contract() {
         REPORT_SESSION_KEYS.to_vec()
     );
 }
+
+// --- Dashboard UX: the compact default ------------------------------------
+
+fn dashboard_fixture() -> Snapshot {
+    let mut s = snapshot_fixture();
+    s.model_rows = vec![
+        ModelRow {
+            id: "deepseek-v4.1-flash".into(),
+            spend: 81.22,
+        },
+        ModelRow {
+            id: "glm-5.3".into(),
+            spend: 0.36,
+        },
+    ];
+    s
+}
+
+#[test]
+fn the_account_total_leads_and_is_the_only_headline_figure() {
+    let text = render_dashboard(&dashboard_fixture(), false);
+    let lines: Vec<&str> = text.lines().collect();
+    assert!(lines[0].starts_with("Command Code · "), "{text}");
+    assert!(
+        lines[1].starts_with("$8.56 of $70.00 monthly credits used (account)"),
+        "{text}"
+    );
+    assert!(lines[1].contains("resets in"), "{text}");
+    assert_eq!(text.matches("monthly credits used").count(), 1, "{text}");
+    for gone in ["of limit (", "console", "TOP 3", "on pace"] {
+        assert!(!text.contains(gone), "{gone} in {text}");
+    }
+}
+
+#[test]
+fn local_model_rows_sit_under_a_column_that_names_them() {
+    let text = render_dashboard(&dashboard_fixture(), false);
+    assert!(text.contains("MODEL SPEND (local sessions)"), "{text}");
+    let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
+    assert_eq!(row, "deepseek-v4.1-flash $81.22", "{row}");
+}
+
+#[test]
+fn no_explanatory_footnote_in_the_default_dashboard() {
+    let text = render_dashboard(&dashboard_fixture(), false);
+    for gone in [
+        "per-model rows are local sessions",
+        "no per-model dimension",
+        "no local model spend",
+        "5H/WK columns",
+        "ZEN is",
+    ] {
+        assert!(!text.contains(gone), "footnote: {gone} in {text}");
+    }
+}
+
+#[test]
+fn no_local_rows_print_no_table_and_no_footnote() {
+    let mut s = dashboard_fixture();
+    // A cent-rounded row is not data; a $0.00 row beside the account total
+    // would read as money vanishing.
+    s.model_rows = vec![ModelRow {
+        id: "glm-5.3".into(),
+        spend: 0.004,
+    }];
+    let text = render_dashboard(&s, false);
+    assert_eq!(text.lines().count(), 2, "{text}");
+    assert!(!text.contains("MODEL"), "{text}");
+    assert!(!text.contains("$0.00"), "{text}");
+}
+
+#[test]
+fn no_legend_or_footnote_prints_without_a_warning() {
+    let mut s = dashboard_fixture();
+    s.summary.total_cost = Some(s.model_rows.iter().map(|r| r.spend).sum());
+    let text = render_dashboard(&s, false);
+    for gone in [
+        "Usage windows",
+        "By model",
+        "TOP 3",
+        "5H/WK",
+        "by now",
+        "per-model rows are local sessions",
+    ] {
+        assert!(!text.contains(gone), "{gone} printed: {text}");
+    }
+}
+
+#[test]
+fn an_unsampled_disagreement_does_not_name_a_cause() {
+    // The fixture's account total is $9.25 against $81.58 in local rows: a gap
+    // this source can only attribute to usage outside the store.
+    let text = render_dashboard(&dashboard_fixture(), false);
+    assert!(text.contains("account $9.25 vs $81.58"), "{text}");
+    assert!(
+        text.contains("usage outside this store (another harness or machine)"),
+        "{text}"
+    );
+    for cause in [
+        "allowance changed",
+        "limit change",
+        "limit changed mid-period",
+        "recorded $",
+    ] {
+        assert!(!text.contains(cause), "named a cause: {cause} in {text}");
+    }
+}
+
+#[test]
+fn a_long_model_id_is_not_clipped() {
+    let mut s = dashboard_fixture();
+    let id = format!("{}-flash", "x".repeat(90));
+    s.model_rows[0].id = id.clone();
+    let text = render_dashboard(&s, false);
+    let wrapped = crate::wrap_text(&text, Some(30));
+    assert!(wrapped.lines().count() > 3, "{wrapped}");
+    assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+}
+
+#[test]
+fn verbose_renders_yesterday_output_byte_for_byte() {
+    let mut s = snapshot_fixture();
+    s.models = Some("\nBy model\n Model   Reqs\n deepseek/x  3\n".to_string());
+    let full = render_plain_verbose(&s);
+    assert_eq!(full, GOLDEN_VERBOSE, "the plain legacy layout moved");
+}
+
+// The full plain dashboard pinned exactly, down to the blank `By model` lead
+// and the window lines' order. Only the fixture's deterministic values appear.
+const GOLDEN_VERBOSE: &str = r#"Command Code Usage · GOAT · active
+Period ends 2026-09-27
+Credits: $61.44 / $70.00 monthly, $0.00 purchased, $0.00 free
+Monthly: 12.2% ($8.56 / $70.00) · resets in 13d 5h · window 57.3% elapsed · $40.11 by now
+5-hour: 19.9% ($2.79 / $14.00) · resets in resetting… · window 100.0% elapsed
+Weekly: 8.0% ($2.79 / $35.00) · resets in 6d 7h · window 10.1% elapsed
+Period: 733 requests, $9.25, 64.1M in/236.7K out tokens · 13.2% of credits
+
+By model
+ Model   Reqs
+ deepseek/x  3
+"#;

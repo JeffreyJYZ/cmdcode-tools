@@ -9,6 +9,7 @@ use crate::arkuse::ark;
 use crate::arkuse::window::{Report, Totals};
 use crate::report_render::Fmt;
 use cmduse_core::{compact, duration, pct};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Gauge width for the window bars when neither config nor `--bar-width` says
 /// otherwise — cmduse's own default.
@@ -409,8 +410,107 @@ fn top_models(ink: &Ink, report: &Report, count: usize) -> String {
     out
 }
 
-/// `limit` rows to show; `usize::MAX` for all.
+/// Whether the full legacy dashboard is in force. `--verbose` is shared by all
+/// four binaries; each renderer keeps its own original layout for it. Tests
+/// render the full layout through `render_verbose`; tests of the compact
+/// default call `render_dashboard` directly.
+static VERBOSE: AtomicBool = AtomicBool::new(cfg!(test));
+
+/// Restore the full dashboard for this process (CLI `--verbose` only).
+pub fn set_verbose(on: bool) {
+    VERBOSE.store(on, Ordering::Relaxed);
+}
+
+/// `limit` rows to show; `usize::MAX` for all. The compact default is the
+/// one-line-per-model dashboard; `--verbose` keeps the original frame.
 pub fn render_text(
+    report: &Report,
+    db_path: &str,
+    rows: usize,
+    colour: bool,
+    bar_width: usize,
+) -> String {
+    if VERBOSE.load(Ordering::Relaxed) {
+        render_verbose(report, db_path, rows, colour, bar_width)
+    } else {
+        render_dashboard(report, rows, colour)
+    }
+}
+
+/// The compact dashboard: the control plane's own percentage leads, unqualified
+/// and once. The only columns printed are ones this source can fill — ARK caps
+/// the plan, not a model, so there is no per-model `LIMIT`/`LOCAL` to show and
+/// no footnote explaining their absence. Single spaces let `wrap_text` wrap a
+/// long model id.
+pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
+    let ink = Ink::new(colour);
+    let mut out = String::from("Volcengine ARK");
+    if !report.period_label.is_empty() {
+        out.push_str(&format!(" · {}", report.period_label));
+    }
+    if let Some(end) = report.period_end_ms {
+        out.push_str(&format!(
+            ", ends {}",
+            date_of((end + report.offset_secs * 1000).div_euclid(86_400_000))
+        ));
+    }
+    out.push('\n');
+
+    // The meter is the control plane's own figure; print it as served (`53`,
+    // never `53.0`). Without an answer there is no quota to divide this
+    // machine's AFP by, so print AFP — not a fabricated percentage.
+    match &report.account {
+        Some(account) => {
+            let mut head = format!(
+                "{}% of limit used",
+                ink.cyan_on(given_pct(account.monthly.percent))
+            );
+            if let Some(at) = account.monthly.reset_ms() {
+                let secs = ((at - report.now_ms) / 1000).max(0) as u64;
+                if secs > 0 {
+                    head.push_str(&format!(" · resets in {}", duration(secs)));
+                }
+            }
+            out.push_str(&head);
+        }
+        None => out.push_str(&ink.cyan_on(format!(
+            "{} AFP this month (local estimate)",
+            afp(report.month.afp)
+        ))),
+    }
+    out.push('\n');
+
+    let models: Vec<&crate::arkuse::window::ModelUsage> = report
+        .models
+        .iter()
+        .filter(|model| model.month.afp > 0.0)
+        .collect();
+    let shown = models.len().min(rows);
+    if !models.is_empty() {
+        out.push('\n');
+        out.push_str("MODEL SPEND\n");
+        for model in models.iter().take(shown) {
+            out.push_str(&format!(
+                "{} {} AFP\n",
+                model.id,
+                ink.cyan_on(afp(model.month.afp))
+            ));
+        }
+        if models.len() > shown {
+            out.push_str(&ink.dim_on(format!("… {} more", models.len() - shown)));
+            out.push('\n');
+        }
+    }
+    if let Some(why) = &report.account_error {
+        out.push_str(&ink.dim_on(format!("usage API: {why}")));
+        out.push('\n');
+    }
+    out
+}
+
+/// The original full dashboard, kept for `--verbose` and pinned byte-for-byte
+/// by `verbose_renders_yesterday_output_byte_for_byte`.
+pub fn render_verbose(
     report: &Report,
     db_path: &str,
     rows: usize,
@@ -2124,4 +2224,91 @@ mod tests {
             REPORT_SESSION_KEYS.to_vec()
         );
     }
+
+    // --- Dashboard UX: the compact default ---------------------------------
+
+    fn dashboard_account() -> crate::arkuse::api::Usage {
+        crate::arkuse::api::Usage {
+            five_hour: meter(0.0, 10_000.0, None),
+            daily: None,
+            weekly: meter(2_975.67, 35_000.0, Some("2026-10-26T00:00:00+08:00")),
+            monthly: meter(53_000.0, 100_000.0, Some("2027-02-19T23:59:59+08:00")),
+            tier: Some("medium".into()),
+            profile: "agent-plan_cn-beijing_medium".into(),
+        }
+    }
+
+    #[test]
+    fn the_meter_leads_and_is_the_only_headline_percentage() {
+        let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
+        let lines: Vec<&str> = text.lines().collect();
+        assert!(lines[0].starts_with("Volcengine ARK · "), "{text}");
+        assert!(lines[1].starts_with("53% of limit used"), "{text}");
+        assert!(lines[1].contains("resets in"), "{text}");
+        assert_eq!(text.matches("of limit used").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn local_rows_sit_under_a_column_that_names_them() {
+        let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
+        assert!(text.contains("MODEL SPEND\n"), "{text}");
+        let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
+        assert!(row.starts_with("deepseek-v4.1-flash "), "{row}");
+        assert!(row.ends_with(" AFP"), "{row}");
+        assert!(!text.contains("LIMIT"), "{text}");
+        assert!(!text.contains("LOCAL"), "{text}");
+    }
+
+    #[test]
+    fn no_explanatory_footnote_in_the_default_dashboard() {
+        let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
+        for gone in [
+            "quota is not per model",
+            "LIMIT and LOCAL",
+            "usage outside this store",
+            "limit change",
+            "allowance changed",
+            "AFP = (input",
+            "windows are rolling",
+        ] {
+            assert!(!text.contains(gone), "footnote: {gone} in {text}");
+        }
+    }
+
+    #[test]
+    fn a_long_model_id_is_not_clipped() {
+        let mut report = report();
+        let id = format!("{}-flash", "x".repeat(90));
+        report.models[0].id = id.clone();
+        let text = render_dashboard(&report, 10, false);
+        let wrapped = crate::wrap_text(&text, Some(30));
+        assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+    }
+
+    #[test]
+    fn verbose_renders_yesterday_output_byte_for_byte() {
+        let full = render_verbose(&report(), "/tmp/opencode.db", 10, false, DEFAULT_BAR_WIDTH);
+        assert_eq!(full, GOLDEN_VERBOSE, "the full layout moved");
+    }
+
+    // The full legacy frame pinned exactly. No catalogue or env-dependent
+    // line appears in this fixture, so nothing needs normalising.
+    const GOLDEN_VERBOSE: &str = r#"Volcengine ARK usage — agent plan Medium, from /tmp/opencode.db
+period: 2027-01-15 · 1 requests · 3 AFP (¥0.01) · 10.0K in / 2.0K out tokens
+plan: Medium ¥200.00 · 100,000 AFP/mo · CNY · local estimate windows
+
+AGENT PLAN (estimated locally: no control-plane answer, so AFP alone)
+  5-hour   3 / 10,000 AFP · 0.0% of limit (est.) · ¥0.01 · 1 requests · resets 4h 59m · window 0.3% elapsed
+  Weekly   3 / 35,000 AFP · 0.0% of limit (est.) · ¥0.01 · 1 requests · resets 6d 23h · window 0.0% elapsed
+  Monthly  3 / 100,000 AFP · 0.0% of limit (est.) · ¥0.01 · 1 requests
+
+TOP 3 MODELS by month AFP          AFP    SHARE     TOKENS    SHARE
+deepseek-v4.1-flash                  3   100.0%      12.0K   100.0%
+
+MODEL                         COEF       AFP     REQ
+deepseek-v4.1-flash           2.50         3       1
+
+AFP = (input + cache_read + output) × coefficient / 10,000; the coefficient is the plan's own and a promo halves it until its date.
+Windows are rolling 5h / 7d / calendar month cuts, local only — not the control plane's anchors.
+"#;
 }

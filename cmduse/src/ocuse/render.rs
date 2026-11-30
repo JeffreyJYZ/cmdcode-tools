@@ -9,6 +9,7 @@ use crate::ocuse::window::{ModelUsage, Report, Totals};
 use crate::ocuse::zen;
 use crate::report_render::Fmt;
 use cmduse_core::{compact, duration, money, pct, share_of};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 /// Gauge width for the window bars when neither config nor `--bar-width` says
 /// otherwise — cmduse's own default.
@@ -409,8 +410,257 @@ fn window_cell(ink: &Ink, model: &ModelUsage, cost: f64, share: f64) -> String {
     }
 }
 
-/// `limit` rows to show; `usize::MAX` for all.
+/// Whether the full legacy dashboard is in force. `--verbose` (ocuse only) is
+/// parsed once before any render. Tests render the full layout through
+/// `render_text` so the compatibility snapshot stays exercised; tests of the
+/// default call `render_dashboard` directly.
+static VERBOSE: AtomicBool = AtomicBool::new(cfg!(test));
+
+/// Restore the full dashboard for this process. Called by the CLI when
+/// `--verbose` is parsed; never writes a config or a file.
+pub fn set_verbose(on: bool) {
+    VERBOSE.store(on, Ordering::Relaxed);
+}
+
+/// The `--width` the CLI resolved before rendering. `0` means no explicit
+/// width, the same as `None` in the CLI's wrapper.
+static WIDTH: AtomicUsize = AtomicUsize::new(0);
+
+/// Remember `--width` for the compact table's own wrapping: aligned rows are
+/// table rows, so the CLI's `wrap_text` deliberately leaves them alone.
+pub fn set_width(cols: usize) {
+    WIDTH.store(cols, Ordering::Relaxed);
+}
+
+fn width() -> Option<usize> {
+    let cols = WIDTH.load(Ordering::Relaxed);
+    (cols > 0).then_some(cols)
+}
+
+/// `limit` rows to show; `usize::MAX` for all. The default is the compact
+/// dashboard; `--verbose` keeps the original full layout byte-for-byte.
 pub fn render_text(
+    report: &Report,
+    db_path: &str,
+    rows: usize,
+    colour: bool,
+    bar_width: usize,
+) -> String {
+    if VERBOSE.load(Ordering::Relaxed) {
+        render_verbose(report, db_path, rows, colour, bar_width)
+    } else {
+        render_dashboard(report, rows, colour, width())
+    }
+}
+
+/// One model's share of its own limit, in the fewest digits that still say
+/// something: whole percent above one, one decimal below it, and `<0.1%`
+/// instead of a misleading `0.0%` for a trace that is not zero.
+fn compact_pct(spend: f64, limit: f64) -> String {
+    let p = spend / limit * 100.0;
+    if p >= 1.0 {
+        format!("{}%", p.round() as i64)
+    } else if p > 0.0 && p < 0.1 {
+        "<0.1%".into()
+    } else {
+        format!("{p:.1}%")
+    }
+}
+
+/// The default dashboard: one header line, the console's own meter as the only
+/// headline number, then one line per model that spent under a table whose
+/// `LOCAL` column says plainly that its percentages are this store's estimate.
+/// The endpoint publishes no per-model meter, so none is invented here. The
+/// name field takes the widest id, every numeric cell is right-aligned in the
+/// width its header needs, and each line is wrapped at `width` (from
+/// `--width`) so an overlong id keeps every glyph on continuation lines.
+pub fn render_dashboard(
+    report: &Report,
+    rows: usize,
+    colour: bool,
+    width: Option<usize>,
+) -> String {
+    let ink = Ink::new(colour);
+    let mut out = String::from("OpenCode Go");
+    if !report.period_label.is_empty() {
+        out.push_str(&format!(" · {}", report.period_label));
+    }
+    if let Some(end) = report.period_end_ms {
+        out.push_str(&format!(", ends {}", date_of(end / 86_400_000)));
+    }
+    out.push('\n');
+
+    // The vendor's meter is the real number; local figures are reference only.
+    // It leads, unqualified, and is never repeated beside a model row.
+    if let Some(account) = &report.account {
+        out.push_str(&format!(
+            "{}% of limit used",
+            given_pct(account.monthly.percent)
+        ));
+        if let Some(at) = account.monthly.reset_ms() {
+            let secs = ((at - report.now_ms) / 1000).max(0) as u64;
+            if secs > 0 {
+                out.push_str(&format!(" · resets in {}", duration(secs)));
+            }
+        }
+        out.push('\n');
+    }
+
+    // `totals.month.cost` is the all-model period spend; a row's own spend is
+    // its `ModelUsage.month.cost` (the focus row uses lane W's authoritative
+    // `cap_blend.spend`). No figure here is hardcoded or recut.
+    let mut models: Vec<&ModelUsage> = report
+        .models
+        .iter()
+        .filter(|model| model.month.cost > 0.0)
+        .collect();
+    models.sort_by(|a, b| {
+        b.month
+            .cost
+            .partial_cmp(&a.month.cost)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    let shown = models.len().min(rows);
+    let focus = report.cap_blend.model.as_deref();
+    // Build the cells before the widths: one pass for the values, one for the
+    // columns, so the header and every row divide on exactly the same edges.
+    // Lane W's authoritative spend for the focused model is `cap_blend.spend`;
+    // every other row keeps its own `month.cost`. The all-model
+    // `report.month.cost` is a different measure and is never divided by one
+    // model's cap here.
+    let mut cells: Vec<(String, String, String, String)> = Vec::new();
+    for model in models.iter().take(shown) {
+        let spend = if focus == Some(model.id.as_str()) {
+            report.cap_blend.spend
+        } else {
+            model.month.cost
+        };
+        let limit = model.limit.filter(|limit| *limit > 0.0);
+        cells.push((
+            model.id.clone(),
+            money(spend),
+            limit.map(cap_money).unwrap_or_default(),
+            limit.map(|cap| compact_pct(spend, cap)).unwrap_or_default(),
+        ));
+    }
+    let widest = |column: usize, header: &str| {
+        cells
+            .iter()
+            .map(|cell| match column {
+                0 => &cell.0,
+                1 => &cell.1,
+                2 => &cell.2,
+                _ => &cell.3,
+            })
+            .map(|text| text.chars().count())
+            .max()
+            .unwrap_or(0)
+            .max(header.chars().count())
+    };
+    let name_w = widest(0, "MODEL");
+    let spend_w = widest(1, "SPEND");
+    let limit_w = widest(2, "LIMIT");
+    let local_w = widest(3, "LOCAL");
+    // Aligned rows are table rows, so the CLI's `wrap_text` leaves them alone;
+    // wrap them here, with the same helper, at the resolved `--width`.
+    let emit = |out: &mut String, line: String| {
+        for piece in crate::wrap_line(line.trim_end(), width) {
+            out.push_str(&piece);
+            out.push('\n');
+        }
+    };
+    out.push('\n');
+    emit(
+        &mut out,
+        format!(
+            "{:<name_w$} {:>spend_w$} {:>limit_w$} {:>local_w$}",
+            "MODEL",
+            "SPEND",
+            "LIMIT",
+            "LOCAL",
+            name_w = name_w,
+            spend_w = spend_w,
+            limit_w = limit_w,
+            local_w = local_w,
+        ),
+    );
+    for (id, spend, limit, local) in &cells {
+        emit(
+            &mut out,
+            format!(
+                "{:<name_w$} {} {:>limit_w$} {:>local_w$}",
+                id,
+                ink.cyan_on(format!("{:>spend_w$}", spend, spend_w = spend_w)),
+                limit,
+                local,
+                name_w = name_w,
+                limit_w = limit_w,
+                local_w = local_w,
+            ),
+        );
+    }
+    if models.len() > shown {
+        emit(
+            &mut out,
+            ink.dim_on(format!("… {} more", models.len() - shown)),
+        );
+    }
+
+    let mut warnings: Vec<String> = Vec::new();
+    let provenance = crate::ocuse::catalogue::provenance();
+    if provenance.source == crate::ocuse::catalogue::Source::Builtin {
+        let why = provenance
+            .error
+            .as_ref()
+            .map(|reason| format!(" · {reason}"))
+            .unwrap_or_default();
+        warnings.push(format!("catalogue: baked seed, limits may be stale{why}"));
+    }
+    // A sampled cap move for a model that spent is a fact, with its date. A
+    // disagreement with no such sample is a discrepancy, not a diagnosis: the
+    // same gap comes from usage this store never saw (another machine, another
+    // harness, the web console) or a limit change sampled nowhere. State both
+    // figures and the two candidates; never name a cause from the gap alone.
+    let in_table = |id: &str| cells.iter().any(|cell| cell.0 == id);
+    if let Some(change) = report
+        .cap_blend
+        .changes
+        .iter()
+        .find(|change| in_table(&change.model))
+    {
+        warnings.push(format!(
+            "limit for {} recorded {} → {} on {}",
+            change.model,
+            cap_money(change.from),
+            cap_money(change.to),
+            date_of(change.at / 86_400_000),
+        ));
+    } else if report.cap_blend.note.is_some() && focus.is_some_and(in_table) {
+        if let (Some(account), Some(local)) = (
+            report.account.as_ref(),
+            report.cap_blend.current_cap_percent,
+        ) {
+            warnings.push(format!(
+                "console {}% vs {}% from this store's spend — usage outside this store, or a limit change not sampled here",
+                given_pct(account.monthly.percent),
+                given_pct(local),
+            ));
+        }
+    }
+    if let Some(why) = &report.account_error {
+        warnings.push(format!("usage API: {why}"));
+    }
+    for warning in warnings {
+        out.push_str(&ink.dim_on(warning));
+        out.push('\n');
+    }
+    out
+}
+
+/// The original full dashboard, kept for `--verbose` and pinned byte-for-byte
+/// by `verbose_renders_yesterday_output_byte_for_byte`.
+fn render_verbose(
     report: &Report,
     db_path: &str,
     rows: usize,
@@ -1705,27 +1955,22 @@ mod tests {
         assert_eq!(json["account"]["monthly"]["currentCapPercent"], 70.0);
     }
 
-    /// With no cap history the server's figure is the headline, but the gap
-    /// against today's published cap is itself evidence the basis moved. The
-    /// explanation names the model without inventing an unsampled old cap.
+    /// With no sampled change, the gap is a discrepancy, not a diagnosis: both
+    /// figures and both candidate explanations are stated, and no cause is
+    /// named. Nothing invents an old cap or a span history never recorded.
     #[test]
-    fn a_server_cap_basis_that_moved_is_explained_without_history() {
+    fn an_unsampled_disagreement_states_both_figures_without_a_cause() {
         let report = server_only_report();
         assert_eq!(report.cap_blend.percent_source, "server");
         assert_eq!(report.cap_blend.percent, 76.0);
         assert_eq!(report.cap_blend.current_cap, Some(100.0));
         assert_eq!(report.cap_blend.current_cap_percent, Some(69.9));
+        let expected = "console 76% vs 69.9% from this store's spend — usage outside this store, or a limit change not sampled here";
         let note = report.cap_blend.note.as_deref().expect("an explanation");
-        assert!(
-            note.contains("allowance changed during this period"),
-            "{note}"
-        );
-        assert!(note.contains("76"), "{note}");
-        assert!(note.contains("69.9"), "{note}");
-        assert!(
-            note.contains("DeepSeek V4.1 Flash"),
-            "the single big spender: {note}"
-        );
+        assert_eq!(note, expected, "both figures, no named cause");
+        for named in ["allowance changed", "limit changed", "DeepSeek V4.1 Flash"] {
+            assert!(!note.contains(named), "{named} in {note}");
+        }
         assert!(!note.contains("80"), "no invented old cap: {note}");
         assert!(!note.contains("→"), "no invented span: {note}");
         assert!(report.cap_blend.changes.is_empty());
@@ -1733,26 +1978,14 @@ mod tests {
         let text = render_text(&report, "/tmp/opencode.db", 10, false, DEFAULT_BAR_WIDTH);
         assert!(text.contains("76% of limit (server)"), "{text}");
         assert!(text.contains("$69.87 of $100 (69.9%)"), "{text}");
-        assert!(
-            text.contains("the allowance changed during this period (DeepSeek V4.1 Flash"),
-            "{text}"
-        );
-        assert!(
-            text.contains("the server meters 76%, today's cap implies 69.9%"),
-            "{text}"
-        );
-        assert!(
-            !text.contains("allowance raised"),
-            "no sampled move: {text}"
-        );
+        assert!(text.contains(expected), "{text}");
+        assert!(!text.contains("allowance changed"), "{text}");
+        assert!(!text.contains("limit changed"), "{text}");
         let json: serde_json::Value = serde_json::from_str(&render_json(&report)).unwrap();
         assert_eq!(json["account"]["monthly"]["percentSource"], "server");
         assert_eq!(json["account"]["monthly"]["currentCap"], 100.0);
         assert_eq!(json["capChanges"].as_array().unwrap().len(), 0);
-        assert!(json["account"]["monthly"]["note"]
-            .as_str()
-            .unwrap()
-            .contains("allowance changed"));
+        assert_eq!(json["account"]["monthly"]["note"].as_str(), Some(expected));
     }
 
     /// `statusline --json`'s `month_pct` is the very same figure the template,
@@ -3157,5 +3390,249 @@ mod tests {
             keys(session_text(&[], 5, false, Fmt::Json)),
             REPORT_SESSION_KEYS.to_vec()
         );
+    }
+
+    // --- Lane X: one number, one table -------------------------------------
+
+    /// The console meter leads, unqualified, once. No other line carries that
+    /// number or a second unqualified percentage beside a model.
+    #[test]
+    fn the_console_percentage_leads_and_is_the_only_unqualified_one() {
+        let text = render_dashboard(&report_with_account(), 10, false, None);
+        let mut lines = text.lines();
+        assert!(
+            lines.next().unwrap().starts_with("OpenCode Go · "),
+            "{text}"
+        );
+        let headline = lines.next().expect("the console meter");
+        assert!(headline.starts_with("29% of limit used"), "{headline}");
+        assert!(headline.contains("resets in"), "{headline}");
+        for gone in ["(server)", "console", "% now", "of limit ("] {
+            assert!(!text.contains(gone), "{gone} qualifies the meter: {text}");
+        }
+        let meters: Vec<&str> = text
+            .lines()
+            .filter(|line| line.contains("of limit used"))
+            .collect();
+        assert_eq!(meters, vec![headline], "exactly one meter: {text}");
+    }
+
+    /// A per-model share is a local estimate; it sits under `LOCAL` and the
+    /// console figure never appears beside a row.
+    #[test]
+    fn local_shares_sit_under_a_column_that_names_them() {
+        let text = render_dashboard(&blended_report(), 10, false, None);
+        let header = text
+            .lines()
+            .find(|line| line.starts_with("MODEL"))
+            .expect("the table header");
+        assert_eq!(
+            header.split_whitespace().collect::<Vec<_>>(),
+            vec!["MODEL", "SPEND", "LIMIT", "LOCAL"],
+            "the column names its estimate: {header}"
+        );
+        let row = text
+            .lines()
+            .find(|line| line.starts_with("deepseek"))
+            .expect("the focused model");
+        assert_eq!(
+            row.split_whitespace().collect::<Vec<_>>(),
+            vec!["deepseek-v4.1-flash", "$70.00", "$100", "70%"],
+            "{row}"
+        );
+        assert!(!row.contains("console"), "{row}");
+        assert!(!row.contains(" now"), "{row}");
+        // One console percent in the headline, one local percent in the row,
+        // and no third figure anywhere else.
+        assert_eq!(text.matches('%').count(), 2, "{text}");
+    }
+
+    /// A free model prints its spend and no percentage, no dash columns.
+    #[test]
+    fn a_limitness_model_prints_spend_without_a_percentage() {
+        let mut report = report();
+        report.models[0].limit = None;
+        report.models[0].month.cost = 1.25;
+        report.cap_blend.spend = 1.25;
+        let text = render_dashboard(&report, 10, false, None);
+        let line = text
+            .lines()
+            .find(|line| line.starts_with("glm-5.3-flash"))
+            .expect("the free model");
+        assert_eq!(line, "glm-5.3-flash $1.25", "{line}");
+    }
+
+    /// The default's dim lines are warnings only: no explanation of columns
+    /// nobody asked about and no catalogue provenance line.
+    #[test]
+    fn no_legend_or_footnote_prints_without_a_warning() {
+        let text = render_dashboard(&report(), 10, false, None);
+        for gone in [
+            "catalogue: cache",
+            "GO (account",
+            "ZEN is pay-as-you-go",
+            "5H/WK columns",
+            "by period spend",
+            "TOP 3",
+            "on pace",
+            "by now",
+        ] {
+            assert!(
+                !text.contains(gone),
+                "{gone} printed without a warning: {text}"
+            );
+        }
+        // The baked seed is itself the one environmental warning in tests.
+        assert!(text.contains("catalogue: baked seed"), "{text}");
+    }
+
+    /// `--verbose` is the compatibility escape hatch: the original full
+    /// dashboard is unchanged, down to the last byte. The provenance line is
+    /// environment-dependent, so it is normalised before the comparison.
+    #[test]
+    fn verbose_renders_yesterday_output_byte_for_byte() {
+        let full = render_verbose(&report(), "/tmp/opencode.db", 10, false, DEFAULT_BAR_WIDTH);
+        let normalised: String = full
+            .lines()
+            .map(|line| {
+                if line.starts_with("catalogue: ") {
+                    "catalogue: <provenance>"
+                } else {
+                    line
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(normalised, GOLDEN_VERBOSE, "the full layout moved");
+        assert!(!full.is_empty());
+    }
+
+    const GOLDEN_VERBOSE: &str = r#"OpenCode usage — go + zen, from /tmp/opencode.db
+period: calendar month · 1 requests · $30.00 · 0 in / 0 out tokens
+catalogue: <provenance>
+
+GO (estimated locally: limits are per model, so no pool: spend alone)
+  5-hour   $30.00 of $12 (250.0%) LIMIT EXCEEDED
+  Weekly   $30.00 of $30 (100.0%) LIMIT EXCEEDED
+  Monthly  $30.00 of $60 (50.0%)
+  today's limit  $30.00 of $60 (50.0%) — current cap, not the period blend
+
+TOP 3 MODELS by period spend      MONEY    SHARE     TOKENS    SHARE
+glm-5.3-flash                    $30.00   100.0%          0        —
+
+MODEL                          LIMIT      SPENT     USE       5H       WK     REQ
+glm-5.3-flash                LIMIT EXCEEDED  $60.00     $30.00   50.0%   $30.00   $30.00       1
+
+ZEN is pay-as-you-go: the same rows carry its spend, but the docs give no limit.
+5H/WK columns: this model's own spend over the last 5h / 7 days (local, not the account's windows)."#;
+
+    /// A long id travels through the CLI's wrapper; every glyph survives on a
+    /// continuation line instead of being cut off at the column budget.
+    #[test]
+    fn a_long_model_id_is_not_clipped() {
+        let mut report = report();
+        let id = format!("{}-flash", "x".repeat(90));
+        report.models[0].id = id.clone();
+        let text = render_dashboard(&report, 10, false, Some(30));
+        assert!(text.lines().count() > 3, "{text}");
+        assert!(text.replace('\n', "").contains(&id), "{text}");
+    }
+
+    /// Columns share their edges at a fixed width: every numeric cell ends
+    /// where its header ends, and no row runs past the budget un-wrapped.
+    #[test]
+    fn the_table_aligns_its_columns_at_a_fixed_width() {
+        let mut report = report();
+        report.models[0].month.cost = 12.5;
+        report.cap_blend.spend = 12.5;
+        report.models.push(ModelUsage {
+            id: "deepseek-v4.1-flash".into(),
+            provider: "opencode-go".into(),
+            limit: Some(100.0),
+            month: Totals {
+                cost: 80.25,
+                ..Default::default()
+            },
+            ..report.models[0].clone()
+        });
+        let text = render_dashboard(&report, 10, false, Some(80));
+        let mut lines = text.lines();
+        assert!(
+            lines.next().unwrap().starts_with("OpenCode Go · "),
+            "{text}"
+        );
+        let header = lines
+            .find(|line| line.starts_with("MODEL"))
+            .expect("header");
+        let rows: Vec<&str> = lines
+            .filter(|line| line.starts_with("deepseek") || line.starts_with("glm-"))
+            .collect();
+        assert_eq!(rows.len(), 2, "{text}");
+        let header_ends = cell_ends(header);
+        for row in rows {
+            assert_eq!(
+                header_ends[1..],
+                cell_ends(row)[1..header_ends.len()],
+                "columns must end where their headers do:\n{header}\n{row}"
+            );
+        }
+        assert!(
+            text.lines().all(|line| line.chars().count() <= 80),
+            "nothing runs past the width: {text}"
+        );
+    }
+
+    /// A move for a model with no spend is not news; one for a row on screen is.
+    #[test]
+    fn a_cap_change_for_an_unspent_model_prints_nothing_while_one_for_a_spent_model_prints_its_line(
+    ) {
+        let mut report = blended_report();
+        let sampled_at = report.cap_blend.changes[0].at;
+        report
+            .cap_blend
+            .changes
+            .push(crate::ocuse::window::CapChange {
+                model: "kimi-k3.1-pro".into(),
+                from: 15.0,
+                to: 60.0,
+                at: report.now_ms - 86_400_000,
+            });
+        let text = render_dashboard(&report, 10, false, None);
+        let dated = format!(
+            "limit for deepseek-v4.1-flash recorded $80 → $100 on {}",
+            date_of(sampled_at / 86_400_000)
+        );
+        assert!(text.contains(&dated), "{dated} not in {text}");
+        assert!(!text.contains("kimi-k3.1-pro"), "{text}");
+
+        report
+            .cap_blend
+            .changes
+            .retain(|change| change.model == "kimi-k3.1-pro");
+        let only_unspent = render_dashboard(&report, 10, false, None);
+        assert!(!only_unspent.contains("$15 → $60"), "{only_unspent}");
+        assert!(!only_unspent.contains("kimi-k3.1-pro"), "{only_unspent}");
+    }
+
+    /// No sampled entry means no diagnosis: the warning states both figures and
+    /// both candidate explanations, never a cause read from the gap itself.
+    #[test]
+    fn an_unsampled_disagreement_does_not_name_a_cause() {
+        let mut report = blended_report();
+        report.cap_blend.changes.clear();
+        assert!(report.cap_blend.note.is_some(), "the gap still exists");
+        let text = render_dashboard(&report, 10, false, None);
+        assert!(
+            text.contains(
+                "console 75% vs 70% from this store's spend — usage outside this store, or a limit change not sampled here"
+            ),
+            "{text}"
+        );
+        for named in ["allowance changed", "limit changed", "mid-period"] {
+            assert!(
+                !text.contains(named),
+                "{named} diagnose an unsampled gap: {text}"
+            );
+        }
     }
 }

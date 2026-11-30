@@ -1,5 +1,5 @@
 use crate::api;
-use crate::render::{Snapshot, CYAN, RESET};
+use crate::render::{ModelRow, Snapshot, CYAN, MODEL_ROWS, RESET};
 use std::io::Write;
 
 /// `spinner` draws the animated "fetching usage…" line on the controlling
@@ -125,15 +125,31 @@ pub fn snapshot(spinner: bool, colors: bool) -> Snapshot {
                 MODEL_ROWS,
             );
             s.models = Some(block.replacen("By model", "By model (local sessions)", 1));
+            // The compact dashboard needs the same rows as structured values so
+            // it can print spend, limit and share without parsing a rendered
+            // table. Sorting and the row cap are shared with the table above.
+            let mut rows: Vec<ModelRow> = local
+                .by_model
+                .iter()
+                .filter(|(_, totals)| totals.usage.cost_usd > 0.0)
+                .map(|(id, totals)| ModelRow {
+                    id: id.clone(),
+                    spend: totals.usage.cost_usd,
+                })
+                .collect();
+            rows.sort_by(|a, b| {
+                b.spend
+                    .partial_cmp(&a.spend)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.id.cmp(&b.id))
+            });
+            rows.truncate(MODEL_ROWS);
+            s.model_rows = rows;
         }
     }
 
     s
 }
-
-/// Rows in the dashboard's per-model panel: enough to see the shape of the mix,
-/// short enough to fit the frame. `cmduse model` prints every row.
-const MODEL_ROWS: usize = 6;
 
 /// Warn once per process when the API returns a plan id no NAME_RULE knows:
 /// the dashboard would label it "Free" with no monthly cap until plans.json
@@ -180,5 +196,6 @@ fn empty_snapshot() -> Snapshot {
         now,
         err: None,
         models: None,
+        model_rows: Vec::new(),
     }
 }
