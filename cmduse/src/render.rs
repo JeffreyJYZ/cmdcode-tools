@@ -60,7 +60,9 @@ pub fn bar(used: f64, cap: f64, width: usize) -> String {
 }
 
 pub fn rel_time(reset_at: Option<f64>, now: u64) -> String {
-    cmduse_core::rel_time(reset_at, Some(now))
+    // A sentinel that slipped in from a hand-built window is absence, not an
+    // instant in 1970 (`rel_time` would say "resetting…" for it).
+    cmduse_core::rel_time(cmduse_core::wire::plausible_reset(reset_at), Some(now))
 }
 
 /// Plan comparison table (mirrors the opencode plugin's plans table). The
@@ -129,7 +131,10 @@ pub fn render_json(s: &Snapshot) -> String {
                 "used": w.used,
                 "cap": w.cap,
                 "exceeded": w.exceeded,
-                "resetAt": w.reset_at,
+                // A sentinel is absence: `resetAt: null` tells a consumer the
+                // source never reported the instant, where `0` would look like
+                // the epoch and count down to a reset that never happened.
+                "resetAt": cmduse_core::wire::plausible_reset(w.reset_at),
             }),
             None => Value::Null,
         }
@@ -186,14 +191,20 @@ pub fn window_line(
     pro_rata: bool,
 ) -> String {
     let flag = if w.exceeded {
-        format!(" {RED}{BOLD}LIMIT EXCEEDED{RESET}")
+        // Its own separator: the `resets in` segment may be absent, and the
+        // flag must still read as a distinct clause either way.
+        format!(" {RED}{BOLD}· LIMIT EXCEEDED{RESET}")
     } else {
         String::new()
     };
     // Field order is importance order: watch frames get clipped to the
     // terminal width from the right, so the actionable parts (limit flag,
     // pace warning) must sit before the informational elapsed share.
-    let elapsed = dur_secs.and_then(|d| elapsed_pct(w.reset_at, d, now));
+    // A sentinel (`resetAt: 0`) is absence here too: it cannot produce an
+    // elapsed share or a pace ETA, so nothing derives from an instant the
+    // source never reported.
+    let reset_at = cmduse_core::wire::plausible_reset(w.reset_at);
+    let elapsed = dur_secs.and_then(|d| elapsed_pct(reset_at, d, now));
     let thru = elapsed
         .map(|p| format!(" · {DIM}window {p:.1}% elapsed{RESET}"))
         .unwrap_or_default();
@@ -206,17 +217,22 @@ pub fn window_line(
     // upgrade: revisit if ETA misfires in practice (no server rate history yet).
     let pace = dur_secs
         .and_then(|d| {
-            cmduse_core::pace_eta(w.reset_at, d, w.used, w.cap, now)
+            cmduse_core::pace_eta(reset_at, d, w.used, w.cap, now)
                 .map(|secs| cmduse_core::duration(secs as u64))
         })
         .map(|eta| format!(" · {YELLOW}on pace to hit cap in {eta}{RESET}"))
         .unwrap_or_default();
+    // No reported instant = no countdown. `rel_time(None, …)` would print
+    // "unknown", which reads as a value the source never gave; the segment is
+    // omitted instead, the same rule the compact line follows.
+    let resets = reset_at
+        .map(|_| format!("{DIM} · resets in {}", rel_time(reset_at, now)))
+        .unwrap_or_default();
     format!(
-        " {BOLD}{label:<8}{RESET} {} {DIM}{} / {} · resets in {}{flag}{pace}{thru}{by_now}{RESET}",
+        " {BOLD}{label:<8}{RESET} {} {DIM}{} / {}{resets}{flag}{pace}{thru}{by_now}{RESET}",
         bar(w.used, w.cap, bar_width),
         money(w.used),
         money(w.cap),
-        rel_time(w.reset_at, now),
     )
 }
 
@@ -238,8 +254,15 @@ pub fn windows_line(parts: &[(&str, String, Option<String>)]) -> String {
 /// Countdown to a reset instant in epoch ms from a clock in epoch ms. A window
 /// already past its reset reads `now`, not a clamped zero and not a guessed
 /// next boundary.
+///
+/// `None` means the source reported no instant — the frame then prints no
+/// countdown at all. An implausible value (`0`, negative, before
+/// [`cmduse_core::wire::MIN_PLAUSIBLE_EPOCH_MS`]) is that same absence: the
+/// billing API uses `0` as its sentinel, and counting down to it would claim a
+/// reset that never happened.
 pub fn reset_countdown(reset_ms: Option<i64>, now_ms: i64) -> Option<String> {
-    let secs = (reset_ms? - now_ms).max(0) / 1000;
+    let reset_ms = reset_ms.filter(|ms| *ms as f64 >= cmduse_core::wire::MIN_PLAUSIBLE_EPOCH_MS)?;
+    let secs = (reset_ms - now_ms).max(0) / 1000;
     Some(if secs > 0 {
         cmduse_core::duration(secs as u64)
     } else {
@@ -681,7 +704,10 @@ pub(crate) fn plain_window_line(
     } else {
         0.0
     };
-    let elapsed_pct_value = dur_secs.and_then(|d| elapsed_pct(w.reset_at, d, now));
+    // A sentinel is absence, exactly as in the coloured renderer: no elapsed
+    // share, no pro-rata figure and no pace ETA from an instant never given.
+    let reset_at = cmduse_core::wire::plausible_reset(w.reset_at);
+    let elapsed_pct_value = dur_secs.and_then(|d| elapsed_pct(reset_at, d, now));
     let elapsed = elapsed_pct_value
         .map(|p| format!(" · window {p:.1}% elapsed"))
         .unwrap_or_default();
@@ -693,19 +719,22 @@ pub(crate) fn plain_window_line(
     // of when the cap is hit at the current rate.
     let pace = dur_secs
         .and_then(|d| {
-            cmduse_core::pace_eta(w.reset_at, d, w.used, w.cap, now)
+            cmduse_core::pace_eta(reset_at, d, w.used, w.cap, now)
                 .map(|secs| cmduse_core::duration(secs as u64))
         })
         .map(|eta| format!(" · on pace to hit cap in {eta}"))
         .unwrap_or_default();
     let flag = if w.exceeded { " · LIMIT EXCEEDED" } else { "" };
     // Same importance order as the colored renderer: clipped watch frames must
-    // keep the flag and the pace warning before the elapsed share.
+    // keep the flag and the pace warning before the elapsed share. A window
+    // with no reported instant prints no "resets in" segment at all.
+    let resets = reset_at
+        .map(|_| format!(" · resets in {}", rel_time(reset_at, now)))
+        .unwrap_or_default();
     format!(
-        "{label}: {pct:.1}% ({} / {}) · resets in {}{flag}{pace}{elapsed}{by_now}\n",
+        "{label}: {pct:.1}% ({} / {}){resets}{flag}{pace}{elapsed}{by_now}\n",
         money(w.used),
         money(w.cap),
-        rel_time(w.reset_at, now),
     )
 }
 
