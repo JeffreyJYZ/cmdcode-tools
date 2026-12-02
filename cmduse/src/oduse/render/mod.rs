@@ -12,17 +12,19 @@ pub mod model_table;
 pub mod report;
 pub mod snapshot;
 pub mod status;
+pub mod verbose;
 pub mod wallet;
 pub mod windows;
 
 pub use catalog::{models_text, plans_text};
 pub use catalog_json::{models_json, plans_json};
-pub use dash::{render_dashboard, render_text, render_verbose, set_verbose};
+pub use dash::{render_dashboard, render_text, set_verbose};
 pub use ink::Ink;
 pub use json::render_json;
 pub use live::{compact_line, watch_frame};
 pub use report::{bucket_text, model_report, model_text, session_text};
 pub use status::{statusline_json, statusline_template};
+pub use verbose::render_verbose;
 
 /// Gauge width when neither config nor `--bar-width` says otherwise.
 pub const DEFAULT_BAR_WIDTH: usize = 20;

@@ -30,6 +30,7 @@ fn oduse_accepts_its_flags() {
         "--rows",
         "20",
         "--no-wallet",
+        "--no-api",
         "--json",
     ]);
     assert_eq!(a.binary, cli::Binary::Oduse);
@@ -39,9 +40,11 @@ fn oduse_accepts_its_flags() {
     assert_eq!(a.period_start.as_deref(), Some("2026-09-01"));
     assert_eq!(a.rows, Some(20));
     assert!(a.no_wallet);
+    // `--no-api` is oduse's too: it skips the window meter, the way it skips
+    // Go's endpoint in ocuse and arkcli's in arkuse.
+    assert!(a.no_api);
     // Flags another binary owns stay refused.
     assert!(cli::parse_args_from(argv(&["--gated"]), cli::Binary::Oduse).is_err());
-    assert!(cli::parse_args_from(argv(&["--no-api"]), cli::Binary::Oduse).is_err());
     assert!(cli::parse_args_from(argv(&["--profile", "x"]), cli::Binary::Oduse).is_err());
     assert!(cli::parse_args_from(argv(&["--local"]), cli::Binary::Oduse).is_err());
     // …and oduse's own flag is not accepted by the others.

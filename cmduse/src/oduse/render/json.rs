@@ -22,8 +22,9 @@ pub struct WindowMeter {
 }
 
 /// A snapshot window wins per window, the same rule `dash.rs` applies; without
-/// one, the local store's rolling cuts remain. `source` names whether a snapshot
-/// answered at all, which is what `meterSource` has always meant.
+/// one, the local store's rolling cuts remain. `source` names which server route
+/// produced the figures — `vela` (the app's own CLI, no cookie), `snapshot` (the
+/// console cookie), or `local` for this machine's own cut.
 pub fn window_meter(report: &Report, plan: &Plan) -> WindowMeter {
     let five_cap = crate::oduse::window::window_caps(&report.models, plan, Span::FiveHour);
     let week_cap = crate::oduse::window::window_caps(&report.models, plan, Span::Weekly);
@@ -38,11 +39,11 @@ pub fn window_meter(report: &Report, plan: &Plan) -> WindowMeter {
             .or(five_cap.chosen.five_hour_usd),
         weekly_spent: week.map(|w| w.used_usd()).unwrap_or(report.weekly.credits),
         weekly_cap: week.map(|w| w.limit_usd()).or(week_cap.chosen.weekly_usd),
-        source: if report.snapshot.is_some() {
-            crate::oduse::snapshot::Source::Snapshot
-        } else {
-            crate::oduse::snapshot::Source::Local
-        },
+        source: report
+            .snapshot
+            .as_ref()
+            .map(|s| s.source)
+            .unwrap_or(crate::oduse::snapshot::Source::Local),
     }
 }
 
@@ -68,6 +69,11 @@ fn snapshot_json(report: &Report) -> serde_json::Value {
     match &report.snapshot {
         None => serde_json::Value::Null,
         Some(s) => serde_json::json!({
+            "source": s.source.as_str(),
+            "workspace": s.workspace,
+            // Set when a later sample failed and this reading was held, so a
+            // consumer can tell a live figure from a carried-over one.
+            "stale": s.stale,
             "creditToUsd": crate::oduse::snapshot::CREDIT_TO_USD,
             "plan": s.plan_tier,
             "periodStart": s.period_start,

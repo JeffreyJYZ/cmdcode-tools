@@ -50,8 +50,13 @@ const ALLOW: Allow[] = [
 	},
 	{
 		flag: "--no-api",
-		binaries: ["ocuse", "arkuse"],
-		reason: "These two skip their own remote meter (Go usage endpoint / arkcli control plane). cmduse's equivalent skip is --local and oduse's remote route is the wallet (--no-wallet).",
+		binaries: ["ocuse", "arkuse", "oduse"],
+		reason: "Each skips its own remote meter (Go usage endpoint / arkcli control plane / the Vela CLI and console snapshot). cmduse's equivalent skip is --local, and oduse's wallet is a separate route with its own --no-wallet.",
+	},
+	{
+		flag: "--workspace",
+		binaries: ["oduse"],
+		reason: "Only oduse asks a named workspace: its meter is a per-workspace preflight, and vela refuses to run without an id. cmduse's account API, ocuse's Go plan and arkuse's arkcli profile are each already scoped to one account, so none has a workspace to name.",
 	},
 	{
 		flag: "--no-wallet",

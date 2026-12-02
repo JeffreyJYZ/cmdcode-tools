@@ -1176,8 +1176,16 @@ The default dashboard leads with the control plane's own monthly percentage,
 \fIN% of limit used\fR with its reset, once and unqualified.  One dim line below
 carries only the shorter windows the control plane published \(em 5\-hour and
 weekly, plus daily only for a workload that has one \(em each with its own
-reset; the month is the headline.  No profile means no meters and no windows
-line \(em the existing \fIusage API:\fR line names the reason once.  The rows
+reset; the month is the headline.  With no profile the dim line is derived from
+this store's own rows against the tier's published split, labelled
+\fI(local estimate)\fR once for the line and carrying no reset, because ARK's
+cuts are anchors (a 5\-hour block, Monday 00:00, the subscription anniversary)
+and a locally derived figure has no server instant to show.  A window this
+machine has no rows in prints an em dash, never \fI0.0%\fR: an empty cut of this
+store is not an empty window on the plan.  With neither a meter nor a turn the
+line is \fI5h \(em . wk \(em\fR and no percentage is printed at all; the existing
+\fIusage API:\fR line names the missing profile and is the only reason given.
+The rows
 below are this machine's AFP.  Only columns the source can fill are printed: ARK
 caps the plan, not a model, so there is no per\-model \fILIMIT\fR/\fILOCAL\fR
 block and no footnote explaining one, and no account\-vs\-local gap line
@@ -1193,14 +1201,20 @@ window is a block with its own reset, the week is anchored to Monday 00:00, and
 the month is the subscription anniversary, so rows are cut at
 \fIreset \(mi window\fR and period dates print in the server's own offset.
 A text\-only workload has no daily window; only media and Harness items do.
-When no meter answers the rows fall back to a rolling cut and the block is
-labelled \fIestimated locally\fR with the reason beside it \(em still as
-\fIused / quota\fR against the plan's published split (5\-hour 10%, daily 50%,
-weekly 35%, monthly 100% of its AFP), with a percentage and a countdown, so a
-window never degrades to AFP alone.  A meter served without figures (a
-just\-reset block carries only \fItotal\fR and \fIpercent\fR) is derived rather
-than rejected, and its countdown comes from the oldest row still inside the
-cut.
+When no meter answers the shorter windows still print, as one compact line of
+percentages against the plan's published split (5\-hour 10%, daily 50%,
+weekly 35%, monthly 100% of its AFP), marked \fI(local estimate)\fR once for
+the line and carrying no reset, because a locally derived figure has no server
+instant behind it.  A window with no rows in this store prints an em dash
+instead of a percentage, and with no rows anywhere the line carries no
+percentage at all; \fB\-\-json\fR names the state in \fImeterSource\fR
+(\fIserver\fR, \fIlocal\fR, \fInone\fR) and, per window, \fIbasis\fR with
+\fIpercent: null\fR when nothing was measured.  The month stays the headline and
+the \fIusage API:\fR line
+gives the one reason, so a window never degrades to AFP alone.  A meter served
+without figures (a just\-reset block carries only \fItotal\fR and
+\fIpercent\fR) is derived rather than rejected, and its countdown comes from the
+oldest row still inside the cut.
 .PP
 The plan's semantics are surfaced rather than assumed: no downgrade; on an
 upgrade the monthly quota is pro\-rated while the 5\-hour and weekly windows
@@ -1222,9 +1236,10 @@ The same keys as cmduse's config, set with \fBarkuse config set\fR.
 The store path; opened read\-only.
 .SH ODUSE
 .B oduse
-tracks an OpenDesign subscription from the Open Design desktop app's own
-SQLite store, read\-only, and from the account's balance API or that app's
-local daemon.
+tracks an OpenDesign subscription from the Open Design desktop app's own SQLite
+store, read\-only; from the account's real window meters, which the app's
+bundled \fIvela\fR CLI answers (or the console snapshot with a session cookie);
+and from the account's balance API or that app's local daemon.
 .SS oduse synopsis
 .B oduse
 [\fB\-\-session\-cookie\fR \fIpath\fR] [\fIOPTIONS\fR]
@@ -1332,15 +1347,29 @@ empty answer can never be served from it.  A transport error gets one retry; a
 Skip the live price list and its cache; price every turn from the baked seed in
 \fIcore/od.json\fR and say \fIbuiltin\fR on the frame.
 .TP
+.B \-\-no\-api
+Skip the account's window meter entirely: no \fIvela\fR process and no snapshot
+request, so the 5\-hour and weekly cells are this machine's own cut, labelled a
+local estimate.
+.TP
 .B \-\-no\-wallet
 Skip both wallet routes: the account's balance API and the desktop app's local
 daemon.  Without a credential no HTTP request is made at all.
 .TP
+.B \-\-workspace \fIid\fR
+The workspace the meter asks about.  Precedence: this flag, then
+\fB$OD_WORKSPACE\fR, then the app store's most recently updated
+\fIworkspace_projects.workspace_id\fR, then \fIvela team\-projects list\fR.  With
+none of those the windows fall back to the local cut and one line says
+\fIno workspace id\fR; a \fI403 workspace_forbidden\fR is reported as
+\fIworkspace not accessible (<id>)\fR, never as a missing binary.
+.TP
 .B \-\-session\-cookie \fIpath\fR
 A file holding the console session cookie used for
 \fIGET /api/v1/wallet/balance\fR and
-\fIGET /api/v1/workspaces/current/billing/snapshot\fR.  The file must be mode 0600; a looser one is
-refused.  The cookie can also come from \fB$OD_SESSION\fR or
+\fIGET /api/v1/workspaces/current/billing/snapshot\fR (the snapshot fallback —
+the bundled \fIvela\fR CLI needs no cookie).  The file must be mode 0600; a looser
+one is refused.  The cookie can also come from \fB$OD_SESSION\fR or
 \fB$OD_SESSION_COOKIE\fR (these win over the flag).  It is supplied by the user,
 never read from a browser, never logged, and never the model API key.  It
 expires: sign in to the console again to refresh it, and the frame names an
@@ -1349,26 +1378,33 @@ expired one as \fIapi HTTP 401\fR.  Without it the local daemon is the fallback.
 .B \-\-window \fIw\fR, \-\-period\-start \fIdate\fR, \-\-infer\-anniversary, \-\-rows \fIn\fR
 As in \fBocuse\fR.
 .SS oduse data and windows
-The default dashboard leads with the account's own 5\-hour window when a
-session cookie answered, \fIN% of 5\-hour credits used\fR with its reset; with
-no per\-window meter the line prints this store's monthly credits in dollars
-as a named local estimate, never a fabricated percentage.  One dim line below
-carries only the shorter windows the plan publishes \(em a 5\-hour cell only on
-a plan with a 5\-hour cap, and a 7\-day cell every plan has.  A window with no
-reading prints nothing, never \fI0%\fR; a snapshot meter carries its own reset
-and a local cut carries none, with one \fI(local estimate)\fR marker for the
-whole line.  The month is the headline when no meter answered and is never
-repeated.  A plan without a 5\-hour window gets no cell and no footnote.
-Rows show local credits under
-\fISPEND\fR.  Only columns the source can fill are printed: caps
-are per model class, so there is no per\-model \fILIMIT\fR/\fILOCAL\fR block
-and no footnote explaining one, and no account\-vs\-local gap line either.
-\fB\-\-verbose\fR restores the full layout byte\-for\-byte.
-Two facts shape the figures.  OpenDesign publishes its caps but exposes no
-per\-window usage API, so the 5\-hour, 7\-day and monthly windows are this
-machine's own cut of the store (em a rolling cut for the two throttles, and the
-pinned period or calendar month for the monthly one (em and the frame labels
-them estimates.  The app store's events carry no cache counters, but
+The default dashboard leads with the account's real 5\-hour window,
+\fIN% of 5\-hour credits used\fR with its reset.  No cookie is needed: the app
+bundles a \fIvela\fR CLI holding the sign\-in and \fBoduse\fR runs
+\fIvela billing preflight\fR (see below).  A console cookie reaches the same two
+windows through \fIbilling/snapshot\fR when the CLI cannot answer.  Only when
+neither answers does the line print this store's own cut as a named local
+estimate, never a fabricated percentage.  The windows line carries the route once
+(\fIaccount snapshot (vela)\fR, \fIaccount snapshot\fR or \fIlocal estimate\fR),
+the same word \fB\-\-json\fR puts in \fImeterSource\fR.  One dim line
+below carries the windows the plan publishes, each with its own percentage: Go
+gets a 5\-hour, a 7\-day and a monthly cell; Plus, Pro and Max publish only the
+7\-day and monthly caps, so they get exactly those two and no 5\-hour cell at
+all \(em absent, never a \fI—\fR and never a footnote.  A window with no reading
+prints nothing, never \fI0%\fR; a snapshot meter carries its own reset and a
+local cut carries none, so no countdown is invented, with one
+\fI(local estimate)\fR marker for the whole line.  When the models used draw on
+a cap set other than the plan's own (Go's \fIFlash\fR $10/$30/$120 against
+\fIEco\fR $18/$55/$220) the line names it once, so no percentage divides by an
+ambiguous pool.  Rows show local credits under \fISPEND\fR.  Only columns the
+source can fill are printed: caps are per model class, so there is no per\-model
+\fILIMIT\fR/\fILOCAL\fR block and no footnote explaining one, and no
+account\-vs\-local gap line either.  \fB\-\-verbose\fR restores the full layout
+byte\-for\-byte.
+Two facts shape the figures.  The 5\-hour and 7\-day readings are the account's
+own whenever either server route answers (see above); only the monthly row is
+always this machine's cut, and the rolling cuts stay as the labelled fallback.
+The app store's events carry no cache counters, but
 opencode.db does; cache reads are priced from Open Design's own published
 model\-prices list, and a turn whose cache rate had to be inferred is
 counted on the footer.
@@ -1420,25 +1456,56 @@ timeout (the API gets 2\:s) so a closed port costs milliseconds.  A refusal
 the daemon reports itself (\fIunauthorized\fR, an expired key) keeps the
 daemon's own words on the same line.
 .PP
-When the same session cookie is present, \fBoduse\fR also fetches
+The account's window figures are real, and the preferred route needs no cookie:
+the desktop app bundles a Vela CLI holding the sign\-in, and \fBoduse\fR runs
+\fIvela billing preflight \-\-workspace\-id\fR \fIws\fR \fI\-\-format json\fR,
+whose \fIcodingPlan.windows[]\fR is the same 5\-hour and 7\-day block the console
+draws.  Each entry carries \fIdurationSeconds\fR, \fIusedCredits\fR,
+\fIlimitCredits\fR, \fIremainingCredits\fR, \fIresetMode\fR, \fIwindowStart\fR and
+\fIresetsAt\fR as decimal strings.  Windows are matched by \fIdurationSeconds\fR
+(18,000 is the 5\-hour, 604,800 the weekly, a 28\(en31\u2011day span the monthly),
+never by array position, and a block that has not opened
+(\fIactivity_triggered\fR with \fIresetsAt\fR null) prints \fInot started yet\fR
+with its full limit, never as 0% spent.  The binary resolves as
+\fB$OD_VELA_BIN\fR, \fB$VELA_BIN\fR, \fIvela\fR on \fBPATH\fR, then the app's own
+copy; the workspace comes from \fB\-\-workspace\fR, else \fB$OD_WORKSPACE\fR, else
+the store's \fIworkspace_projects.workspace_id\fR, else
+\fIvela team\-projects list\fR.  A missing id falls back to the local cut with
+\fIno workspace id\fR named on the frame, and a \fI403 workspace_forbidden\fR
+reads \fIworkspace not accessible\fR rather than a missing CLI.  A transient
+child\-process timeout does not swap the figure: the last good server reading is
+held and marked \fIvela stale\fR (and \fIsnapshot.stale\fR in \fB\-\-json\fR) with
+its reason, so a watch frame cannot flicker between the server's percentage and
+this store's.  The meter is resolved once per render, so the frame and
+\fB\-\-json\fR in one run cannot disagree.
+\fIvela billing summary \-\-format json\fR (no workspace) supplies the tier and
+the plan's own billing period, so the month boundary and its reset are the
+plan's.  The server's limits win: 50,000 credits is $5 and 150,000 is $15 at
+10,000 credits/USD, so the documented $18/$55 caps are the fallback only.
+.PP
+When a session cookie is present, \fBoduse\fR also fetches
 \fIGET https://amr\-api.open\-design.ai/api/v1/workspaces/current/billing/snapshot\fR
-(\fB$OD_WORKSPACE\fR substitutes a workspace id, \fB$OD_API_URL\fR the host).
-One request returns the plan, the wallet and both \fIdesignPlanWindows\fR, and
+(\fB$OD_WORKSPACE\fR substitutes a workspace id, \fB$OD_API_URL\fR the host) —
+the fallback when the CLI cannot answer.  One request returns the plan, the
+wallet and both \fIdesignPlanWindows\fR, and
 those windows win over the local estimates: the frame prints
 \fI$4.59 used of $5.00 \(ci 8.3% left \(ci 4149/50000 credits \(ci resets 14:21Z\fR.
 The reset instant is the server's \fIresetsAt\fR, never a local \fInow \- 5h\fR
-cut or a guessed subscription anchor.  A credit is \fB$0.0001\fR, proved by the
-console ledger (\fIlistChargedUsd 0.0043\fR beside \fIlistChargeCredits 43\fR), so
-the 50,000 and 150,000 windows are $5 and $15 \(em the published $18/$55 caps at
-Eco's 0.27, not the Flash figures.  Both the raw credits and the dollars are
-shown.  The Monthly row has no snapshot equivalent and stays local.
-\fB\-\-json\fR keeps every existing key and adds \fImeterSource\fR (\fIsnapshot\fR
-or \fIlocal\fR), a \fIsnapshot\fR object with \fIcreditToUsd\fR, the plan, period,
-balance and each window's raw credits, dollars, \fIleftPct\fR and \fIresetsAt\fR,
-plus \fIsnapshotError\fR.  With no cookie there is no request at all and one dim
-line reads \fIwindows: local estimate \(em no session cookie\fR; a 401, 403, 404,
-a hang or a malformed body names the reason and falls back to the local windows,
-never a zero.
+cut or a guessed subscription anchor.  A credit is \fB$0.0001\fR, confirmed on
+the wire twice: the console ledger (\fIlistChargedUsd 0.0043\fR beside
+\fIlistChargeCredits 43\fR) and the Vela CLI's own \fIcreditsPerUsd\fR 10000.
+The 50,000 and 150,000 windows are therefore $5 and $15 \(em the published
+$18/$55 caps at Eco's 0.27, not the Flash figures.  Both the raw credits and the
+dollars are shown.  The Monthly row has no window equivalent on Go and stays
+local; a plan that publishes a monthly policy gets a server row instead.
+\fB\-\-json\fR keeps every existing key and adds \fImeterSource\fR (\fIvela\fR,
+\fIsnapshot\fR or \fIlocal\fR), a \fIsnapshot\fR object with \fIsource\fR,
+\fIcreditToUsd\fR, the plan, period, balance and each window's raw credits,
+dollars, \fIleftPct\fR and \fIresetsAt\fR,
+plus \fIsnapshotError\fR.  With no route answering there is no request at all and
+one dim line reads \fIwindows: local estimate \(em no session cookie\fR; a 401, 403,
+404, a hang, a missing binary or a malformed body names the reason and falls back
+to the local windows, never a zero.
 .SS oduse files
 .TP
 .I ~/.config/oduse/config.json
@@ -1451,9 +1518,18 @@ The app's store; opened read\-only.
 The harness store, read as the second source and filtered to the
 \fIopen\-design\fR providers; opened read\-only.
 .TP
+.I $OD_VELA_BIN, $VELA_BIN
+The Vela CLI the window meter runs; falls back to \fIvela\fR on \fBPATH\fR, then
+the copy Open Design bundles.
+.TP
+.I $OD_WORKSPACE
+The workspace id for either route; else \fI\-\-workspace\fR, the store's
+\fIworkspace_projects\fR row, then \fIvela team\-projects list\fR.
+.TP
 .I $OD_SESSION, $OD_SESSION_COOKIE, \-\-session\-cookie \fIpath\fR
-Console session cookie for the balance API.  The env forms carry the value; the
-flag names a 0600 file.  Read\-only, expires, never scraped from a browser.
+Console session cookie for the balance API and the snapshot fallback.  The env
+forms carry the value; the flag names a 0600 file.  Read\-only, expires, never
+scraped from a browser.
 .TP
 .I $OD_API_URL
 Balance API host (default \fIhttps://amr\-api.open\-design.ai\fR); the path is

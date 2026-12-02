@@ -1,7 +1,8 @@
 // The wallet line: the one figure an account or the app itself reports.
 //
 // It prints beside the windows rather than among them because it is a balance,
-// not a meter — OpenDesign exposes no per-window usage API. A missing wallet is
+// not a window meter — the windows themselves come from `oduse::snapshot` (the
+// app's `vela` CLI or the console route). A missing wallet is
 // one dim line with the reason (a dead cookie, `daemon not running`, an expired
 // control key), never an error and never a zero. The source is stated whenever a
 // number exists: two routes can supply one, and they are not interchangeable.

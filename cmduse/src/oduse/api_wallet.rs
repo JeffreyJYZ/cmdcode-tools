@@ -7,8 +7,9 @@
 // error — only the failure's name is.
 //
 // The balance is a number the account reports, not a window meter, so it stays
-// beside the windows. There is no per-window usage endpoint (all the plausible
-// ones are 404), which is why the windows themselves remain local estimates.
+// beside the windows. The windows themselves come from `oduse::snapshot`, whose
+// preferred route needs no cookie at all: the app's bundled `vela` CLI answers
+// `billing preflight` with the same server figures.
 pub const DEFAULT_BASE: &str = "https://amr-api.open-design.ai";
 pub const BALANCE_PATH: &str = "/api/v1/wallet/balance";
 /// A remote call, unlike the localhost daemon; still short beside a 5s poll.

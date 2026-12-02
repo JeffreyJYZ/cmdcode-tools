@@ -94,6 +94,25 @@ fn newest_store(namespaces: &Path) -> Option<String> {
     best.map(|(_, path)| path)
 }
 
+/// The app's own record of which workspace its projects belong to — offline, so
+/// it answers before any process is spawned. A store that has no
+/// `workspace_projects` row (a fresh install, or a different machine) says
+/// nothing rather than failing.
+pub fn workspace_from_store(path: &str) -> Option<String> {
+    let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY).ok()?;
+    connection
+        .query_row(
+            "SELECT workspace_id FROM workspace_projects \
+             WHERE workspace_id IS NOT NULL AND TRIM(workspace_id) <> '' \
+             ORDER BY updated_at DESC LIMIT 1",
+            [],
+            |row| row.get::<_, String>(0),
+        )
+        .ok()
+        .map(|id| id.trim().to_string())
+        .filter(|id| !id.is_empty())
+}
+
 /// Does the app's store carry `agent_sessions` (the proxy's session join)?
 fn has_agent_sessions(connection: &Connection) -> bool {
     connection

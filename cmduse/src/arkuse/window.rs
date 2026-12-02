@@ -145,6 +145,26 @@ impl Report {
     pub fn rolling_reset(&self, totals: &Totals, dur_secs: i64) -> Option<i64> {
         totals.oldest_ms.map(|at| at + dur_secs * 1000)
     }
+
+    /// Which source produced the window figures, for a machine audience:
+    /// `server` when the control plane's meters answered, `local` when this
+    /// store's own cut is the only figure, and `none` when no meter answered and
+    /// no turn landed in any window. A consumer must never have to tell a
+    /// measured zero from no reading at all by inspecting the number.
+    pub fn meter_basis(&self) -> &'static str {
+        if self.account.is_some() {
+            return "server";
+        }
+        let measured = self.five_hour.requests > 0
+            || self.weekly.requests > 0
+            || self.month.requests > 0
+            || self.daily.as_ref().is_some_and(|d| d.requests > 0);
+        if measured {
+            "local"
+        } else {
+            "none"
+        }
+    }
 }
 
 /// Civil date from a Unix day number (Howard Hinnant's algorithm) — no date
