@@ -396,7 +396,11 @@ figure there would read as a spend target.
 Monthly's used is derived: monthly cap minus remaining credits.  Its cap and
 period come from the plan table and the subscription period.  5\-hour and
 weekly data (used, cap, resetAt) come verbatim from the API
-\fBwindowLimits\fR response and are never derived.
+\fBwindowLimits\fR response and are never derived.  A \fIresetAt\fR the API
+cannot mean \- absent, \fI0\fR, negative, or below a plausible epoch \- is
+treated as no instant at all: the row prints its percentage with no
+countdown and \fI--json\fR carries \fIresetAt: null\fR, rather than claiming
+the window resets now.
 .TP
 On pace warning
 When a window is at least 10% elapsed AND the current spend rate
