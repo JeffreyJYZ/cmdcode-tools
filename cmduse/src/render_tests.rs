@@ -32,7 +32,8 @@ fn bar_boundaries() {
 #[test]
 fn window_line_includes_elapsed_and_flag() {
     use crate::api::Window;
-    let now = 1_000_000u64;
+    // Plausible epoch seconds: a fixture in 1970 would itself be a sentinel.
+    let now = 1_790_000_000u64;
     let w = Window {
         used: 5.0,
         cap: 10.0,
@@ -61,7 +62,8 @@ fn window_line_includes_elapsed_and_flag() {
 #[test]
 fn pace_warns_only_after_10pct_elapsed() {
     use crate::api::Window;
-    let now = 1_000_000u64;
+    // Plausible epoch seconds: a fixture in 1970 would itself be a sentinel.
+    let now = 1_790_000_000u64;
     let d = 5 * 3600;
 
     // 5% elapsed, spend rate would hit cap → suppressed (too early).
@@ -252,13 +254,14 @@ fn period_line_carries_the_share_of_monthly_credits() {
 #[test]
 fn plain_window_line_has_elapsed_and_pace() {
     // 10% elapsed, spend rate on track to hit cap before reset — same shape
-    // the colored window_line test pins, so the two renderers agree.
-    let now = 1_000_000;
+    // the colored window_line test pins, so the two renderers agree. Plausible
+    // epoch seconds: a fixture in 1970 would itself be a sentinel.
+    let now = 1_790_000_000u64;
     let w = crate::api::Window {
         used: 5.0,
         cap: 10.0,
         exceeded: false,
-        reset_at: Some(1_016_200_000.0),
+        reset_at: Some((now + 16_200) as f64 * 1000.0), // 10% of 5h elapsed
     };
     let line = crate::render::plain_window_line("5-hour", &w, now, Some(18_000), false);
     assert!(line.contains("window 10.0% elapsed"), "{line}");
@@ -277,12 +280,12 @@ fn plain_window_line_has_elapsed_and_pace() {
 
 #[test]
 fn plain_window_line_flags_exceeded() {
-    let now = 1_000_000;
+    let now = 1_790_000_000;
     let w = crate::api::Window {
         used: 15.0,
         cap: 10.0,
         exceeded: true,
-        reset_at: Some(1_016_200_000.0),
+        reset_at: Some((now + 16_200) as f64 * 1000.0), // 10% of 5h elapsed
     };
     let line = crate::render::plain_window_line("Weekly", &w, now, None, false);
     assert!(line.contains("LIMIT EXCEEDED"), "{line}");
@@ -296,13 +299,14 @@ fn plain_window_line_flags_exceeded() {
 fn monthly_pro_rata_shows_by_now_and_others_do_not() {
     // 50% elapsed, cap $10 → $5 consumed by now. Monthly carries it; the
     // rolling windows' caps are throttles, so a pro-rata figure there would
-    // read as a spend target.
-    let now = 1_000_000u64;
+    // read as a spend target. Plausible epoch seconds: a fixture in 1970 would
+    // itself be a sentinel.
+    let now = 1_790_000_000u64;
     let w = crate::api::Window {
         used: 2.0,
         cap: 10.0,
         exceeded: false,
-        reset_at: Some(1_016_200_000.0), // 10% elapsed
+        reset_at: Some((now + 16_200) as f64 * 1000.0), // 10% of 5h elapsed // 10% elapsed
     };
     let monthly = window_line("Monthly", &w, now, 20, Some(18_000), true);
     assert!(monthly.contains("$1.00 by now"), "{monthly}");
@@ -808,6 +812,98 @@ fn a_long_model_id_is_not_clipped() {
     let wrapped = crate::wrap_text(&text, Some(30));
     assert!(wrapped.lines().count() > 3, "{wrapped}");
     assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+}
+
+#[test]
+fn reset_countdown_refuses_a_sentinel() {
+    let now = 1_796_385_000_000i64;
+    // `resetAt: 0` is the billing API's "no instant reported", not the epoch.
+    assert_eq!(reset_countdown(Some(0), now), None);
+    assert_eq!(reset_countdown(Some(-1), now), None);
+    assert_eq!(reset_countdown(Some(1_000), now), None);
+    // A real future instant counts down; a passed one reads `now` (a true
+    // reading), and a sub-minute one keeps the duration form.
+    assert_eq!(
+        reset_countdown(Some(now + 2 * 3600 * 1000), now).as_deref(),
+        Some("2h 0m")
+    );
+    assert_eq!(
+        reset_countdown(Some(now + 30_000), now).as_deref(),
+        Some("<1m")
+    );
+    assert_eq!(reset_countdown(Some(now), now).as_deref(), Some("now"));
+    // Absence is absence.
+    assert_eq!(reset_countdown(None, now), None);
+}
+
+#[test]
+fn a_sentinel_window_prints_no_countdown_on_the_frame() {
+    let mut s = dashboard_fixture();
+    let h5 = s.credits.window_limits.five_hour.as_mut().unwrap();
+    h5.reset_at = Some(0.0);
+    let text = render_dashboard(&s, false);
+    let windows = text
+        .lines()
+        .find(|line| line.starts_with("5h "))
+        .expect("the windows line");
+    assert!(windows.contains("5h 19.9%"), "{windows}");
+    assert!(
+        !windows.contains("5h 19.9% (reset"),
+        "a reported-zero sentinel must not claim a reset: {windows}"
+    );
+    // The weekly still carries its own real countdown, so exactly one parenthetical.
+    assert_eq!(windows.matches("(reset").count(), 1, "{windows}");
+    assert!(windows.contains("wk 8.0% (reset 6d 7h)"), "{windows}");
+}
+
+#[test]
+fn a_null_reset_window_prints_no_countdown_on_the_frame() {
+    let mut s = dashboard_fixture();
+    s.credits.window_limits.five_hour.as_mut().unwrap().reset_at = None;
+    let text = render_dashboard(&s, false);
+    let windows = text.lines().find(|line| line.starts_with("5h ")).unwrap();
+    assert!(windows.contains("5h 19.9%"), "{windows}");
+    assert_eq!(windows.matches("(reset").count(), 1, "{windows}");
+}
+
+#[test]
+fn the_json_carries_null_not_zero_for_an_unreported_reset() {
+    let mut s = dashboard_fixture();
+    s.credits.window_limits.five_hour.as_mut().unwrap().reset_at = Some(0.0);
+    let v: serde_json::Value = serde_json::from_str(&render_json(&s)).expect("json parses");
+    assert_eq!(v["fiveHour"]["resetAt"], serde_json::Value::Null);
+    // A real instant is unchanged, in the same units as before.
+    assert_eq!(v["weekly"]["resetAt"], 1_789_912_000_000.0);
+}
+
+#[test]
+fn a_window_with_no_instant_derives_no_elapsed_share_or_pace() {
+    // No reported reset means the window cannot say how far through it is, so
+    // neither an elapsed share nor a pace ETA may be invented from nothing.
+    let now = 1_790_000_000u64;
+    let w = crate::api::Window {
+        used: 5.0,
+        cap: 10.0,
+        exceeded: false,
+        reset_at: None,
+    };
+    let coloured = window_line("5-hour", &w, now, 20, Some(18_000), false);
+    for gone in ["resets in", "elapsed", "on pace", "by now"] {
+        assert!(!coloured.contains(gone), "{gone} in {coloured}");
+    }
+    let plain = crate::render::plain_window_line("5-hour", &w, now, Some(18_000), true);
+    for gone in ["resets in", "elapsed", "on pace", "by now"] {
+        assert!(!plain.contains(gone), "{gone} in {plain}");
+    }
+    // The same window with the sentinel behaves identically.
+    let sentinel = crate::api::Window {
+        reset_at: Some(0.0),
+        ..w
+    };
+    let coloured = window_line("5-hour", &sentinel, now, 20, Some(18_000), false);
+    for gone in ["resets in", "elapsed", "on pace", "by now"] {
+        assert!(!coloured.contains(gone), "{gone} in {coloured}");
+    }
 }
 
 #[test]
