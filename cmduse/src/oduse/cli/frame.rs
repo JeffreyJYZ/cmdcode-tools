@@ -77,5 +77,7 @@ pub fn dashboard(ctx: &Ctx) {
         no_wallet: ctx.args.no_wallet,
         session_cookie: ctx.session_cookie.clone(),
         api_base: ctx.api_base.clone(),
+        workspace: ctx.workspace.clone(),
+        no_api: ctx.no_api,
     });
 }

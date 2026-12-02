@@ -68,6 +68,32 @@ pub fn split_model_id(argv: Vec<OsString>) -> (Vec<OsString>, Option<String>) {
     (argv, id)
 }
 
+/// `--workspace <id>` names the workspace the meter asks about. Pulled out of
+/// argv before the shared parser, the same seam `--session-cookie` uses, because
+/// it is oduse-only. An id is not a secret, so it may also be `--workspace=<id>`.
+pub fn split_workspace(argv: Vec<OsString>) -> (Vec<OsString>, Option<String>) {
+    let mut rest = Vec::with_capacity(argv.len());
+    let mut workspace = None;
+    let mut args = argv.into_iter();
+    while let Some(arg) = args.next() {
+        let text = arg.to_string_lossy();
+        if text == "--workspace" {
+            match args.next() {
+                Some(value) => workspace = Some(value.to_string_lossy().into_owned()),
+                // A bare flag is a refusal, not a silent empty id.
+                None => rest.push(arg),
+            }
+            continue;
+        }
+        if let Some(value) = text.strip_prefix("--workspace=") {
+            workspace = Some(value.to_string());
+            continue;
+        }
+        rest.push(arg);
+    }
+    (rest, workspace)
+}
+
 /// `--session-cookie <path>` (or `--session-cookie=<path>`) is oduse-only, so it
 /// is pulled out of argv before the shared parser sees it — the same seam
 /// `split_model_id` uses. The value is a file path, never a cookie value: a

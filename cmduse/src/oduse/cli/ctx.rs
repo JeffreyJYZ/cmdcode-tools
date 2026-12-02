@@ -39,6 +39,10 @@ pub struct Ctx<'a> {
     pub wallet_source: Option<Source>,
     /// `--session-cookie <path>`, stripped by `args` before the shared parser.
     pub session_cookie: Option<String>,
+    /// `--workspace <id>`, stripped by `args`; the meter asks this workspace.
+    pub workspace: Option<String>,
+    /// `--no-api`: skip the window meter (the `vela` CLI and the console route).
+    pub no_api: bool,
     /// API host, resolved once (`$OD_API_URL` over the console endpoint).
     pub api_base: String,
     /// The report's read cutoff: an explicit `--since`, else `--days`.
@@ -66,6 +70,12 @@ impl Ctx<'_> {
 
     /// One report at `t`: the period's rows, the period's label and bounds, and
     /// the wallet snapshot the caller resolved.
+    ///
+    /// **Call this once per run.** It resolves the meter, so a path that calls
+    /// it twice can get two answers — the frame and `--json` diverging inside one
+    /// run is exactly the defect that motivated resolving once in `frame.rs`.
+    /// The watch loop resolves on its own tick with `resolve_keeping`, which is
+    /// the variant that holds a good figure through a failed sample.
     pub fn report(&self, t: i64) -> Report {
         let found = self.read(self.report_window);
         let mut report = window::build(
@@ -82,11 +92,16 @@ impl Ctx<'_> {
         report.wallet = self.wallet.clone();
         report.wallet_error = self.wallet_error.clone();
         report.wallet_source = self.wallet_source;
-        // The account's own windows, when a cookie answered. Same credential as
-        // the wallet, resolved here so every report/frame sees one answer, and
-        // no request at all when there is no cookie.
-        let snapshot =
-            crate::oduse::snapshot::resolve(self.session_cookie.as_deref(), &self.api_base);
+        // The account's own windows, resolved here so every report/frame sees
+        // one answer: the bundled `vela` CLI first (no cookie), the console
+        // cookie second, and no request at all under `--no-api`.
+        let snapshot = crate::oduse::meter_resolve::resolve(
+            self.workspace.as_deref(),
+            self.session_cookie.as_deref(),
+            &self.api_base,
+            self.no_api,
+            Some(self.db_path),
+        );
         report.snapshot = snapshot.snapshot;
         report.snapshot_error = snapshot.error;
         report.sources = found.names;

@@ -69,7 +69,8 @@ pub struct Args {
     /// Optional model id after `model` (a plain positional, like ocuse's and
     /// arkuse's): shows that one model instead of the table.
     pub model_id: Option<String>,
-    /// Skip OpenCode Go's usage endpoint (`--no-api`): stay local-only.
+    /// Skip the OpenCode Go / ARK usage endpoint, or OpenDesign's window meter
+    /// (`--no-api`): stay local-only.
     pub no_api: bool,
     /// Skip the Open Design daemon's wallet (`--no-wallet`): stay local-only,
     /// for the one binary whose meter is a local listener rather than a key.
@@ -283,7 +284,7 @@ pub(crate) fn parse_args_from(
                 a.profile = Some(need_value(&mut parser, "--profile needs a name")?);
             }
             Long("no-api") => {
-                if !matches!(binary, Binary::Ocuse | Binary::Arkuse) {
+                if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
                     return Err(unknown_long("no-api"));
                 }
                 a.no_api = true;

@@ -1,14 +1,20 @@
-// One window row sourced from the account's snapshot. The numbers are the
-// server's own credits and reset instant; dollars are derived through the one
-// `CREDIT_TO_USD` constant, and the raw counts stay on the same line so a reader
-// can check the conversion without a second request.
+// One window row sourced from a server answer. The numbers are the server's own
+// credits and reset instant; dollars are derived through the one `CREDIT_TO_USD`
+// constant, and the raw counts stay on the same line so a reader can check the
+// conversion without a second request.
 use crate::oduse::snapshot::Window;
 use cmduse_core::{money, pct};
 
 use super::ink::Ink;
 
-/// A line in the same shape as the local window rows, with `snapshot` naming
-/// the source. `left` is the server's `remaining / limit`, not a local cut.
+/// A line in the same shape as the local window rows. `left` is the server's
+/// `remaining / limit`, not a local cut.
+///
+/// The source word and the "not started" note are **optional and off by
+/// default**: `--verbose` is pinned byte-for-byte, so it must render exactly as
+/// it did before this meter existed. The compact dashboard and `--json` are
+/// where the route is named (`meterSource`), so nothing is lost by keeping the
+/// full frame's shape fixed.
 pub fn window_line(ink: &Ink, label: &str, window: &Window) -> String {
     let left = pct(window.remaining_credits, window.limit_credits);
     let resets = window
@@ -49,9 +55,10 @@ fn credits(value: f64) -> String {
     }
 }
 
-/// The one dim line that names the source when no snapshot answered. A missing
-/// credential is not a fault, so it gets the same quiet treatment as a closed
-/// daemon; a named HTTP/parse failure is shown verbatim beside the fallback.
+/// The one dim line that names the source when no server meter answered. A
+/// missing credential is not a fault, so it gets the same quiet treatment as a
+/// closed daemon; a named HTTP/parse failure is shown verbatim beside the
+/// fallback.
 pub fn source_note(ink: &Ink, answered: bool, error: Option<&str>) -> String {
     let why = match (answered, error) {
         (true, _) => "account snapshot".to_string(),

@@ -48,6 +48,10 @@ pub struct Loop<'a> {
     /// `--session-cookie <path>` and the API host, for each tick's resolution.
     pub session_cookie: Option<String>,
     pub api_base: String,
+    /// `--workspace <id>`, so each tick asks the same workspace the first one did.
+    pub workspace: Option<String>,
+    /// `--no-api`: no meter route is tried at all.
+    pub no_api: bool,
 }
 
 /// `(rows, cols)` are the terminal's; a known tiny one gets the compact line.
@@ -64,6 +68,9 @@ pub fn run(mut config: Loop<'_>) {
     let mut over = false;
     let interval = config.interval;
     let colour = config.colour;
+    // The one meter answer this run has. Refreshed each tick, but a failed tick
+    // holds it rather than swapping in a different measurement.
+    let mut last_snapshot: Option<crate::oduse::snapshot::Snapshot> = None;
     loop {
         // Re-ask each tick, keeping the last good answer through a blip: the
         // number on screen is still the meter's, so nothing became unavailable.
@@ -93,6 +100,26 @@ pub fn run(mut config: Loop<'_>) {
             now,
             config.period_start,
         );
+        // The account's window meter, resolved with the last good answer in hand
+        // so a transient child-process timeout holds the figure instead of
+        // swapping in this store's cut.
+        let resolved_meter = crate::oduse::meter_resolve::resolve_keeping(
+            last_snapshot.as_ref(),
+            config.workspace.as_deref(),
+            config.session_cookie.as_deref(),
+            &config.api_base,
+            config.no_api,
+            Some(config.db_path),
+        );
+        if let Some(snapshot) = &resolved_meter.snapshot {
+            // Only a server reading is worth keeping: a stale local figure would
+            // pin the estimate forever once the CLI came back.
+            if snapshot.stale.is_none() && snapshot.source.is_server() {
+                last_snapshot = Some(snapshot.clone());
+            }
+        }
+        report.snapshot = resolved_meter.snapshot;
+        report.snapshot_error = resolved_meter.error;
         report.period_label = config.period_label.clone();
         report.period_end_ms =
             period::end(report.since_ms, &config.period_mode, config.period_inferred);

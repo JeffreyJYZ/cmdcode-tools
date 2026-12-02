@@ -1,9 +1,10 @@
 // oduse — OpenDesign usage, same CLI shape as cmduse/ocuse/arkuse.
 //
 // Data: the Open Design desktop app's own SQLite store (read-only) for per-turn
-// tokens, and the app's local daemon for the wallet balance (`oduse::wallet`) —
-// the only server-side figure that exists, since the plan's windows are
-// published but not queryable.
+// tokens; the account's real 5-hour / 7-day window meters from the bundled
+// `vela` CLI (`billing preflight`, no cookie) or the console's `billing/snapshot`
+// (a user-supplied cookie); and a wallet balance from the account API or the
+// app's local daemon.
 //
 // The front-end is shared: `cmduse/src/cli.rs` parses argv for all four binaries,
 // `config.rs` owns the config files, `notify.rs` the desktop notice,
@@ -29,6 +30,7 @@ use ctx::Ctx;
 
 pub fn run() {
     let (argv, session_cookie) = args::split_session_cookie(std::env::args_os().collect());
+    let (argv, workspace) = args::split_workspace(argv);
     let (argv, model_id) = args::split_model_id(argv);
     let (argv, catalog_settings) = match args::split_catalog_flags(argv) {
         Ok(pair) => pair,
@@ -166,6 +168,8 @@ pub fn run() {
         wallet_error: resolved.error,
         wallet_source: resolved.source,
         session_cookie,
+        workspace,
+        no_api: args.no_api,
         api_base,
         report_window: since_override.unwrap_or(now - days * 86_400_000),
     };

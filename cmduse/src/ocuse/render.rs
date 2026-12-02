@@ -294,6 +294,42 @@ fn meter_reset(meter: &crate::ocuse::api::Meter, dur_secs: Option<u64>) -> Optio
     }
 }
 
+/// One short window as the compact line prints it: `("5h", text, reset)`.
+///
+/// A window the server reports at 0% has had nothing spent in it, so its
+/// countdown measures the remainder of a block that is still empty — and right
+/// after a roll that remainder is the whole window length, printing `5h 0m`,
+/// the same digits a fabricated instant would produce. The zero is a real
+/// reading, so the window stays on the line; only the percentage is replaced by
+/// what it means.
+fn window_part<'a>(
+    label: &'a str,
+    meter: &crate::ocuse::api::Meter,
+    now_ms: i64,
+) -> (&'a str, String, Option<String>) {
+    let reset = crate::render::reset_countdown(meter.reset_ms(), now_ms);
+    if meter.percent <= 0.0 && reset.is_some() {
+        (label, "no usage yet".to_string(), reset)
+    } else {
+        (label, format!("{}%", given_pct(meter.percent)), reset)
+    }
+}
+
+/// What a meter's percentage says, for a machine audience: `usage` when it
+/// measured spend, `no-usage` when the window rolled and is still empty, and
+/// `unknown` when it reports zero with no reset instant — then a rollover
+/// cannot be told from a reading that never arrived, and the human line says
+/// the same by printing no countdown.
+pub fn meter_state(meter: &crate::ocuse::api::Meter) -> &'static str {
+    if meter.percent > 0.0 {
+        "usage"
+    } else if meter.reset_ms().is_some() {
+        "no-usage"
+    } else {
+        "unknown"
+    }
+}
+
 /// Is any of this model's windows over its share of the limit? Go meters per
 /// model *and* per window, so being over the 5-hour cap counts like being over
 /// the month. One verdict, shared with the watch loop's cap notification.
@@ -510,16 +546,8 @@ pub fn render_dashboard(
         // printing the month again here would say the same thing twice.
         // Information, not explanation: no bars, no pace, no footnotes.
         let windows = crate::render::windows_line(&[
-            (
-                "5h",
-                format!("{}%", given_pct(account.rolling.percent)),
-                crate::render::reset_countdown(account.rolling.reset_ms(), report.now_ms),
-            ),
-            (
-                "wk",
-                format!("{}%", given_pct(account.weekly.percent)),
-                crate::render::reset_countdown(account.weekly.reset_ms(), report.now_ms),
-            ),
+            window_part("5h", &account.rolling, report.now_ms),
+            window_part("wk", &account.weekly, report.now_ms),
         ]);
         for piece in crate::wrap_line(&ink.dim_on(windows), width) {
             out.push_str(&piece);
@@ -1197,6 +1225,11 @@ pub fn render_json(report: &Report) -> String {
         serde_json::json!({
             "status": m.status,
             "percent": m.percent,
+            // Whether `percent` measured spend or is a window that rolled empty.
+            // A shared `0` could not tell "rolled, nothing used" from a reading
+            // that never arrived; this key separates them, and `resetsAt`
+            // becomes null in the second case so no countdown is invented.
+            "state": meter_state(m),
             "resetsAt": m.reset_ms(),
         })
     };
@@ -3562,6 +3595,70 @@ mod tests {
         assert!(month.contains("resets in 31d 0h"), "{month}");
         assert_eq!(text.matches("31d 0h").count(), 1, "one month reset: {text}");
         assert!(!text.contains("mo 29%"), "month printed twice: {text}");
+    }
+
+    /// A window the server reports at 0% has rolled and has nothing in it. Its
+    /// countdown is real but its percentage is not a spend figure, so the line
+    /// says so instead of printing `5h 0% (reset 5h 0m)` — the digits a
+    /// fabricated reset would also produce.
+    #[test]
+    fn a_rolled_window_reads_as_no_usage_not_as_zero_percent() {
+        let mut report = report_with_account();
+        if let Some(account) = report.account.as_mut() {
+            // Just rolled: the reset sits a full window ahead.
+            account.rolling = meter("ok", 0.0, "2027-01-15T13:00:00.000Z");
+        }
+        report.now_ms = 1_800_000_000_000; // 2027-01-15T08:00:00Z
+        let text = render_dashboard(&report, 10, false, None);
+        let windows = text
+            .lines()
+            .find(|line| line.starts_with("5h "))
+            .expect("the windows line");
+        assert!(windows.contains("5h no usage yet"), "{windows}");
+        assert!(
+            windows.contains("(reset 5h 0m)"),
+            "the reset is real: {windows}"
+        );
+        assert!(!windows.contains("5h 0%"), "{windows}");
+        // The machine view distinguishes the same two facts.
+        let json: serde_json::Value = serde_json::from_str(&render_json(&report)).expect("json");
+        assert_eq!(json["account"]["rolling"]["state"], "no-usage");
+        assert_eq!(json["account"]["rolling"]["percent"], 0.0);
+        assert!(json["account"]["rolling"]["resetsAt"].is_i64());
+    }
+
+    /// No reset instant and a zero percent is not a rollover: nothing measured
+    /// the window. No countdown is invented, and the frame and `--json` agree.
+    #[test]
+    fn a_missing_reset_prints_no_countdown() {
+        let mut report = report_with_account();
+        if let Some(account) = report.account.as_mut() {
+            account.rolling = crate::ocuse::api::Meter {
+                status: "ok".into(),
+                percent: 0.0,
+                resets_at: None,
+            };
+        }
+        let text = render_dashboard(&report, 10, false, None);
+        let windows = text
+            .lines()
+            .find(|line| line.starts_with("5h "))
+            .expect("the windows line");
+        assert!(!windows.contains("reset 0m"), "{windows}");
+        assert!(!windows.contains("5h 0% (reset"), "{windows}");
+        let json: serde_json::Value = serde_json::from_str(&render_json(&report)).expect("json");
+        assert_eq!(json["account"]["rolling"]["state"], "unknown");
+        assert!(json["account"]["rolling"]["resetsAt"].is_null());
+    }
+
+    /// A window that measured spend keeps its percentage on both surfaces.
+    #[test]
+    fn a_measured_window_keeps_its_percentage() {
+        let report = report_with_account();
+        let text = render_dashboard(&report, 10, false, None);
+        assert!(text.contains("5h 5%"), "{text}");
+        let json: serde_json::Value = serde_json::from_str(&render_json(&report)).expect("json");
+        assert_eq!(json["account"]["rolling"]["state"], "usage");
     }
 
     /// `--verbose` is the compatibility escape hatch: the original full

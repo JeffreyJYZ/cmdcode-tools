@@ -44,6 +44,10 @@ Options:
                         Accepts a unit suffix: 30m, 6h, 2d (bare = seconds)
       --no-catalog      Skip the live price list and its cache; price every turn
                         from the baked seed in core/od.json
+      --no-api          Skip the account's window meter (the app's `vela` CLI and
+                        the console snapshot) and stay on the local estimate
+      --workspace <id>  workspace the meter asks about (default $OD_WORKSPACE,
+                        the app store's workspace_projects row, then vela's own)
       --no-wallet       skip both wallet routes (account API and local daemon)
       --session-cookie <path>  file holding the console session cookie (0600);
                         or set $OD_SESSION / $OD_SESSION_COOKIE. Never scraped
@@ -64,11 +68,14 @@ Config: ~/.config/oduse/config.json
     \"statusline_colors\": true, \"statusline_ascii\": false,
     \"check_updates\": true, \"dismissed_update\": null }
 
-Reads the Open Design desktop app's own store. The wallet balance comes from
-GET $OD_API_URL/api/v1/wallet/balance with a user-supplied console session cookie
-($OD_SESSION / $OD_SESSION_COOKIE / --session-cookie <0600 file>), or, when no
-credential is set, the app's local daemon (127.0.0.1:7456, $OD_PORT/$OD_DAEMON_URL).
---json names the route in walletSource (api | daemon | null). A cookie expires:
-refresh it from the console when the frame says HTTP 401. The plan's windows are
-computed here — no per-window usage API exists — so the figures are estimates:
-usage events carry no cache tokens.";
+Reads the Open Design desktop app's own store. The 5-hour and weekly windows
+come from the account itself: `vela billing preflight` via the CLI the app
+bundles ($OD_VELA_BIN / $VELA_BIN / PATH; no cookie needed), else the console's
+billing/snapshot with a user-supplied cookie ($OD_SESSION / $OD_SESSION_COOKIE /
+--session-cookie <0600 file>). Both win over the local cut, which stays as the
+labelled fallback; --json names the route in meterSource (vela | snapshot |
+local). The wallet balance comes from wallet/balance with that cookie, or, when
+no credential is set, the app's local daemon (127.0.0.1:7456, $OD_PORT /
+$OD_DAEMON_URL); walletSource names that route (api | daemon | null). A cookie
+expires: refresh it from the console when the frame says HTTP 401. Usage events
+carry no cache tokens, so a locally priced turn understates a cache-heavy one.";

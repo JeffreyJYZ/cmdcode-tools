@@ -1,15 +1,19 @@
 // Aggregation: rows -> per-model totals -> the plan's published windows.
 //
-// OpenDesign publishes its caps but exposes no per-window usage API — the daemon
-// serves a wallet balance, not meters — so every window here is this machine's
-// own cut of the store, and the dashboard labels it an estimate.
+// The 5-hour and 7-day windows are **not** computed here when the account's own
+// meter answered: `oduse::snapshot` fetches them from the bundled `vela` CLI
+// (`billing preflight`) or the console's `billing/snapshot`, and those figures
+// win. What this file produces is the fallback — this machine's own cut of the
+// store, priced from the catalogue — plus the month, which no route publishes as
+// a window.
 //
 // The month is the caller's period (`--period-start`, else the calendar month,
-// else an inferred subscription anniversary). The 5-hour and 7-day windows are
-// rolling cuts: Go's 5-hour window is a block the server opens, and the 7-day
-// window resets from the subscription start, so a local `now - length` describes
-// a different span than the server's. Nothing here can know the true anchors, so
-// the frame says which cut it used rather than inventing a reset instant.
+// else an inferred subscription anniversary). The 5-hour and 7-day cuts here are
+// rolling: Go's 5-hour window is a block the server opens, and the 7-day window
+// resets from the subscription start, so a local `now - length` describes a
+// different span than the server's. Nothing here can know the true anchors, so
+// the frame says which cut it used rather than inventing a reset instant — while
+// a server answer brings the real `resetsAt` with it.
 //
 // The calendar helpers come from `ocuse::window`, which holds this crate's only
 // copy of that arithmetic — a second implementation is the drift this repo makes
@@ -77,12 +81,13 @@ pub struct Report {
     pub wallet_error: Option<String>,
     /// Which meter produced `wallet`: `api` or `daemon`; `null` when absent.
     pub wallet_source: Option<Source>,
-    /// The account's own window meters (`billing/snapshot`), when a session
-    /// cookie answered. These win over the local cuts below: they are the
-    /// figures the console shows, anchored at the server's own `resetsAt`.
+    /// The account's own window meters (`oduse::snapshot`): the bundled `vela`
+    /// CLI's `billing preflight`, then the console's `billing/snapshot` with a
+    /// session cookie. These win over the local cuts below: they are the figures
+    /// the console shows, anchored at the server's own `resetsAt`.
     pub snapshot: Option<crate::oduse::snapshot::Snapshot>,
-    /// Why the snapshot did not answer. `None` when it did and when no cookie
-    /// was supplied — in the latter case the local estimate is the only source.
+    /// Why no server route answered. `None` when one did, when no route was
+    /// tried (`--no-api`), and when the local cut is simply the only source.
     pub snapshot_error: Option<String>,
     /// The stores whose rows are in this report (`app`, `opencode`), in read
     /// order. The header names them, so a total that grew cannot look like drift.
@@ -102,9 +107,32 @@ pub struct Report {
 /// `>=`, so a window sitting exactly on its cap is the same verdict the frame's
 /// `LIMIT EXCEEDED` flag prints.
 ///
-/// The cap is the one [`window_caps`] picks for that window — the stricter set
-/// the models in it actually draw on, never the plan's loosest.
+/// A server answer is the authority when one exists: its own credits against its
+/// own limit, which is the same comparison the console makes. Only with no
+/// server window does the local cut and the plan's chosen cap set decide.
 pub fn over_window(report: &Report, plan: &Plan) -> Option<&'static str> {
+    let server = report
+        .snapshot
+        .as_ref()
+        .and_then(|s| s.five_hour().map(|w| (Span::FiveHour, w)))
+        .or_else(|| {
+            report
+                .snapshot
+                .as_ref()
+                .and_then(|s| s.weekly().map(|w| (Span::Weekly, w)))
+        })
+        .or_else(|| {
+            report
+                .snapshot
+                .as_ref()
+                .and_then(|s| s.month().map(|w| (Span::Month, w)))
+        });
+    if let Some((span, window)) = server {
+        if window.used_pct().is_some_and(|used| used >= 100.0) {
+            return Some(span.label());
+        }
+        return None;
+    }
     let caps = |span: Span| window_caps(&report.models, plan, span);
     if let Some(cap) = caps(Span::FiveHour).chosen.five_hour_usd {
         if report.five_hour.credits >= cap {

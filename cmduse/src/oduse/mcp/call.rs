@@ -81,6 +81,16 @@ pub fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String
         report.wallet = wallet.cloned();
         report.wallet_error = wallet_error.map(str::to_string);
         report.wallet_source = wallet_source;
+        // The account's own window meter, resolved the same way the CLI does, so
+        // the text an agent reads names the same numbers and the same route the
+        // human frame does. `--no-api` has no MCP equivalent, so the server route
+        // is always tried; a failure degrades to the local cut with its reason,
+        // exactly as the dashboard does.
+        let api_base = crate::oduse::api_wallet::base_url();
+        let meter =
+            crate::oduse::meter_resolve::resolve(None, None, &api_base, false, Some(db_path));
+        report.snapshot = meter.snapshot;
+        report.snapshot_error = meter.error;
         report.period_end_ms = period::end(report.since_ms, "month", report.month_inferred);
         report
     };

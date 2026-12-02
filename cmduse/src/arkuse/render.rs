@@ -437,6 +437,40 @@ pub fn render_text(
     }
 }
 
+/// The shorter windows as this machine measured them: one cell per window the
+/// tier publishes, each a percentage of that window's own quota.
+///
+/// A window this store holds no rows for prints `—`, never `0.0%`: an empty cut
+/// of this machine's traffic is not an empty window on the plan, and only the
+/// console's meter can say the latter. The one `local estimate` marker rides the
+/// whole line — and only when at least one cell is a real division — so no cell
+/// is ever read as the plan's own number.
+fn local_windows_line(ink: &Ink, report: &Report) -> String {
+    let catalog = ark::catalog();
+    let mut parts: Vec<(&str, String, Option<String>)> = Vec::new();
+    let mut derived = false;
+    let mut cells = |label: &'static str, totals: &Totals, share: f64| {
+        let quota = report.window_quota(&catalog, share).filter(|q| *q > 0.0);
+        match quota {
+            Some(quota) if totals.requests > 0 => {
+                derived = true;
+                parts.push((label, format!("{:.1}%", totals.afp / quota * 100.0), None));
+            }
+            _ => parts.push((label, "—".to_string(), None)),
+        }
+    };
+    cells("5h", &report.five_hour, catalog.windows.five_hour);
+    if let Some(daily) = &report.daily {
+        cells("day", daily, catalog.windows.daily);
+    }
+    cells("wk", &report.weekly, catalog.windows.weekly);
+    let mut line = crate::render::windows_line(&parts);
+    if derived {
+        line.push_str(" (local estimate)");
+    }
+    format!("{}\n", ink.dim_on(line))
+}
+
 /// The compact dashboard: the control plane's own percentage leads, unqualified
 /// and once. The only columns printed are ones this source can fill — ARK caps
 /// the plan, not a model, so there is no per-model `LIMIT`/`LOCAL` to show and
@@ -499,10 +533,21 @@ pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
             ));
             out.push_str(&ink.dim_on(crate::render::windows_line(&parts)));
         }
-        None => out.push_str(&ink.cyan_on(format!(
-            "{} AFP this month (local estimate)",
-            afp(report.month.afp)
-        ))),
+        None => {
+            out.push_str(&ink.cyan_on(format!(
+                "{} AFP this month (local estimate)",
+                afp(report.month.afp)
+            )));
+            out.push('\n');
+            // The tier's published split still gives every window a share, so
+            // the shorter ones print as the estimate they are instead of being
+            // suppressed: no server meter is not the same thing as no
+            // measurement. The month is the headline above, so it is not
+            // repeated here. No reset is printed — ARK's cuts are anchors (a 5h
+            // block, Monday 00:00, the subscription anniversary) and a locally
+            // derived figure has no server instant behind it.
+            out.push_str(&local_windows_line(&ink, report));
+        }
     }
     out.push('\n');
 
@@ -902,14 +947,17 @@ pub fn statusline_template(
     let account = report.account.as_ref();
     let quota_of = |share: f64| report.window_quota(&catalog, share);
     // The console's own percentage when it answered, else this store's AFP
-    // against the plan's published split — never a dash for a window we can
-    // measure ourselves. The plan's quota is public, so this is not a guess.
-    let pct_of = |meter: Option<&crate::arkuse::api::Meter>, used: f64, share: f64| match meter {
-        Some(meter) => Some(meter.percent),
-        None => quota_of(share)
-            .filter(|quota| *quota > 0.0)
-            .map(|quota| used / quota * 100.0),
-    };
+    // against the plan's published split — but only for a window this machine's
+    // cut actually saw rows in. A window with no reading prints `—`, never `0%`:
+    // an empty cut is not an empty window on the plan.
+    let pct_of =
+        |meter: Option<&crate::arkuse::api::Meter>, totals: &Totals, share: f64| match meter {
+            Some(meter) => Some(meter.percent),
+            None if totals.requests > 0 => quota_of(share)
+                .filter(|quota| *quota > 0.0)
+                .map(|quota| totals.afp / quota * 100.0),
+            None => None,
+        };
     let share_of = |pct: Option<f64>| match pct {
         Some(pct) => format!("{}%", given_pct(pct)),
         None => "—".into(),
@@ -941,17 +989,17 @@ pub fn statusline_template(
     };
     let h5_pct = pct_of(
         account.map(|a| &a.five_hour),
-        report.five_hour.afp,
+        &report.five_hour,
         catalog.windows.five_hour,
     );
     let wk_pct = pct_of(
         account.map(|a| &a.weekly),
-        report.weekly.afp,
+        &report.weekly,
         catalog.windows.weekly,
     );
     let month_pct = pct_of(
         account.map(|a| &a.monthly),
-        report.month.afp,
+        &report.month,
         catalog.windows.monthly,
     );
     let h5_eta = eta_of(
@@ -1049,6 +1097,11 @@ pub fn statusline_json(report: &Report, plan_id: &str) -> String {
         "account": report.account.as_ref().map(usage_json),
         "accountError": report.account_error,
         "periodEnd": report.period_end_ms,
+        // The same three states the dashboard JSON names: the console's own
+        // reading, this store's division of it, or nothing measured at all.
+        // A consumer computing its own percentage must not read `0` as a
+        // measurement when no source answered.
+        "meterSource": report.meter_basis(),
     })
     .to_string()
 }
@@ -1057,14 +1110,28 @@ pub fn statusline_json(report: &Report, plan_id: &str) -> String {
 /// is the console's, not a recomputation.
 /// One window as this store measures it: AFP, the plan's published quota, the
 /// percentage against it, and the boundary its row counts down to.
-fn window_json(totals: &Totals, quota: Option<f64>, reset_ms: Option<i64>) -> serde_json::Value {
+///
+/// `measured` is whether this machine's cut actually saw rows in the window. A
+/// cut that saw none prints no `percent` — `null`, never `0` — because an empty
+/// cut of this store is not an empty window on the plan; `basis` says which of
+/// the three states produced the figure, so a consumer never reads a local
+/// division as the console's meter and never reads "unmeasured" as "zero".
+fn window_json(
+    totals: &Totals,
+    quota: Option<f64>,
+    reset_ms: Option<i64>,
+    measured: bool,
+) -> serde_json::Value {
+    let basis = if measured { "local" } else { "none" };
     serde_json::json!({
         "afp": totals.afp,
         "requests": totals.requests,
         "quota": quota,
-        "percent": quota
-            .filter(|quota| *quota > 0.0)
-            .map(|quota| totals.afp / quota * 100.0),
+        "basis": basis,
+        "percent": match (measured, quota.filter(|quota| *quota > 0.0)) {
+            (true, Some(quota)) => Some(totals.afp / quota * 100.0),
+            _ => None,
+        },
         "resetAt": reset_ms,
     })
 }
@@ -1151,24 +1218,37 @@ pub fn render_json(report: &Report) -> String {
         "daily": report.daily.as_ref().map(totals),
         // This store's view of each window against the plan's published quota —
         // the same pair the dashboard prints, so a consumer without the account
-        // answer still gets a percentage and a boundary.
+        // answer still gets a percentage and a boundary. `measured` is whether
+        // this machine's cut saw rows: a window it saw none of carries no
+        // `percent` and `basis: "none"`, so an unmeasured window can never read
+        // as a measured zero.
         "windows": {
             "fiveHour": window_json(
                 &report.five_hour,
                 report.window_quota(&catalog, catalog.windows.five_hour),
                 report.rolling_reset(&report.five_hour, crate::arkuse::window::FIVE_HOUR_SECS),
+                report.five_hour.requests > 0,
             ),
             "weekly": window_json(
                 &report.weekly,
                 report.window_quota(&catalog, catalog.windows.weekly),
                 report.rolling_reset(&report.weekly, crate::arkuse::window::WEEKLY_SECS),
+                report.weekly.requests > 0,
             ),
             "monthly": window_json(
                 &report.month,
                 report.window_quota(&catalog, catalog.windows.monthly),
                 report.period_end_ms,
+                report.month.requests > 0,
             ),
         },
+        // Which source produced the window figures a dashboard shows: the
+        // control plane's own meters (`account`), this store's cut of them
+        // (`local`), or nothing at all (`none` — no meter answered and no turn
+        // landed in any window). Same key name oduse uses, so a consumer never
+        // branches per binary; a real zero and no reading are different facts
+        // and must not have to be inferred from the number.
+        "meterSource": report.meter_basis(),
         "account": report.account.as_ref().map(|account| {
             let mut body = serde_json::json!({
                 "profile": account.profile,
@@ -1829,6 +1909,31 @@ mod tests {
         assert!(json.get("afp").is_some());
         assert!(json.get("account").is_some());
         assert!(json.get("accountError").is_some());
+        // Which source produced the windows, on the machine view too.
+        assert_eq!(json["meterSource"], "local");
+    }
+
+    /// The statusline names the same three states, so a consumer building its
+    /// own line can never print a `0` it cannot tell from a real zero.
+    #[test]
+    fn statusline_json_distinguishes_a_reading_from_no_reading() {
+        let empty = crate::arkuse::window::build(
+            &[],
+            &ark::catalog(),
+            ark::DEFAULT_PLAN,
+            1_800_000_000_000,
+            None,
+            None,
+        );
+        let none: serde_json::Value =
+            serde_json::from_str(&statusline_json(&empty, ark::DEFAULT_PLAN)).unwrap();
+        assert_eq!(none["meterSource"], "none");
+        let server: serde_json::Value = serde_json::from_str(&statusline_json(
+            &metered_account(&dashboard_account()),
+            ark::DEFAULT_PLAN,
+        ))
+        .unwrap();
+        assert_eq!(server["meterSource"], "server");
     }
 
     #[test]
@@ -2023,6 +2128,38 @@ mod tests {
         let json: serde_json::Value = serde_json::from_str(&render_json(&report())).unwrap();
         assert_eq!(json["windows"]["fiveHour"]["quota"], 10_000.0);
         assert!(json["windows"]["weekly"]["resetAt"].is_i64());
+    }
+
+    /// The three states a consumer must be able to tell apart: the console's own
+    /// reading, this store's division, and nothing measured at all. A `0` percent
+    /// only ever appears in the first two, and `basis` names which.
+    #[test]
+    fn json_distinguishes_a_server_reading_a_local_estimate_and_no_reading() {
+        let server: serde_json::Value =
+            serde_json::from_str(&render_json(&metered_account(&dashboard_account()))).unwrap();
+        assert_eq!(server["meterSource"], "server");
+        assert_eq!(server["windows"]["fiveHour"]["basis"], "local");
+        assert_eq!(server["account"]["monthly"]["percent"], 53.0);
+
+        let local: serde_json::Value = serde_json::from_str(&render_json(&report())).unwrap();
+        assert_eq!(local["meterSource"], "local");
+        assert!(local["windows"]["fiveHour"]["percent"].is_f64());
+
+        let empty = crate::arkuse::window::build(
+            &[],
+            &ark::catalog(),
+            ark::DEFAULT_PLAN,
+            1_800_000_000_000,
+            None,
+            None,
+        );
+        let none: serde_json::Value = serde_json::from_str(&render_json(&empty)).unwrap();
+        assert_eq!(none["meterSource"], "none");
+        assert_eq!(none["windows"]["fiveHour"]["basis"], "none");
+        // Absent, never `0` — an unmeasured window is not an empty one.
+        assert!(none["windows"]["fiveHour"]["percent"].is_null());
+        assert!(none["windows"]["weekly"]["percent"].is_null());
+        assert!(none["account"].is_null());
     }
 
     #[test]
@@ -2302,11 +2439,12 @@ mod tests {
         assert!(!text.contains("mo 53%"), "month printed twice: {text}");
     }
 
-    /// No arkcli profile means no meters at all. The existing dim `usage API:`
-    /// line names the missing profile, so a second apology or invented windows
-    /// would only repeat it.
+    /// No arkcli profile means no meter. With turns in this store the tier's
+    /// published split still gives every shorter window a share, so they print
+    /// against this store's AFP and the one dim `usage API:` line names why they
+    /// are local.
     #[test]
-    fn arkuse_prints_no_windows_without_a_profile() {
+    fn windows_are_derived_locally_when_the_profile_is_missing() {
         let mut report = report();
         report.account_error = Some("no agent-plan arkcli profile".into());
         let text = render_dashboard(&report, 10, false);
@@ -2315,16 +2453,115 @@ mod tests {
             lines[1].contains("AFP this month (local estimate)"),
             "{text}"
         );
-        assert!(!text.contains("(reset"), "no reset without a meter: {text}");
-        for label in ["5h ", "wk ", "mo ", "day "] {
-            assert!(!text.contains(label), "invented window {label}: {text}");
-        }
+        let windows = lines[2];
+        assert!(windows.starts_with("5h "), "{text}");
+        assert!(windows.contains(" · wk "), "{windows}");
+        // The month is the headline above, so the line carries only the shorter
+        // windows.
+        assert!(!windows.contains("mo "), "{windows}");
+        // A text-only workload carries no daily window either.
+        assert!(!windows.contains("day "), "{windows}");
+        // 3 AFP of medium's 10,000 / 35,000: the split, not a bare AFP figure.
+        assert!(
+            windows.contains("% "),
+            "a percentage, not AFP alone: {windows}"
+        );
+        assert!(windows.contains("(local estimate)"), "{windows}");
+    }
+
+    /// No profile and no turns: this store measured nothing in either window, so
+    /// neither prints a percentage. `0.0%` would assert an empty window on the
+    /// plan, which only the console can say, and the one `usage API:` line is
+    /// the only reason given.
+    #[test]
+    fn an_unmeasured_window_prints_no_percentage() {
+        let mut report = crate::arkuse::window::build(
+            &[],
+            &ark::catalog(),
+            ark::DEFAULT_PLAN,
+            1_800_000_000_000,
+            None,
+            None,
+        );
+        report.account_error = Some("no agent-plan arkcli profile".into());
+        let text = render_dashboard(&report, 10, false);
+        assert!(!text.contains('%'), "no invented share: {text}");
+        assert!(!text.contains("0.0%"), "{text}");
+        // The store total keeps its own qualifier (the brief allows it); it is
+        // per-window percentages that must not be invented.
+        assert!(text.contains("0 AFP this month (local estimate)"), "{text}");
+        assert_eq!(
+            text.matches("usage API: no agent-plan arkcli profile")
+                .count(),
+            1,
+            "one reason, not one per window: {text}"
+        );
+        let windows = text.lines().nth(2).expect("the windows line");
+        assert_eq!(windows, "5h — · wk —", "{windows}");
+        assert!(
+            !windows.contains("local estimate"),
+            "nothing was derived, so nothing is marked derived: {windows}"
+        );
+    }
+
+    /// The estimate marker appears once for the whole line, and the existing
+    /// `usage API:` reason is the only apology.
+    #[test]
+    fn a_locally_derived_window_is_labelled_an_estimate_once() {
+        let mut report = report();
+        report.account_error = Some("no agent-plan arkcli profile".into());
+        let text = render_dashboard(&report, 10, false);
+        assert_eq!(
+            text.matches("local estimate").count(),
+            2,
+            "the headline's and the windows line's, never per cell: {text}"
+        );
+        let windows = text.lines().nth(2).expect("the windows line");
+        assert_eq!(
+            windows.matches("(local estimate)").count(),
+            1,
+            "one marker for the line: {windows}"
+        );
         assert_eq!(
             text.matches("usage API: no agent-plan arkcli profile")
                 .count(),
             1,
             "one reason, not two apologies: {text}"
         );
+    }
+
+    /// ARK's cuts are anchors — a 5h block, Monday 00:00, the subscription
+    /// anniversary — so a locally derived figure has no server instant to show
+    /// and prints none rather than guessing one.
+    #[test]
+    fn no_reset_is_invented_for_a_derived_window() {
+        let mut report = report();
+        report.account_error = Some("no agent-plan arkcli profile".into());
+        let text = render_dashboard(&report, 10, false);
+        let windows = text.lines().nth(2).expect("the windows line");
+        assert!(!windows.contains("reset"), "{windows}");
+        assert!(!windows.contains("resets"), "{windows}");
+        assert!(!text.contains("(reset"), "{text}");
+    }
+
+    /// When arkcli answers the meters lead: real percentages, real resets, and
+    /// no locally derived line beside them.
+    #[test]
+    fn server_meters_still_win_when_arkcli_answers() {
+        let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
+        assert!(text
+            .lines()
+            .nth(1)
+            .unwrap()
+            .starts_with("53% of limit used"));
+        let windows = text.lines().nth(2).expect("the windows line");
+        assert!(windows.contains("5h "), "{windows}");
+        assert!(
+            windows.contains("(reset "),
+            "the server's own instant: {windows}"
+        );
+        assert!(!windows.contains("local estimate"), "{windows}");
+        assert!(!text.contains("AFP this month (local estimate)"), "{text}");
     }
 
     #[test]
@@ -2376,6 +2613,24 @@ mod tests {
         assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
     }
 
+    /// `--verbose` keeps its own frame, including its `(est.)` labels: the
+    /// derived windows line belongs to the compact default only. Pinned
+    /// byte-for-byte in both the empty and the measured case, so a change to
+    /// the compact path can never move it.
+    #[test]
+    fn verbose_is_unchanged() {
+        let mut report = report();
+        report.account_error = Some("no agent-plan arkcli profile".into());
+        let full = render_verbose(&report, "/tmp/opencode.db", 10, false, DEFAULT_BAR_WIDTH);
+        assert_eq!(full, GOLDEN_VERBOSE_NO_PROFILE, "the verbose layout moved");
+        let windows = full
+            .lines()
+            .find(|line| line.trim_start().starts_with("5-hour"))
+            .expect("the verbose 5-hour row");
+        assert!(windows.contains("(est.)"), "{windows}");
+        assert_eq!(full.matches("usage API:").count(), 1, "{full}");
+    }
+
     #[test]
     fn verbose_renders_yesterday_output_byte_for_byte() {
         let full = render_verbose(&report(), "/tmp/opencode.db", 10, false, DEFAULT_BAR_WIDTH);
@@ -2384,6 +2639,26 @@ mod tests {
 
     // The full legacy frame pinned exactly. No catalogue or env-dependent
     // line appears in this fixture, so nothing needs normalising.
+    const GOLDEN_VERBOSE_NO_PROFILE: &str = r#"Volcengine ARK usage — agent plan Medium, from /tmp/opencode.db
+period: 2027-01-15 · 1 requests · 3 AFP (¥0.01) · 10.0K in / 2.0K out tokens
+plan: Medium ¥200.00 · 100,000 AFP/mo · CNY · local estimate windows
+
+AGENT PLAN (estimated locally: no control-plane answer, so AFP alone)
+   usage API: no agent-plan arkcli profile
+  5-hour   3 / 10,000 AFP · 0.0% of limit (est.) · ¥0.01 · 1 requests · resets 4h 59m · window 0.3% elapsed
+  Weekly   3 / 35,000 AFP · 0.0% of limit (est.) · ¥0.01 · 1 requests · resets 6d 23h · window 0.0% elapsed
+  Monthly  3 / 100,000 AFP · 0.0% of limit (est.) · ¥0.01 · 1 requests
+
+TOP 3 MODELS by month AFP          AFP    SHARE     TOKENS    SHARE
+deepseek-v4.1-flash                  3   100.0%      12.0K   100.0%
+
+MODEL                         COEF       AFP     REQ
+deepseek-v4.1-flash           2.50         3       1
+
+AFP = (input + cache_read + output) × coefficient / 10,000; the coefficient is the plan's own and a promo halves it until its date.
+Windows are rolling 5h / 7d / calendar month cuts, local only — not the control plane's anchors.
+"#;
+
     const GOLDEN_VERBOSE: &str = r#"Volcengine ARK usage — agent plan Medium, from /tmp/opencode.db
 period: 2027-01-15 · 1 requests · 3 AFP (¥0.01) · 10.0K in / 2.0K out tokens
 plan: Medium ¥200.00 · 100,000 AFP/mo · CNY · local estimate windows

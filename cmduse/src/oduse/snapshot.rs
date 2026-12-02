@@ -1,8 +1,19 @@
-// The account's own window meters, from the console's billing snapshot.
-// `GET .../workspaces/{ws}/billing/snapshot` is auth-gated by the same console
-// session cookie the balance lane uses. One request returns plan, wallet and
-// both `designPlanWindows`, with the server's own `resetsAt`. Those windows win
-// over the local rolling cuts: they are the figures the console shows the user.
+// The account's own window meters.
+//
+// Two routes reach the same server figures, and the cheaper one wins:
+//
+// 1. **`vela billing preflight`** (`oduse::api_vela`) — the CLI the desktop app
+//    ships with already holds the account's credential, so this needs **no
+//    cookie at all**: one call returns `codingPlan.windows[]` with the server's
+//    own `resetsAt`. This is what the app itself uses.
+// 2. **`GET .../workspaces/{ws}/billing/snapshot`** — the console route, gated by
+//    a session cookie the user must supply; it carries the same two
+//    `designPlanWindows` (and a plan/wallet block the CLI route does not).
+//
+// A third source is not a meter: with neither answering, the windows are this
+// machine's own cut of the store, priced from the catalogue, and every surface
+// labels that a local estimate.
+//
 // Credential handling is reused from `api_wallet` — no second cookie path or
 // secret source. No credential means no request: the local estimate stays, with
 // one dim line naming the source.
@@ -12,8 +23,9 @@ pub use crate::oduse::snapshot_window::Window;
 /// One credit is $0.0001. The ledger shape described in
 /// `docs/plan/opendesign/briefs/oduse-snapshot-meter.md` reports
 /// `listChargedUsd 0.0043` ↔ `listChargeCredits 43`, which reproduces that rate
-/// (43 × 0.0001 = 0.0043). No raw ledger body is captured in this repo, so that
-/// is the brief's observation, not an independently recorded response.
+/// (43 × 0.0001 = 0.0043). Independently confirmed on the wire: the Vela CLI's
+/// own `billing summary` reports `"creditsPerUsd":10000`, and 1 / 10,000 is
+/// exactly this factor.
 /// The 50,000 / 150,000 credit windows are therefore $5 / $15. The published
 /// $18 / $55 Eco caps are close to that at the 0.27 multiplier ($18 × 0.27 =
 /// $4.86, $55 × 0.27 = $14.85), not an exact match. Keep both the raw credits
@@ -26,24 +38,50 @@ pub const CURRENT_PATH: &str = "/api/v1/workspaces/current/billing/snapshot";
 
 /// Which source produced the window figures. Deliberately separate from the
 /// balance lane's `meter::Source`: a wallet can come from the daemon while its
-/// windows come from the snapshot, so the two axes must not share one enum.
+/// windows come from a preflight, so the two axes must not share one enum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
+    /// `vela billing preflight` — the app's own route, no cookie.
+    Vela,
+    /// The console's `billing/snapshot`, with a user-supplied cookie.
     Snapshot,
+    /// This machine's cut of the store, priced from the catalogue.
     Local,
 }
 
 impl Source {
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Vela => "vela",
             Self::Snapshot => "snapshot",
             Self::Local => "local",
         }
     }
+    /// Whether these figures are the server's rather than a local cut.
+    pub fn is_server(self) -> bool {
+        !matches!(self, Self::Local)
+    }
+    /// The line a reader sees: the console's own name for each route.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Vela => "account snapshot (vela)",
+            Self::Snapshot => "account snapshot",
+            Self::Local => "local estimate",
+        }
+    }
 }
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Snapshot {
+    pub source: Source,
+    /// Which workspace the figures came from. Carried so `--json` can name it
+    /// and so a 403 can say which id was refused, rather than a bare `null`.
+    pub workspace: Option<String>,
+    /// Why this is the previous reading rather than a fresh one. `None` on a
+    /// live answer; set when a later sample failed and the number was held, so
+    /// the frame can say `stale` instead of silently showing an old figure as
+    /// if it were just measured.
+    pub stale: Option<String>,
     pub plan_tier: Option<String>,
     pub period_start: Option<String>,
     pub period_end: Option<String>,
@@ -51,12 +89,39 @@ pub struct Snapshot {
     pub windows: Vec<Window>,
 }
 
+impl Default for Snapshot {
+    fn default() -> Self {
+        Self {
+            // A hand-built snapshot in a test is the cookie route's shape; the
+            // vela route sets its own source explicitly.
+            source: Source::Snapshot,
+            workspace: None,
+            stale: None,
+            plan_tier: None,
+            period_start: None,
+            period_end: None,
+            balance_usd: None,
+            windows: Vec::new(),
+        }
+    }
+}
+
 impl Snapshot {
+    /// This reading, marked as a held one. Cloned rather than mutated so the
+    /// caller's last-good value keeps saying it was a live answer.
+    pub fn stale(&self, why: String) -> Snapshot {
+        let mut held = self.clone();
+        held.stale = Some(why);
+        held
+    }
     pub fn five_hour(&self) -> Option<&Window> {
         self.windows.iter().find(|w| w.kind == "5h")
     }
     pub fn weekly(&self) -> Option<&Window> {
         self.windows.iter().find(|w| w.kind == "7d")
+    }
+    pub fn month(&self) -> Option<&Window> {
+        self.windows.iter().find(|w| w.kind == "month")
     }
 }
 
@@ -77,25 +142,38 @@ pub fn path() -> String {
     }
 }
 
-/// The snapshot is optional and fails soft. A missing credential is silent;
-/// the renderer emits the dim line. A failing one names its reason, never a zero.
-pub fn resolve(session_path: Option<&str>, api_base: &str) -> Resolved {
-    let credential = api_wallet::credential(session_path);
-    if matches!(credential, Credential::Absent) {
-        return Resolved::default();
-    }
-    match fetch(api_base, &credential) {
-        Ok(snapshot) => Resolved {
-            snapshot: Some(snapshot),
-            error: None,
-        },
-        Err(why) => Resolved {
-            snapshot: None,
-            error: Some(why.reason()),
-        },
+/// Turn a `vela billing preflight` answer into the same shape the cookie route
+/// produces, so every renderer, the statusline and `--json` read one type. The
+/// tier and the billing period come from `billing summary`, which is the only
+/// place the plan anchors its own month — a preflight carries the windows but no
+/// period bounds.
+pub fn from_vela(
+    meter: crate::oduse::api_vela::Meter,
+    summary: Option<&crate::oduse::api_vela::Summary>,
+) -> Snapshot {
+    Snapshot {
+        source: Source::Vela,
+        workspace: None,
+        stale: None,
+        plan_tier: meter
+            .plan_tier
+            .or_else(|| summary.and_then(|s| s.plan_tier.clone())),
+        period_start: summary.and_then(|s| s.period_start.clone()),
+        period_end: summary.and_then(|s| s.period_end.clone()),
+        balance_usd: meter.balance_usd,
+        windows: meter
+            .windows
+            .into_iter()
+            .map(|window| Window {
+                kind: window.kind(),
+                remaining_credits: window.remaining_credits,
+                limit_credits: window.limit_credits,
+                window_start: window.window_start,
+                resets_at: window.resets_at,
+            })
+            .collect(),
     }
 }
-
 pub fn fetch(base: &str, cred: &Credential) -> Result<Snapshot, Unavailable> {
     fetch_with_timeout(
         base,
@@ -156,6 +234,13 @@ pub fn parse(body: &str) -> Result<Snapshot, Unavailable> {
         .map(window)
         .collect::<Result<Vec<_>, _>>()?;
     Ok(Snapshot {
+        source: Source::Snapshot,
+        // The cookie route asks `workspaces/current`, so the response names the
+        // workspace itself when it carries one.
+        workspace: pointer(&value, "/workspaceId")
+            .or_else(|| pointer(&value, "/billing/workspaceId"))
+            .or_else(|| pointer(&value, "/codingPlan/workspaceId")),
+        stale: None,
         plan_tier: pointer(&value, "/billing/planId").or_else(|| pointer(&value, "/plan/tier")),
         period_start: pointer(&value, "/plan/currentPeriodStart"),
         period_end: pointer(&value, "/plan/currentPeriodEnd"),
