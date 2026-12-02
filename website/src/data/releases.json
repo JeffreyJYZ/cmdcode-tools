@@ -1,6 +1,20 @@
 {
-	"generatedAt": "2026-11-30T14:36:10.040Z",
+	"generatedAt": "2026-12-02T18:36:16.764Z",
 	"github": [
+		{
+			"tag": "cmduse-v0.8.9",
+			"name": "cmduse-v0.8.9",
+			"publishedAt": "2026-12-02T11:56:26Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.8.9",
+			"notes": "## What's Changed\n* feat(cmduse): one number and one table on every dashboard by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/52\n* fix(cmduse): windows back, each with its own reset by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/53\n* feat(cmduse): real meters on every dashboard, including OpenDesign by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/54\n* chore(release): cmduse 0.8.9 by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/55\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.8.7...cmduse-v0.8.9"
+		},
+		{
+			"tag": "cmduse-v0.8.10",
+			"name": "cmduse-v0.8.10",
+			"publishedAt": "2026-12-02T12:43:32Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.8.10",
+			"notes": "## What's Changed\n* fix(cmduse-core): a missing reset instant is absent, not the epoch by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/56\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.8.9...cmduse-v0.8.10"
+		},
 		{
 			"tag": "cmduse-v0.8.8",
 			"name": "cmduse-v0.8.8",
@@ -955,6 +969,18 @@
 	"crates": [
 		{
 			"crate": "cmd-usage",
+			"version": "0.8.10",
+			"date": "2026-12-02T12:28:01.197065Z",
+			"url": "https://crates.io/crates/cmd-usage/0.8.10"
+		},
+		{
+			"crate": "cmd-usage",
+			"version": "0.8.9",
+			"date": "2026-12-02T11:49:25.775594Z",
+			"url": "https://crates.io/crates/cmd-usage/0.8.9"
+		},
+		{
+			"crate": "cmd-usage",
 			"version": "0.8.8",
 			"date": "2026-11-30T04:55:56.099840Z",
 			"url": "https://crates.io/crates/cmd-usage/0.8.8"
@@ -1456,6 +1482,12 @@
 			"version": "0.1.0",
 			"date": "2026-09-04T07:50:07.640696Z",
 			"url": "https://crates.io/crates/cmd-usage/0.1.0"
+		},
+		{
+			"crate": "cmduse-core",
+			"version": "2.6.1",
+			"date": "2026-12-02T12:27:28.457851Z",
+			"url": "https://crates.io/crates/cmduse-core/2.6.1"
 		},
 		{
 			"crate": "cmduse-core",
