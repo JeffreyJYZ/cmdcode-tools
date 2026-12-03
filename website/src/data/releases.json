@@ -1,6 +1,20 @@
 {
-	"generatedAt": "2026-12-02T18:36:16.764Z",
+	"generatedAt": "2026-12-03T19:58:42.708Z",
 	"github": [
+		{
+			"tag": "cmduse-v0.9.1",
+			"name": "cmduse-v0.9.1",
+			"publishedAt": "2026-12-03T05:45:34Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.9.1",
+			"notes": "## What's Changed\n* chore(plugin): 0.5.42 — the quse sidebar section by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/58\n* fix(quse): draw the gauge on its own row, never after the source word by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/59\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.9.0...cmduse-v0.9.1"
+		},
+		{
+			"tag": "cmduse-v0.9.0",
+			"name": "cmduse-v0.9.0",
+			"publishedAt": "2026-12-03T04:49:06Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.9.0",
+			"notes": "## What's Changed\n* feat(cmduse): a fifth reader, quse, for the Qwen Cloud Token Plan by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/57\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.8.10...cmduse-v0.9.0"
+		},
 		{
 			"tag": "cmduse-v0.8.9",
 			"name": "cmduse-v0.8.9",
@@ -858,6 +872,12 @@
 			"url": "https://www.npmjs.com/package/@jeffreyjyz/opencode-command-code/v/0.5.41"
 		},
 		{
+			"package": "@jeffreyjyz/opencode-command-code",
+			"version": "0.5.42",
+			"date": "2026-12-03T05:01:07.541Z",
+			"url": "https://www.npmjs.com/package/@jeffreyjyz/opencode-command-code/v/0.5.42"
+		},
+		{
 			"package": "@jeffreyjyz/opencode-context",
 			"version": "0.1.0",
 			"date": "2026-10-04T06:05:56.479Z",
@@ -967,6 +987,18 @@
 		}
 	],
 	"crates": [
+		{
+			"crate": "cmd-usage",
+			"version": "0.9.1",
+			"date": "2026-12-03T05:36:21.991987Z",
+			"url": "https://crates.io/crates/cmd-usage/0.9.1"
+		},
+		{
+			"crate": "cmd-usage",
+			"version": "0.9.0",
+			"date": "2026-12-03T04:38:34.034918Z",
+			"url": "https://crates.io/crates/cmd-usage/0.9.0"
+		},
 		{
 			"crate": "cmd-usage",
 			"version": "0.8.10",
@@ -1482,6 +1514,12 @@
 			"version": "0.1.0",
 			"date": "2026-09-04T07:50:07.640696Z",
 			"url": "https://crates.io/crates/cmd-usage/0.1.0"
+		},
+		{
+			"crate": "cmduse-core",
+			"version": "2.7.0",
+			"date": "2026-12-03T04:38:06.833582Z",
+			"url": "https://crates.io/crates/cmduse-core/2.7.0"
 		},
 		{
 			"crate": "cmduse-core",
