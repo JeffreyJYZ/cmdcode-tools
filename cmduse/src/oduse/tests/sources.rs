@@ -6,6 +6,62 @@ use crate::oduse::opencode::is_plan_provider;
 use crate::oduse::sources;
 use rusqlite::Connection;
 
+/// The payload hint narrows the read without deciding it: a store full of
+/// foreign rows returns only this plan's, and a row the pattern misses is still
+/// handled by the provider predicate rather than silently trusted.
+#[test]
+fn the_payload_hint_narrows_the_store_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("opencode.db");
+    let connection = Connection::open(&path).unwrap();
+    connection
+        .execute_batch(
+            "CREATE TABLE session_message (\
+             id TEXT, session_id TEXT, type TEXT, seq INTEGER, \
+             time_created INTEGER, time_updated INTEGER, data TEXT);",
+        )
+        .unwrap();
+    let insert = |kind: &str, data: &str, at: i64| {
+        connection
+            .execute(
+                "INSERT INTO session_message \
+                 (id, session_id, type, seq, time_created, time_updated, data) \
+                 VALUES (?, 'ses_h', ?, 0, ?, ?, ?)",
+                (format!("m{at}"), kind, at, at, data),
+            )
+            .unwrap();
+    };
+    insert(
+        "assistant",
+        r#"{"model":{"id":"deepseek-v4.1-flash","providerID":"open-design-tmp"},"cost":0.0,"tokens":{"input":10,"output":2,"cache":{"read":7,"write":0}}}"#,
+        1_000,
+    );
+    // A foreign turn with the same keys: the hint must not parse it.
+    insert(
+        "assistant",
+        r#"{"model":{"id":"gpt-5.5","providerID":"opencode-go"},"cost":9.0,"tokens":{"input":1,"output":1}}"#,
+        2_000,
+    );
+    insert(
+        "assistant",
+        r#"{"model":{"id":"x","providerID":"open-design"},"cost":0.0,"tokens":{"input":3,"output":1}}"#,
+        3_000,
+    );
+    let path = path.to_string_lossy().into_owned();
+
+    let rows = crate::oduse::opencode::read_rows(&path, 0).unwrap();
+    assert_eq!(rows.len(), 2, "{rows:#?}");
+    assert_eq!(rows[0].model, "deepseek-v4.1-flash");
+    assert_eq!(rows[0].cache_read, 7);
+    assert_eq!(rows[1].model, "x");
+
+    // The hint only narrows: reading with no hint returns the same plan rows
+    // (plus the foreign one the predicate then rejects), so the fix cannot have
+    // changed which turns count.
+    let unhinted = crate::ocuse::db::read_with(&path, 0, is_plan_provider).unwrap();
+    assert_eq!(unhinted.len(), rows.len(), "{unhinted:#?}");
+}
+
 /// Both provider spellings live at once: the provider block and its `-tmp` twin.
 #[test]
 fn the_provider_match_is_a_prefix_not_a_name() {

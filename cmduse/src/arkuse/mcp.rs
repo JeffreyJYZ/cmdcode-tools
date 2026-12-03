@@ -153,17 +153,18 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
         (None, None) => account_month.map(|(start, _)| start).or(period_start),
     };
     let text = match name {
-        "usage" => rows().map(|rows| {
+        "usage" => rows().map(|read| {
             // The same period the dashboard uses: the meter names the billing
             // anniversary, so take its month rather than the calendar one, and
             // carry the resolved end so the header can print it.
-            let mut report = window::build(
-                &rows,
+            let mut report = window::build_with_clients(
+                &read.rows,
                 &catalog,
                 &plan_id,
                 window::now_ms(),
                 account_month.map(|(start, _)| start).or(period_start),
                 account,
+                &read.clients,
             );
             if account_month.is_some() {
                 report.period_label = "Agent Plan billing month".into();
@@ -185,9 +186,9 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
             let gated = args.get("gated").and_then(|v| v.as_bool()).unwrap_or(false);
             Ok(render::models_text(&plan_id, gated, colour))
         }
-        "daily" => rows().map(|rows| {
+        "daily" => rows().map(|read| {
             render::bucket_text(
-                &rows,
+                &read.rows,
                 &catalog,
                 window::now_ms(),
                 number("days", days) * 86_400_000,
@@ -198,9 +199,9 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
                 rows_cap(usize::MAX),
             )
         }),
-        "hourly" => rows().map(|rows| {
+        "hourly" => rows().map(|read| {
             render::bucket_text(
-                &rows,
+                &read.rows,
                 &catalog,
                 window::now_ms(),
                 number("hours", 24) * 3_600_000,
@@ -211,23 +212,24 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
                 rows_cap(usize::MAX),
             )
         }),
-        "session" => rows().map(|rows| {
+        "session" => rows().map(|read| {
             render::session_text(
-                &rows,
+                &read.rows,
                 &catalog,
                 rows_cap(usize::MAX),
                 colour,
                 crate::report_render::Fmt::Table,
             )
         }),
-        "model" => rows().map(|rows| {
-            let report = window::build(
-                &rows,
+        "model" => rows().map(|read| {
+            let report = window::build_with_clients(
+                &read.rows,
                 &catalog,
                 &plan_id,
                 window::now_ms(),
                 model_start,
                 account,
+                &read.clients,
             );
             match args.get("id").and_then(|v| v.as_str()) {
                 Some(wanted) => render::model_text(&report, wanted, colour),

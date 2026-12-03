@@ -9,6 +9,7 @@ pub enum Binary {
     Ocuse,
     Arkuse,
     Oduse,
+    Quse,
 }
 
 impl Binary {
@@ -19,6 +20,7 @@ impl Binary {
             Binary::Ocuse => "ocuse",
             Binary::Arkuse => "arkuse",
             Binary::Oduse => "oduse",
+            Binary::Quse => "quse",
         }
     }
 }
@@ -180,6 +182,7 @@ pub(crate) fn parse_args_from(
                     Binary::Ocuse => crate::ocuse::render::set_verbose(true),
                     Binary::Arkuse => crate::arkuse::render::set_verbose(true),
                     Binary::Oduse => crate::oduse::render::set_verbose(true),
+                    Binary::Quse => crate::quse::render::set_verbose(true),
                 }
             }
             Long("tz") => {
@@ -264,15 +267,21 @@ pub(crate) fn parse_args_from(
                 }
                 a.local = true;
             }
-            // --- ocuse/arkuse-only flags ---
+            // --- ocuse/arkuse/oduse/quse-only flags ---
             Long("db") => {
-                if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
+                if !matches!(
+                    binary,
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                ) {
                     return Err(unknown_long("db"));
                 }
                 a.db = Some(need_value(&mut parser, "--db needs a path")?);
             }
             Long("plan") => {
-                if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
+                if !matches!(
+                    binary,
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                ) {
                     return Err(unknown_long("plan"));
                 }
                 a.plan = Some(need_value(&mut parser, "--plan needs an id")?);
@@ -284,7 +293,10 @@ pub(crate) fn parse_args_from(
                 a.profile = Some(need_value(&mut parser, "--profile needs a name")?);
             }
             Long("no-api") => {
-                if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
+                if !matches!(
+                    binary,
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                ) {
                     return Err(unknown_long("no-api"));
                 }
                 a.no_api = true;
@@ -298,7 +310,10 @@ pub(crate) fn parse_args_from(
                 a.no_wallet = true;
             }
             Long("window") => {
-                if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
+                if !matches!(
+                    binary,
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                ) {
                     return Err(unknown_long("window"));
                 }
                 a.window = Some(need_value(
@@ -307,12 +322,18 @@ pub(crate) fn parse_args_from(
                 )?);
             }
             Long("period-start") => {
-                if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
+                if !matches!(
+                    binary,
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                ) {
                     return Err(unknown_long("period-start"));
                 }
                 a.period_start = Some(need_value(&mut parser, "--period-start needs YYYY-MM-DD")?);
             }
             Long("infer-anniversary") => {
+                // quse is excluded on purpose: its period start is the server's
+                // subscription anniversary, which `status` reports outright, so
+                // there is nothing local to infer from.
                 if !matches!(binary, Binary::Ocuse | Binary::Arkuse | Binary::Oduse) {
                     return Err(unknown_long("infer-anniversary"));
                 }
@@ -674,5 +695,6 @@ pub fn usage_text(binary: Binary) -> &'static str {
         Binary::Ocuse => OCUSE_HELP,
         Binary::Arkuse => ARKUSE_HELP,
         Binary::Oduse => crate::oduse::help::ODUSE_HELP,
+        Binary::Quse => crate::quse::help::QUSE_HELP,
     }
 }

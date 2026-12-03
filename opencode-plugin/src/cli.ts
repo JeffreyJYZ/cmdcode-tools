@@ -11,6 +11,7 @@ import {
 	MPC_BIN_CANDIDATES,
 	OCUSE_BIN_CANDIDATES,
 	ODUSE_BIN_CANDIDATES,
+	QUSE_BIN_CANDIDATES,
 } from "./constants/binaries";
 import { DEFAULT_ARGS, MPC_DEFAULT_ARGS, SUBCOMMANDS } from "./constants/cli";
 
@@ -60,6 +61,15 @@ export function oduseCandidates(env: Record<string, string | undefined> = proces
 }
 
 const ODUSE_CANDIDATES = oduseCandidates();
+
+/** Same lookup for quse, the Qwen Cloud Token Plan reader in the same crate:
+ * `QUSE_BIN` wins when set, then the homebrew fallbacks. */
+export function quseCandidates(env: Record<string, string | undefined> = process.env): string[] {
+	const candidates = [env.QUSE_BIN, ...QUSE_BIN_CANDIDATES];
+	return candidates.filter((bin): bin is string => Boolean(bin));
+}
+
+const QUSE_CANDIDATES = quseCandidates();
 
 /** Shell-words split: whitespace-separated, with single/double quoting and
  * backslash escapes ("--tz +05:30", arg='a b'). Unterminated quotes close at
@@ -360,6 +370,30 @@ export async function runOduse(
 	}
 	throw new Error(
 		`oduse binary not found (install: brew install JeffreyJYZ/tap/cmduse)${last instanceof Error && last.message !== last.name ? ` — ${last.message}` : ""}`,
+		{ cause: last },
+	);
+}
+
+/** Run quse and return its plain-text stdout (Qwen Cloud Token Plan usage). Same
+ *  contract as runCmduse; quse ships in the cmd-usage crate, so its install hint
+ *  is the same brew formula. */
+export async function runQuse(
+	arg: string | readonly string[],
+	opts: RunOptions = {},
+): Promise<string> {
+	const args = resolveArgs(arg, splitCliArgs);
+	const candidates = opts.candidates ?? QUSE_CANDIDATES;
+	let last: unknown;
+	for (const bin of candidates) {
+		try {
+			return await runOnce(bin, args, opts, "quse");
+		} catch (e) {
+			last = e;
+			if ((e as NodeJS.ErrnoException)?.code !== "ENOENT") throw e;
+		}
+	}
+	throw new Error(
+		`quse binary not found (install: brew install JeffreyJYZ/tap/cmduse)${last instanceof Error && last.message !== last.name ? ` — ${last.message}` : ""}`,
 		{ cause: last },
 	);
 }

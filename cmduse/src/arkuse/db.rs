@@ -80,6 +80,17 @@ struct Cache {
 /// writes for ARK's plan base URL.
 pub const PROVIDERS: [&str; 1] = ["agent-plan"];
 
+/// The `LIKE` hint that narrows the store read to this plan's rows before their
+/// JSON is parsed.
+///
+/// opencode writes the model ref compactly (`"providerID":"agent-plan"`), and
+/// without the hint the walk deserializes every foreign assistant row in the
+/// window — on this machine 3358 plan rows / 53 MB out of 273k rows / 2.1 GB, so
+/// a one-shot spent ~30 s inside the serde visitor to keep 2.5% of it. It
+/// **narrows, never decides**: the provider predicate still runs on every parsed
+/// row.
+pub const PAYLOAD_HINT: &str = "%\"providerID\":\"agent-plan%";
+
 /// opencode's data directory: `$XDG_DATA_HOME/opencode`, else the platform
 /// default.
 pub fn opencode_home() -> String {
@@ -114,22 +125,41 @@ pub fn default_path() -> String {
 pub fn read_rows(path: &str, since_ms: i64) -> Result<Vec<Row>, String> {
     let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|e| format!("open {path}: {e}"))?;
+    // The hint narrows the statement; the provider predicate below still decides.
+    let filter = crate::ocuse::db::payload_filter(Some(PAYLOAD_HINT))?;
     if has_v2(&connection) {
-        read_v2(&connection, since_ms)
+        read_v2(&connection, since_ms, &filter)
     } else {
-        read_legacy(&connection, since_ms)
+        read_legacy(&connection, since_ms, &filter)
     }
 }
 
-/// opencode's store plus the other local clients the plan billed.
-///
-/// `pi` and `dsh` keep their own session logs (see [`crate::stores`]); a client
-/// pointed at the plan's `agent-plan` provider is the same subscription, so its
-/// calls count. Anything on another gateway is not this plan's usage.
-pub fn read_all(path: &str, since_ms: i64) -> Result<Vec<Row>, String> {
+/// What a store read found: the rows, and the clients the reader actually
+/// **opened** — not the clients that happened to hold a row in the window. The
+/// same rule `ocuse::db::Read` documents: `opencode.db` is always opened, and
+/// `pi`/`dsh` are opened when their session root exists, so a period with no
+/// plan turns still names what was consulted instead of reporting an empty list.
+#[derive(Debug, Default)]
+pub struct Read {
+    pub rows: Vec<Row>,
+    pub clients: Vec<&'static str>,
+}
+
+/// [`read_all`] result: rows plus the clients opened.
+pub fn read_all(path: &str, since_ms: i64) -> Result<Read, String> {
     let mut rows = read_rows(path, since_ms)?;
-    rows.extend(external(&crate::stores::Dirs::from_env(), since_ms));
-    Ok(rows)
+    let dirs = crate::stores::Dirs::from_env();
+    let mut clients = vec![crate::stores::OPENCODE];
+    for (label, root) in [
+        (crate::stores::PI, &dirs.pi),
+        (crate::stores::DSH, &dirs.dsh),
+    ] {
+        if root.is_dir() {
+            clients.push(label);
+        }
+    }
+    rows.extend(external(&dirs, since_ms));
+    Ok(Read { rows, clients })
 }
 
 /// Map the extra clients' turns onto this module's rows, dropping any model call
@@ -166,12 +196,13 @@ fn has_v2(connection: &Connection) -> bool {
 /// v2 rows: the row's `type` names it (no `$.role`), the model ref is nested,
 /// and only a completed turn carries `tokens` — an in-flight one is skipped
 /// rather than counted as a zero-token request.
-fn read_v2(connection: &Connection, since_ms: i64) -> Result<Vec<Row>, String> {
+fn read_v2(connection: &Connection, since_ms: i64, filter: &str) -> Result<Vec<Row>, String> {
+    let sql = format!(
+        "SELECT data, time_created, session_id FROM session_message
+         WHERE type = 'assistant' AND time_created >= ?{filter}"
+    );
     let mut statement = connection
-        .prepare(
-            "SELECT data, time_created, session_id FROM session_message
-             WHERE type = 'assistant' AND time_created >= ?",
-        )
+        .prepare(&sql)
         .map_err(|e| format!("prepare: {e}"))?;
     let mut rows = statement
         .query([since_ms])
@@ -212,12 +243,13 @@ fn read_v2(connection: &Connection, since_ms: i64) -> Result<Vec<Row>, String> {
 }
 
 /// Pre-v2 rows: `role` in the payload, flat `modelID` / `providerID`.
-fn read_legacy(connection: &Connection, since_ms: i64) -> Result<Vec<Row>, String> {
+fn read_legacy(connection: &Connection, since_ms: i64, filter: &str) -> Result<Vec<Row>, String> {
+    let sql = format!(
+        "SELECT data, time_created, session_id FROM message
+         WHERE data LIKE '%\"tokens\"%' AND time_created >= ?{filter}"
+    );
     let mut statement = connection
-        .prepare(
-            "SELECT data, time_created, session_id FROM message
-             WHERE data LIKE '%\"tokens\"%' AND time_created >= ?",
-        )
+        .prepare(&sql)
         .map_err(|e| format!("prepare: {e}"))?;
     let mut rows = statement
         .query([since_ms])
@@ -318,10 +350,54 @@ mod tests {
         assert!(later.is_empty(), "the only plan row is at 1s");
     }
 
+    /// A client's turns reach the report only through the reader's list: an
+    /// empty read still names every store, and a row cannot widen it.
+    #[test]
+    fn clients_names_the_stores_not_only_rows() {
+        let read = crate::arkuse::db::Read {
+            rows: Vec::new(),
+            clients: vec![
+                crate::stores::OPENCODE,
+                crate::stores::PI,
+                crate::stores::DSH,
+            ],
+        };
+        let report = crate::arkuse::window::build_with_clients(
+            &read.rows,
+            &crate::arkuse::ark::catalog(),
+            "medium",
+            1_800_000_000_000,
+            None,
+            None,
+            &read.clients,
+        );
+        assert_eq!(report.clients, ["opencode", "pi", "dsh"]);
+        assert_eq!(report.month.requests, 0);
+    }
+
     #[test]
     fn missing_database_is_an_error_not_a_panic() {
         let error = read_rows("/nonexistent/opencode.db", 0).unwrap_err();
         assert!(error.contains("open"), "{error}");
+    }
+
+    /// The hint narrows, never decides: an unhinted read over the same store
+    /// keeps the same plan rows, so the fix cannot have changed which turns count.
+    #[test]
+    fn the_payload_hint_never_drops_the_plan() {
+        let (_dir, path) = v2_fixture();
+        let hinted = read_rows(&path, 0).unwrap();
+        let unhinted =
+            crate::ocuse::db::read_with(&path, 0, |provider| PROVIDERS.contains(&provider))
+                .unwrap();
+        assert_eq!(hinted.len(), unhinted.len(), "hinted {hinted:#?}");
+        assert_eq!(
+            hinted
+                .first()
+                .map(|row| (row.provider.as_str(), row.model.as_str())),
+            Some(("agent-plan", "deepseek-v4.1-flash"))
+        );
+        assert!(unhinted.iter().all(|row| row.provider == "agent-plan"));
     }
 
     /// `pi` and `dsh` are the same plan only where the provider says so: a client

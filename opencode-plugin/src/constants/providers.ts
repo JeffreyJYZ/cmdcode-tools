@@ -22,6 +22,17 @@ export const ZEN_PROVIDER_PREFIX = "opencode-zen";
 /** Volcengine ARK Agent Plan provider id (what opencode records for its rows). */
 export const ARK_PROVIDER_ID = "agent-plan";
 
+/** Qwen Cloud Token Plan provider id. It deliberately keeps a suffix: the block
+ *  mirrors a hand-written `opencode.json` lane, so `qwencloud-token-plan` alone
+ *  would miss it, and a second profile or a rename must still match. */
+export const QWEN_PROVIDER_ID = "qwencloud-token-plan";
+
+/** Any of this vendor's provider ids: `qwencloud` is the prefix `quse` itself
+ *  filters on, and a `qwencloud-2` or `<name>-tmp` spelling is the same plan. */
+export function isQwenProvider(providerID: string | undefined): boolean {
+	return typeof providerID === "string" && providerID.startsWith("qwencloud");
+}
+
 /** OpenDesign provider id. Deliberately not `open-design-tmp`: a hand-edited
  * block under that id may still be in `opencode.json` while a user migrates, and
  * the two must be able to coexist rather than overwrite each other. */

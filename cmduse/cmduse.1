@@ -7,6 +7,8 @@ ocuse \- OpenCode Go/Zen usage (Go's usage endpoint plus local opencode data)
 arkuse \- Volcengine ARK Agent Plan usage in AFP (control\-plane meters plus local opencode data)
 .br
 oduse \- OpenDesign usage (the desktop app's store plus its local wallet daemon)
+.br
+quse \- Qwen Cloud Token Plan usage in credits (the server's monthly meter plus local opencode data)
 .SH SYNOPSIS
 .B cmduse
 [\fIOPTIONS\fR]
@@ -66,6 +68,12 @@ A third binary,
 tracks a Volcengine ARK Agent Plan in the plan's own unit (AFP) and is
 documented under
 .BR ARKUSE .
+A fourth,
+.BR oduse ,
+tracks an OpenDesign subscription, and a fifth,
+.BR quse ,
+tracks a Qwen Cloud Token Plan in credits; they are documented under
+.BR ODUSE " and " QUSE .
 .PP
 Authentication is read from opencode's own credential store first (the
 .B commandcode
@@ -166,11 +174,11 @@ the configured statusline template.  Suitable for shell prompts, tmux
 status, and headless scripts.  On any API error prints
 .I "cmduse: <error>"
 to stdout and exits 1.  \fB\-\-json\fR prints one JSON object with the same
-keys on all four binaries: fiveHourCap, fiveHourSpent, fiveHourUsed, model,
+keys on all five binaries: fiveHourCap, fiveHourSpent, fiveHourUsed, model,
 monthCap, monthSpent, monthlyRemaining, period, periodEnd, plan, source,
 weeklyCap, weeklySpent and weeklyUsed.  The money figures are JSON numbers
 (plan is the human name such as "GOAT"); a cap a plan does not publish is
-null, never 0.  The former monthlyCap duplicate is gone from the statusline
+null, never 0, and a window the plan does not have is null too.  The former monthlyCap duplicate is gone from the statusline
 (the \fB\-1 \-\-json\fR dashboard keeps its own monthlyCap); the
 fiveHourUsed/weeklyUsed/monthlyRemaining names remain as aliases.
 .TP
@@ -179,9 +187,9 @@ Run an MCP (Model Context Protocol) stdio server: newline\-delimited
 JSON\-RPC on stdin/stdout, diagnostics on stderr.  Exposes seven tools (
 usage, plans, models, daily, hourly, session, model ) whose output is the same
 text the corresponding subcommands print.  The seven tools and their
-arguments are identical across \fBcmduse\fR, \fBocuse\fR and \fBarkuse\fR
-(each adds \fBplan\fR, the plan its source needs): \fBmodels\fR takes
-\fIgated\fR, \fBdaily\fR/\fBhourly\fR take \fItz\fR, and
+arguments are identical across \fBcmduse\fR, \fBocuse\fR, \fBarkuse\fR,
+\fBoduse\fR and \fBquse\fR (each adds \fBplan\fR, the plan its source needs):
+\fBmodels\fR takes \fIgated\fR, \fBdaily\fR/\fBhourly\fR take \fItz\fR, and
 \fBsession\fR/\fBmodel\fR take \fIsince\fR, \fIdays\fR, \fItz\fR and \fIrows\fR, and \fBmodel\fR also takes \fIid\fR.
 Tool execution errors are returned as
 results with isError true, not JSON\-RPC errors.  Intended for MCP hosts
@@ -258,7 +266,7 @@ byte\-identical.  Without the flag the width comes from the terminal, then
 \fBCOLUMNS\fR, then 100, re\-resolved on every refresh.
 One\-shot text output uses the same width.  Table rows are left byte\-identical
 because a table column cannot be reflowed; use \fB\-\-rows\fR to shorten a table.
-\fB\-\-json\fR and \fB\-\-csv\fR ignore it.  All four binaries accept it.
+\fB\-\-json\fR and \fB\-\-csv\fR ignore it.  All five binaries accept it.
 .TP
 .B \-b, \-\-bursts \fIn\fR
 Show the spend\-burst sparkline for this run with N samples (5\(en240);
@@ -1543,6 +1551,184 @@ fixed.
 The last fetched price list, body verbatim; its mtime is its age.  Valid for the
 \fB\-\-cache\fR TTL (6h by default).  \fB$CMDUSE_CACHE_DIR\fR moves the directory;
 \fB\-\-cache 0\fR stops \fBoduse\fR reading or writing it.
+.SH QUSE
+.B quse
+tracks a Qwen Cloud Token Plan (Individual) and reports in the plan's own unit,
+the
+.BR credit ,
+never directly in dollars: 400 credits are $1 of list\-price usage (one credit is
+about $0.0025).  The ratio is
+.IR derived
+from the plan's worked example rather than published, and every figure built on
+it says so.  Models and list rates live in
+.IR core/qwen.json ,
+which is hand\-maintained: the publisher documents them, and nothing here is
+fetched at run time.
+.SS quse synopsis
+.B quse
+[\fIOPTIONS\fR]
+.br
+.B quse \-1
+[\fB\-\-json\fR] [\fIOPTIONS\fR]
+.br
+.B quse model
+[\fIid\fR] [\fB\-\-days\fR \fIn\fR | \fB\-\-since\fR \fIISO\fR] [\fB\-\-json\fR | \fB\-\-csv\fR] [\fIOPTIONS\fR]
+.br
+.B quse daily
+[\fB\-\-days\fR \fIn\fR] [\fB\-\-json\fR | \fB\-\-csv\fR] [\fIOPTIONS\fR]
+.br
+.B quse hourly
+[\fB\-\-hours\fR \fIn\fR] [\fB\-\-json\fR | \fB\-\-csv\fR] [\fIOPTIONS\fR]
+.br
+.B quse session
+[\fB\-\-since\fR \fIISO\fR] [\fB\-\-json\fR | \fB\-\-csv\fR]
+.br
+.B quse models
+[\fB\-\-json\fR]
+.br
+.B quse plans
+[\fB\-\-json\fR]
+.br
+.B quse statusline
+[\fB\-\-json\fR] [\fIOPTIONS\fR]
+.br
+.B quse mcp
+.br
+.B quse \-V
+.br
+.B quse \-h
+.SS quse commands
+Every subcommand, machine format, watch frame, config key, update check, cap
+notification and MCP tool mirrors
+.BR cmduse \'s,
+with credits standing where the other binaries put money or AFP.
+.TP
+.B (no command), \fB\-1\fR
+Live watch, or one frame with \fB\-1\fR.  The frame leads with the plan's own
+monthly percentage, \fIN% of N credits used\fR, the server's figure printed
+verbatim with the credits it implies and its reset, followed by one attribution
+line for this machine\'s priced tokens labelled \fIlocal\fR, then a model block.
+The plan has one window, so no 5\-hour and no weekly cell is drawn.
+.TP
+.B daily, hourly, session, model
+The same reports as
+.BR cmduse \'s.
+\fB\-\-csv\fR columns are
+\fIday|hour|session|model,requests,tokens_in,tokens_out,reasoning,cache_read,cache_write,cost_usd\fR.
+\fIcache_write\fR is empty rather than \fI0\fR: the provider never reports one.
+\fIreasoning\fR rides beside \fIoutput\fR and is billed once, at the output rate.
+.TP
+.B models
+Each catalogued model\'s \fB$\fR/1M input and output rate, its cache rate and its
+off\-peak fraction.  No model publishes a cache rate, so the column reads an em
+dash \(em never \fB$0.00\fR \(em and a cache read is billed at the input rate, an
+upper bound the footer states.  Also carries the credits per 1M tokens.
+.TP
+.B plans
+The four tiers (Lite, Essential, Standard, Pro) with their credits and their list
+and promo prices, the live one marked.  \fB\-\-json\fR adds
+\fIcreditsPerUsd\fR with \fIcreditsPerUsdDerived: true\fR.
+.TP
+.B statusline
+One compact line: the tier, its credits, the server\'s monthly share and this
+machine\'s spend.  \fB\-\-json\fR carries the family\'s shared keys with the 5\-hour
+and weekly cells \fBnull\fR, plus \fIcreditsPerUsd\fR and \fIlocalTurns\fR.  No
+dollar key is added: the only locally priced figure is an upper bound, so it
+stays in the dashboard\'s \fIusdUpperBound\fR rather than in a statusline cell a
+prompt would print as money.
+.TP
+.B mcp
+Run an MCP stdio server exposing the family\'s seven tools \(em \fIusage\fR,
+\fIplans\fR, \fImodels\fR, \fIdaily\fR, \fIhourly\fR, \fIsession\fR,
+\fImodel\fR ) whose output matches the subcommands.
+.SS quse options
+The shared options are those under
+.BR "ocuse options" ,
+with these differences.
+.TP
+.B \-\-plan \fIid\fR
+The Token Plan tier: \fIlite\fR, \fIessential\fR (default), \fIstandard\fR or
+\fIpro\fR.  The server\'s own \fIspecCode\fR outranks the flag when it answers,
+so a user on Pro never sees Essential\'s denominator; the default only applies
+when neither names a known tier.  An unknown id exits 2 and lists the four.
+.TP
+.B \-\-no\-api
+Skip the \fBqwencloud\fR CLI and report the local attribution only.  A deliberate
+choice, not a fault: the frame then prints no percentage rather than \fI0%\fR.
+.TP
+.B \-\-cache \fIdur\fR, \-\-no\-cache
+Accepted and ignored, like \fB\-\-gated\fR: these rates are baked in
+\fIcore/qwen.json\fR and there is no fetched catalogue or store scan to expire,
+so both flags are family surface for this binary rather than a knob.
+.TP
+.B \-\-gated
+Accepted and ignored: a Token Plan meters credits and restricts no model.
+.TP
+.B \-\-profile, \-\-infer\-anniversary
+Not accepted.  The \fBqwencloud\fR CLI holds one signed\-in account, and the
+anniversary is the server\'s own period bound rather than history to infer.
+.SS quse data and windows
+The meter is the server\'s, read as
+\fIqwencloud subscription tokenplan status \-\-format json\fR and taken from
+\fIindividual.tiers[0].usedPct\fR, printed verbatim.  \fIusage summary\fR is
+deliberately never read: it queries the team product code and reports
+\fIsubscribed: false\fR on a personal plan.  The binary resolves as
+\fB$QWENCLOUD_BIN\fR (read on every call), then \fIqwencloud\fR on \fBPATH\fR,
+then \fI~/.bun/bin/qwencloud\fR; an 8\-second cold budget and 4 seconds steady, and
+a child that outlives it is killed rather than abandoned.  The exit code is the
+authoritative auth signal (exit 2 is a login failure), and the JSON error
+envelope on stderr supplies the sentence to show, so a refusal reads
+\fInot logged in to Qwen Cloud (…); run qwencloud auth login\fR.
+.PP
+Local attribution is the store\'s tokens, priced from
+.IR core/qwen.json :
+\fIopencode.db\fR filtered to providers whose id starts with \fIqwencloud\fR,
+plus the \fBpi\fR and \fBdsh\fR session logs through the same reader the other
+binaries use.  The store gives exact tokens and no money: \fIcache_write\fR is
+absent (so it is \fInull\fR, never \fI0\fR), \fItotal\fR, \fIusage\fR and
+\fIcost\fR are absent, and \fIreasoning\fR is carried as its own counter beside
+\fIoutput\fR and summed once at the output rate.  Every locally priced dollar
+figure is therefore an upper bound, because the provider publishes no cache rate
+for any of its models \(em which is why it never shares the frame with the
+server\'s meter: the model block prints tokens and turns only, and the estimate
+survives solely in \fB\-\-json\fR\'s \fIusdUpperBound\fR, labelled
+\fIupper bound (cache at input rate)\fR.  DeepSeek V4.1 Flash halves both rates off\-peak
+(22:00\(en08:00 UTC+8); the other two models have no peak pricing.
+.PP
+The plan has one window.  It is the monthly quota anchored on the subscription
+anniversary, taken from the server\'s \fIindividual.period\fR; there is no 5\-hour
+block and the weekly quota was removed on 2026\-09\-22.  With no answer the
+calendar month is used and the header says \fIcalendar (inferred)\fR, because an
+inferred boundary is named rather than passed off as the plan\'s own.
+\fB\-\-period\-start\fR pins a start and \fB\-\-since\fR an exact instant; both
+outrank the server.  An absent reset instant means no countdown at all, never
+\fIreset now\fR, and a window with no reading prints no percentage.
+.PP
+\fB\-1 \-\-json\fR keeps the family\'s keys and adds the plan\'s own:
+\fIsource\fR is \fIqwencloud\fR, \fImeterSource\fR is \fIserver\fR or \fBnull\fR
+with the reason in \fImeterError\fR, \fIcredits\fR carries \fI{used, total,
+perUsd}\fR, \fIusd\fR carries \fI{used, cap, source: server}\fR \(em the same
+percentage read as usage value \(em and the locally priced estimate sits apart
+under \fIusdUpperBound\fR (\fIused\fR, \fIcredits\fR, \fIlabel\fR,
+\fIconservative\fR, \fIsource\fR), never beside the server\'s as a peer.
+\fIplanCost\fR carries \fI{listUsd, promoUsd, usageValue}\fR: what the
+subscription costs, a third dollar.  \fIcredits.perUsd\fR is the derived 400
+named so a consumer never reads it as a vendor figure.
+.SS quse files
+.TP
+.I ~/.config/quse/config.json
+The same keys as cmduse\'s config, set with \fBquse config set\fR.
+.TP
+.I ~/.local/share/opencode/opencode.db
+Read\-only; filtered to the \fIqwencloud*\fR providers.  \fB$OPENCODE_DB\fR or
+\fB\-\-db\fR overrides it.
+.TP
+.I ~/.pi/agent/sessions, ~/.dsh/sessions
+Read; the same \fBpi\fR and \fBdsh\fR logs, keeping only rows on a
+\fIqwencloud*\fR provider.
+.TP
+.I $QWENCLOUD_BIN
+The \fBqwencloud\fR CLI to run; read on every call.
 .SH SEE ALSO
 .BR cmd (1),
 the Command Code CLI for login and authentication.
@@ -1558,3 +1744,7 @@ this crate's ARK Agent Plan twin, documented above under
 .BR oduse ,
 this crate's OpenDesign twin, documented above under
 .BR ODUSE .
+.br
+.BR quse ,
+this crate's Qwen Cloud Token Plan twin, documented above under
+.BR QUSE .

@@ -32,6 +32,8 @@ describe("session kind", () => {
 		expect(sessionKind("opencode")).toBe("zen");
 		expect(sessionKind("opencode-zen")).toBe("zen");
 		expect(sessionKind("open-design")).toBe("od");
+		expect(sessionKind("qwencloud-token-plan-tmp")).toBe("qwen");
+		expect(sessionKind("qwencloud-2")).toBe("qwen");
 		expect(sessionKind("anthropic")).toBe("other");
 	});
 
@@ -41,6 +43,7 @@ describe("session kind", () => {
 		expect(panelTitle("zen")).toBe("OpenCode Zen");
 		expect(panelTitle("ark")).toBe("Volcengine ARK");
 		expect(panelTitle("od")).toBe("OpenDesign");
+		expect(panelTitle("qwen")).toBe("Qwen Cloud");
 	});
 });
 

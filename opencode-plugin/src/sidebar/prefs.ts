@@ -11,6 +11,7 @@
 //   CMD_OC_PLAN=go | go-plus               one-off override, wins over the file
 //   CMD_OD=1 | 0                           one-off override, wins over the file
 //   CMD_OD_PLAN=go | plus | pro | max      one-off override, wins over the file
+//   CMD_QWEN_PLAN=lite | essential | standard | pro   one-off override
 //
 // Re-read at most once every few seconds (a streaming session must not hit the
 // disk per render), so flipping the file lands on the next poll without a
@@ -33,9 +34,11 @@ import {
 	POLL_CHOICES,
 	POLL_DEFAULT_MS,
 	PREF_DEFAULTS,
+	QWEN_PLAN_DEFAULT,
+	type QwenPlan,
 } from "../constants/sidebar";
 import { PREFS_CACHE_MS } from "../constants/timing";
-import { boolFrom, costFrom, numberFrom, odPlanFrom, planFrom } from "./prefs-values";
+import { boolFrom, costFrom, numberFrom, odPlanFrom, planFrom, qwenPlanFrom } from "./prefs-values";
 
 export interface Prefs {
 	colors: boolean;
@@ -45,6 +48,9 @@ export interface Prefs {
 	od: boolean;
 	/** OpenDesign plan its caps are read from (nothing local records it). */
 	odPlan: OdPlan;
+	/** Qwen Cloud Token Plan tier its quota is read against (a setting, like the
+	 *  other two: the CLI's `specCode` only answers when the API did). */
+	qwenPlan: QwenPlan;
 	/** Sidebar poll cadence in ms; one of `POLL_CHOICES`. */
 	pollMs: number;
 	/**
@@ -73,6 +79,7 @@ export function parsePrefs(raw: unknown): Prefs {
 				ocPlan?: unknown;
 				od?: unknown;
 				odPlan?: unknown;
+				qwenPlan?: unknown;
 				pollMs?: unknown;
 				cost?: unknown;
 				costMs?: unknown;
@@ -83,6 +90,7 @@ export function parsePrefs(raw: unknown): Prefs {
 		ocPlan: planFrom(obj?.ocPlan, "file") ?? OC_PLAN_DEFAULT,
 		od: boolFrom(obj?.od, PREF_DEFAULTS.od, "od"),
 		odPlan: odPlanFrom(obj?.odPlan, "file") ?? OD_PLAN_DEFAULT,
+		qwenPlan: qwenPlanFrom(obj?.qwenPlan, "file") ?? QWEN_PLAN_DEFAULT,
 		pollMs: numberFrom(obj?.pollMs, POLL_CHOICES, POLL_DEFAULT_MS, "pollMs"),
 		cost: costFrom(obj?.cost),
 		costMs: numberFrom(obj?.costMs, COST_REFRESH_CHOICES, COST_REFRESH_DEFAULT_MS, "costMs"),
@@ -136,6 +144,8 @@ export function loadPrefs(env: NodeJS.ProcessEnv = process.env, now = Date.now()
 	else if (odFlag === "0" || odFlag === "false") prefs = { ...prefs, od: false };
 	const envOdPlan = odPlanFrom(env.CMD_OD_PLAN, "CMD_OD_PLAN");
 	if (envOdPlan !== undefined) prefs = { ...prefs, odPlan: envOdPlan };
+	const envQwenPlan = qwenPlanFrom(env.CMD_QWEN_PLAN, "CMD_QWEN_PLAN");
+	if (envQwenPlan !== undefined) prefs = { ...prefs, qwenPlan: envQwenPlan };
 	cached = { at: now, prefs };
 	return prefs;
 }

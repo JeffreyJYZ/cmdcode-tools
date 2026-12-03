@@ -131,6 +131,39 @@ pub fn resolve(
     ))
 }
 
+/// The read cutoff a period actually needs.
+///
+/// The cutoff used to be a flat 120 days no matter what was on screen, so a
+/// calendar-month dashboard deserialized three months of turns it then threw
+/// away. On this machine `session_message` holds ~2.7 GB of assistant JSON in
+/// that window, which made a one-shot spend 33 s inside the JSON reader.
+///
+/// What the report genuinely needs is the period's own start and the 7-day cut
+/// (a rolling window that can begin after a month boundary, on the 1st/2nd). The
+/// anniversary heuristic is the one path that reads further back, because it asks
+/// for the oldest turn it was given — so only `--infer-anniversary` takes the
+/// full lookback, and `--window all` takes everything.
+///
+/// An explicit `--days` is a truncation, not a hint: it stays exactly `now − N`
+/// as it always was, because that flag's documented job is to cut the read off
+/// there even when the period is a calendar month.
+pub fn read_since(now_ms: i64, period: &Period, days: Option<i64>) -> i64 {
+    if let Some(days) = days {
+        return now_ms - days * 86_400_000;
+    }
+    let week = now_ms - window::WEEKLY_SECS * 1000;
+    let lookback = now_ms - window::LOOKBACK_SECS * 1000;
+    if period.inferred {
+        return lookback;
+    }
+    match period.start {
+        // `--window all`: every turn the store holds.
+        Some(0) => 0,
+        Some(start) => start.min(week),
+        None => lookback,
+    }
+}
+
 /// The period's end, resolved from the report's own start so an inferred
 /// anniversary gets one too. `--window all` has no boundary (`None`).
 pub fn end(since_ms: i64, mode: &str, inferred: bool) -> Option<i64> {

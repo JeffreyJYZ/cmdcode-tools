@@ -1,0 +1,51 @@
+{
+	"extractedAt": "2026-12-02",
+	"source": "Tiers, prices and the activation window read from `qwencloud subscription tokenplan list --format json` and `... status --format json` on 2026-12-02; money actually paid from `qwencloud billing summary --format json`. Model rates are the Singapore / International list price.",
+	"currency": "USD",
+	"creditUnit": "1 credit = $0.0025 of list-price usage, i.e. 400 credits per $1. A tier's `credits` is its monthly quota in that unit.",
+	"creditsPerUsd": 400,
+	"creditsPerUsdDerived": true,
+	"creditsPerUsdSource": "Derived, not published. This account's Essential tier is 45,000 credits against $112.50 of list-price API usage (the same 400:1 ratio at every tier), so 1 credit ≈ $0.0025. Nothing in the vendor's docs states the ratio, and the tier table's USD figures are what the plan costs rather than what its credits are worth, so it cannot be read off the table. No consumer may present it as a vendor-published rate.",
+	"notes": [
+		"Monthly is the ONLY window: the weekly quota was removed 2026-09-22 and there has never been a 5-hour window. Do not model either.",
+		"The month is the subscription anniversary, given by `individual.period.start` / `.end`, never a calendar month.",
+		"`cacheUSDPerM` is null on every model because the provider publishes no cache rate. A cache read is therefore priced at the model's input rate and flagged conservative; the measured implied rate on this account sat between a quarter and a half of input, so input is an upper bound.",
+		"`reasoning` bills at the output rate: CoT and answer are one output bucket, so a separate reasoning rate would double-count.",
+		"The provider never reports `cache_write` (where a payload carries the field it is always 0), so a turn models it as `None`, never a fabricated `Some(0)`.",
+		"Only `deepseek-v4.1-flash-1017` has peak pricing: 08:00-22:00 UTC+8 is full rate, off-peak halves input and output (`offPeakFraction: 0.5`). The other two have no peak pricing at all.",
+		"The plan's own catalogue and the bill can disagree; `billing summary` is the only trustworthy record of what was paid."
+	],
+	"tiers": [
+		{ "id": "lite", "name": "Lite", "credits": 20000, "listUsd": 8, "promoUsd": 3 },
+		{ "id": "essential", "name": "Essential", "credits": 45000, "listUsd": 16, "promoUsd": 10 },
+		{ "id": "standard", "name": "Standard", "credits": 80000, "listUsd": 25, "promoUsd": 18 },
+		{ "id": "pro", "name": "Pro", "credits": 200000, "listUsd": 51, "promoUsd": 43 }
+	],
+	"models": [
+		{
+			"id": "deepseek-v4.1-flash-1017",
+			"inputUSDPerM": 0.3,
+			"outputUSDPerM": 1.2,
+			"cacheUSDPerM": null,
+			"offPeakFraction": 0.5,
+			"peakWindow": "08:00-22:00 UTC+8",
+			"note": "Off-peak halves input and output. No published cache rate."
+		},
+		{
+			"id": "qwen4-max",
+			"inputUSDPerM": 1.5,
+			"outputUSDPerM": 4.5,
+			"cacheUSDPerM": null,
+			"offPeakFraction": null,
+			"note": "No peak pricing. No published cache rate."
+		},
+		{
+			"id": "glm-5.3",
+			"inputUSDPerM": 1.4,
+			"outputUSDPerM": 4.4,
+			"cacheUSDPerM": null,
+			"offPeakFraction": null,
+			"note": "No peak pricing. No published cache rate."
+		}
+	]
+}

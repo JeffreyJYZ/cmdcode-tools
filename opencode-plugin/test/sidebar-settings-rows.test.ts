@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COST_REFRESH_CHOICES, POLL_CHOICES } from "../src/constants/sidebar";
+import { COST_REFRESH_CHOICES, POLL_CHOICES, QWEN_PLANS } from "../src/constants/sidebar";
 import type { Prefs } from "../src/sidebar/prefs";
 import { durationLabel, type SettingRow, settingRows } from "../src/sidebar/settings-rows";
 
@@ -8,6 +8,7 @@ const DEFAULTS: Prefs = {
 	ocPlan: "go",
 	od: true,
 	odPlan: "go",
+	qwenPlan: "essential",
 	pollMs: 5_000,
 	cost: "off",
 	costMs: 60_000,
@@ -38,6 +39,7 @@ describe("sidebar settings rows", () => {
 			"OpenCode plan",
 			"OpenDesign panel",
 			"OpenDesign plan",
+			"Qwen plan",
 			"Refresh",
 			"Local cost rows",
 			"Cost refresh",
@@ -46,6 +48,7 @@ describe("sidebar settings rows", () => {
 		expect(at(rows, "OpenCode plan").values()).toEqual(["go", "go-plus"]);
 		expect(at(rows, "OpenDesign panel").values()).toEqual(["off", "on"]);
 		expect(at(rows, "OpenDesign plan").values()).toEqual(["go", "plus", "pro", "max"]);
+		expect(at(rows, "Qwen plan").values()).toEqual([...QWEN_PLANS]);
 		expect(at(rows, "Refresh").values()).toEqual(POLL_CHOICES.map(durationLabel));
 		expect(at(rows, "Local cost rows").values()).toEqual(["off", "session", "window"]);
 		expect(at(rows, "Cost refresh").values()).toEqual(COST_REFRESH_CHOICES.map(durationLabel));

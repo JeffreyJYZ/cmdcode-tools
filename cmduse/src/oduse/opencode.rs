@@ -20,6 +20,18 @@ use crate::oduse::db::{Row, OPENCODE};
 /// Providers whose id starts with this are this plan's traffic.
 pub const PREFIX: &str = "open-design";
 
+/// The `LIKE` hint that narrows the store read to this plan's rows before their
+/// JSON is parsed.
+///
+/// Every `open-design*` turn carries `"providerID":"open-design…"` inside
+/// `model`, and the path is the one `opencode` itself writes at that exact shape
+/// (see `read_v2`'s `V2Model`). Without it the read deserializes every foreign
+/// assistant row in the window — 2.1 GB here against 70 MB for this family, which
+/// was the whole 33-second one-shot. A row that somehow lacks the exact substring
+/// is still parsed-and-rejected by `is_plan_provider`, so this narrows, never
+/// decides.
+pub const PAYLOAD_HINT: &str = "%\"providerID\":\"open-design%";
+
 /// Does this provider id belong to the plan?
 pub fn is_plan_provider(provider: &str) -> bool {
     provider.starts_with(PREFIX)
@@ -41,7 +53,7 @@ pub fn default_path() -> String {
 
 /// Every plan turn opencode recorded at or after `since_ms`, oldest first.
 pub fn read_rows(path: &str, since_ms: i64) -> Result<Vec<Row>, String> {
-    let rows = ocuse_db::read_with(path, since_ms, is_plan_provider)?;
+    let rows = ocuse_db::read_with_payload(path, since_ms, Some(PAYLOAD_HINT), is_plan_provider)?;
     Ok(rows.into_iter().map(into_row).collect())
 }
 

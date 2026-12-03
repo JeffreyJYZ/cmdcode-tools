@@ -39,6 +39,18 @@ export const OD_PLANS = ["go", "plus", "pro", "max"] as const;
 export type OdPlan = (typeof OD_PLANS)[number];
 export const OD_PLAN_DEFAULT: OdPlan = "go";
 
+/**
+ * Qwen Cloud Token Plan tiers the panel can render, mirroring `core/qwen.json` —
+ * the catalogue `quse --plan` validates against. Which tier an account holds is
+ * not discoverable without the API: the CLI's own `specCode` only answers when
+ * `tokenplan status` answered, so it is a setting like the Go and OpenDesign
+ * ones. The plan publishes ONE window (monthly), so there is no share table:
+ * the tier's whole credit quota is the denominator.
+ */
+export const QWEN_PLANS = ["lite", "essential", "standard", "pro"] as const;
+export type QwenPlan = (typeof QWEN_PLANS)[number];
+export const QWEN_PLAN_DEFAULT: QwenPlan = "essential";
+
 /** Go's documented per-model window shares of the monthly allowance. */
 export const GO_WINDOW_SHARE = {
 	fiveHour: 0.2,
@@ -82,6 +94,7 @@ export const PREF_DEFAULTS: Prefs = {
 	// without a setting, and only an OpenDesign session ever spawns `oduse`.
 	od: true,
 	odPlan: OD_PLAN_DEFAULT,
+	qwenPlan: QWEN_PLAN_DEFAULT,
 	pollMs: POLL_DEFAULT_MS,
 	cost: COST_MODE_DEFAULT,
 	costMs: COST_REFRESH_DEFAULT_MS,

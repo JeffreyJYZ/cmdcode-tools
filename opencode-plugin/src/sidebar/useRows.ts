@@ -9,6 +9,7 @@ import {
 	ARK_PROVIDER_ID,
 	GO_PROVIDER_ID,
 	isOpenDesignProvider,
+	isQwenProvider,
 	PROVIDER_ID_PREFIX,
 	ZEN_PROVIDER_ID,
 	ZEN_PROVIDER_PREFIX,
@@ -20,6 +21,7 @@ import {
 	loadCmdModels,
 	loadMeta,
 	loadOd,
+	loadQwen,
 	loadUsage,
 	loadZen,
 } from "./data";
@@ -41,6 +43,7 @@ import {
 	type Usage,
 	usageRows,
 } from "./rows";
+import { type QwenUsage, qwenRows } from "./qwen";
 import { type ZenUsage, type ZenWindowStarts, zenRows } from "./zen";
 
 /**
@@ -49,7 +52,7 @@ import { type ZenUsage, type ZenWindowStarts, zenRows } from "./zen";
  * resolved the new session's model; it must not be read as someone else's, or
  * the panel blanks and refetches on every tab change.
  */
-export type SessionKind = "ours" | "go" | "zen" | "ark" | "od" | "other" | "unknown";
+export type SessionKind = "ours" | "go" | "zen" | "ark" | "od" | "qwen" | "other" | "unknown";
 
 export function sessionKind(providerID: string | undefined): SessionKind {
 	if (!providerID) return "unknown";
@@ -58,12 +61,20 @@ export function sessionKind(providerID: string | undefined): SessionKind {
 	if (providerID === ZEN_PROVIDER_ID || providerID.startsWith(ZEN_PROVIDER_PREFIX)) return "zen";
 	if (providerID.startsWith(ARK_PROVIDER_ID)) return "ark";
 	if (isOpenDesignProvider(providerID)) return "od";
+	if (isQwenProvider(providerID)) return "qwen";
 	return "other";
 }
 
 /** Whether the panel has anything to say about this session at all. */
 function shows(kind: SessionKind): boolean {
-	return kind === "ours" || kind === "go" || kind === "zen" || kind === "ark" || kind === "od";
+	return (
+		kind === "ours" ||
+		kind === "go" ||
+		kind === "zen" ||
+		kind === "ark" ||
+		kind === "od" ||
+		kind === "qwen"
+	);
 }
 
 /** The section's title, per family. */
@@ -72,6 +83,7 @@ export function panelTitle(kind: SessionKind): string {
 	if (kind === "zen") return "OpenCode Zen";
 	if (kind === "ark") return "Volcengine ARK";
 	if (kind === "od") return "OpenDesign";
+	if (kind === "qwen") return "Qwen Cloud";
 	return "OpenCode Go";
 }
 
@@ -225,6 +237,22 @@ export function seededOd(): OdUsage | undefined {
 	return lastOd;
 }
 
+/** The last Qwen Cloud snapshot this process loaded. Same rule as the other
+ *  sections: the figures are account-wide, one copy serves every session, and
+ *  only a successful load overwrites it, so a missing or unauthenticated `quse`
+ *  keeps the last block up instead of blanking it. */
+let lastQwen: QwenUsage | undefined;
+
+/** Keep a Qwen snapshot for the next panel that needs it. */
+export function rememberQwen(usage: QwenUsage): void {
+	lastQwen = usage;
+}
+
+/** The remembered Qwen snapshot, or undefined on the first panel. */
+export function seededQwen(): QwenUsage | undefined {
+	return lastQwen;
+}
+
 /** The account half both panels share. */
 export type Accounted = { account?: unknown; accountError?: string };
 
@@ -266,6 +294,7 @@ export function useRows(
 	const [zen, setZen] = createSignal<ZenUsage | undefined>(seededZen());
 	const [ark, setArk] = createSignal<ArkUsage | undefined>(seededArk());
 	const [od, setOd] = createSignal<OdUsage | undefined>(seededOd());
+	const [qwen, setQwen] = createSignal<QwenUsage | undefined>(seededQwen());
 	const [meta, setMeta] = createSignal<Map<string, ModelMeta>>(seededMeta());
 	const [modelUsage, setModelUsage] = createSignal<
 		{ key: string; session?: string; usage: ModelUsage } | undefined
@@ -384,6 +413,12 @@ export function useRows(
 				const snapshot = keepAccount(await loadArk(), lastArk);
 				rememberArk(snapshot);
 				setArk(snapshot);
+			} else if (kind === "qwen") {
+				// quse publishes no `account` block, so `keepAccount` has nothing to
+				// preserve: a failed run throws and the catch keeps the last snapshot.
+				const snapshot = await loadQwen(loadPrefs().qwenPlan);
+				rememberQwen(snapshot);
+				setQwen(snapshot);
 			}
 			// The store-backed rows are provider-agnostic and need no network, so
 			// every covered section gets them — and pays for them only when the
@@ -476,6 +511,9 @@ export function useRows(
 			}
 			if (kind === "ark") {
 				return arkRows(ark(), fallbackName);
+			}
+			if (kind === "qwen") {
+				return qwenRows(qwen(), fallbackName);
 			}
 			if (kind === "od") {
 				// OpenDesign's block is its whole section: oduse measures the desktop

@@ -6,10 +6,17 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { type RunOptions, runArkuse, runCmduse, runMpc, runOcuse, runOduse } from "../cli";
+import { type RunOptions, runArkuse, runCmduse, runMpc, runOcuse, runOduse, runQuse } from "../cli";
 import { SPAWN_OPTIONS } from "../constants/cli";
 import { CACHE_DIR, ccCatalogFile } from "../constants/paths";
-import { OC_PLAN_DEFAULT, type OcPlan, OD_PLAN_DEFAULT, type OdPlan } from "../constants/sidebar";
+import {
+	OC_PLAN_DEFAULT,
+	type OcPlan,
+	OD_PLAN_DEFAULT,
+	type OdPlan,
+	QWEN_PLAN_DEFAULT,
+	type QwenPlan,
+} from "../constants/sidebar";
 import {
 	ARK_SNAPSHOT_TTL_MS,
 	CATALOG_CACHE_TTL_MS,
@@ -18,6 +25,7 @@ import {
 } from "../constants/timing";
 import { type ArkUsage, parseArkJson } from "./ark";
 import { type OdUsage, parseOdJson } from "./od";
+import { parseQwenJson, type QwenUsage } from "./qwen";
 import {
 	actionableAccountError,
 	type CmdModels,
@@ -358,4 +366,24 @@ export async function loadArk(): Promise<ArkUsage> {
  */
 export async function loadOd(plan: OdPlan = OD_PLAN_DEFAULT): Promise<OdUsage> {
 	return parseOdJson(await runOduse(odArgs(plan), OD_OPTS));
+}
+
+/** quse's args: `--plan` selects the Token Plan tier, which nothing local
+ *  records (the store has no subscription, and the server's `specCode` only
+ *  answers when the CLI itself reached the API). */
+export function qwenArgs(plan: QwenPlan): string[] {
+	return ["-1", "--json", "--plan", plan];
+}
+
+/**
+ * One Qwen Cloud Token Plan snapshot from `quse -1 --json`: the server's monthly
+ * meter, the tier's credit quota, and this machine's per-model attribution.
+ * No TTL cache — it reads a local store and asks the `qwencloud` CLI for the
+ * meter, the same cost class as `ocuse`; the CLI's own one-shot is bounded.
+ *
+ * Throws when `quse` is missing or exits non-zero, and the caller then keeps its
+ * last snapshot rather than painting an empty plan.
+ */
+export async function loadQwen(plan: QwenPlan = QWEN_PLAN_DEFAULT): Promise<QwenUsage> {
+	return parseQwenJson(await runQuse(qwenArgs(plan), SIDEBAR_OPTS));
 }
