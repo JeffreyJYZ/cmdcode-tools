@@ -10,6 +10,66 @@ use super::models::model_block;
 use super::view::{credits, server_pct, View};
 use crate::quse::status::Unavailable;
 
+/// Indent that puts the bar under the percentage it draws.
+const GAUGE_INDENT: usize = 2;
+/// The widest bar this frame draws, whatever `-w/--bar-width` asked for — a bar
+/// wider than the frame is what wrapped onto a row of its own.
+const GAUGE_MAX: usize = 30;
+/// Below this the row is dropped entirely rather than drawn as a stub.
+const GAUGE_MIN: usize = 8;
+/// Bytes one gauge glyph costs. `wrap_line` measures a row with `visible_bytes`
+/// (lib.rs), not display columns, and both `━` and `╱` are three UTF-8 bytes —
+/// so the bar is sized against that budget, or the wrapper wraps the very row it
+/// was drawn to fit.
+const GAUGE_BYTES_PER_GLYPH: usize = 3;
+/// Frame width used when the terminal does not answer: wide enough for any bar
+/// this module draws, so an unknown width never costs the row.
+const GAUGE_DEFAULT_FRAME: usize = 100;
+
+/// The frame's wrap width as the renderer can see it: the terminal's own columns,
+/// else `COLUMNS`. `None` is "no answer", never zero columns.
+///
+/// Only reached when colour is on, so a piped or `--plain` frame never shells out
+/// to `stty` for a row it will not draw.
+fn frame_width() -> Option<usize> {
+    crate::term_size()
+        .map(|(_, cols)| cols)
+        .filter(|&cols| cols > 0)
+        .or_else(crate::columns_env)
+}
+
+/// The gauge on its own row, or `None` when there is no room to draw one.
+///
+/// Never appended to the meter line: the source word ends that line, and a bar
+/// after it wrapped at the frame edge into a glyph row that read as garbage. The
+/// bar shrinks to the frame and disappears below [`GAUGE_MIN`] instead of
+/// emitting half a one. Colour-only — a plain frame has no bar at all.
+pub(super) fn gauge_row(
+    used_pct: f64,
+    bar_width: usize,
+    frame: Option<usize>,
+    ink: &Ink,
+) -> Option<String> {
+    if !ink.colour {
+        return None;
+    }
+    let room = frame
+        .unwrap_or(GAUGE_DEFAULT_FRAME)
+        .saturating_sub(GAUGE_INDENT)
+        / GAUGE_BYTES_PER_GLYPH;
+    let width = bar_width.min(GAUGE_MAX).min(room);
+    if width < GAUGE_MIN {
+        return None;
+    }
+    Some(format!(
+        "{}{}{}{}",
+        " ".repeat(GAUGE_INDENT),
+        ink.for_pct(used_pct),
+        crate::render::gauge(used_pct, 100.0, width),
+        ink.reset,
+    ))
+}
+
 /// The dashboard: one header line, the server's own share as the only headline
 /// number, one attribution line, then the per-model table.
 pub fn dashboard(view: &View) -> String {
@@ -103,21 +163,19 @@ fn meter_lines(view: &View, ink: &Ink) -> String {
         line.push_str(&format!(" · {}", meter.status));
     }
     // The share and the two figures derived from it are all the server's, so one
-    // source word covers the line (rule 4).
+    // source word covers the line (rule 4). Nothing may follow it: a gauge glued
+    // here wrapped at the frame edge and read as a stray glyph row under a
+    // truncated-looking `server ━`.
     line.push_str(" · server");
-    // The gauge draws the server's own share — the same number the line states,
-    // never a second derivation. Colour-only by construction (`for_pct` is empty
-    // and `gauge` is not reached) so a piped frame stays plain.
-    if ink.colour {
-        line.push_str(&format!(
-            " {}{}{}",
-            ink.for_pct(meter.used_pct),
-            crate::render::gauge(meter.used_pct, 100.0, ink.bar_width),
-            ink.reset,
-        ));
-    }
     let mut out = ink.bold_on(line);
     out.push('\n');
+    // The gauge draws the server's own share — the same number the line states,
+    // never a second derivation. Its own row, colour-only by construction (a
+    // piped frame has no `ink.colour`, so no bar and no `stty` call at all).
+    if let Some(row) = gauge_row(meter.used_pct, ink.bar_width, frame_width(), ink) {
+        out.push_str(&row);
+        out.push('\n');
+    }
 
     // A second window the plan grew is surfaced rather than dropped. Today the
     // payload carries `monthly` alone, so this renders nothing; a plan that gains
