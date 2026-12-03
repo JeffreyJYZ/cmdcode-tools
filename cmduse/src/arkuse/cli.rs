@@ -14,7 +14,7 @@
 // binaries, `config.rs` owns the config files, `notify.rs` the desktop notice,
 // `update_check.rs` the crates.io line. Lives in the library so `arkuse` and its
 // `arkusedev` twin share one entry point.
-use crate::arkuse::{api, ark, build, db, mcp, render, window};
+use crate::arkuse::{api, ark, db, mcp, render, window};
 use crate::cli::{self, Binary, SubCmd};
 use crate::report_render::Fmt;
 use std::collections::HashSet;
@@ -346,23 +346,31 @@ pub fn run() {
     };
 
     let read_since = |since_ms: i64| match db::read_all(&db_path, since_ms) {
-        Ok(rows) => rows,
+        Ok(read) => read,
         Err(error) => {
             eprintln!("arkuse: {error}");
             eprintln!("hint: --db <path>, or OPENCODE_DB; the store is created by opencode itself");
             std::process::exit(1);
         }
     };
-    // The report's own read window: an explicit --since pins it, else --days.
-    let report_window = since_override.unwrap_or(now - days * 86_400_000);
+    // The report's own read window: the period's start (plus the rolling week),
+    // never a flat 120 days. An explicit `--days` still truncates at `now − N`.
+    let report_window = window::read_since(
+        now,
+        period_start,
+        period_inferred,
+        args.last.map(|d| d as i64),
+    );
     let build_at = |t: i64, account: Option<&api::Usage>, account_error: Option<&str>| {
-        let mut report = build(
-            &read_since(report_window),
+        let read = read_since(report_window);
+        let mut report = window::build_with_clients(
+            &read.rows,
             &catalog,
             &tier,
             t,
             period_start,
             account,
+            &read.clients,
         );
         report.period_label = period_label.clone();
         report.account = account.cloned();
@@ -397,7 +405,7 @@ pub fn run() {
         }
         Some(SubCmd::Daily) => {
             let text = render::bucket_text(
-                &read_since(now - days * 86_400_000),
+                &read_since(now - days * 86_400_000).rows,
                 &catalog,
                 now,
                 days * 86_400_000,
@@ -412,7 +420,7 @@ pub fn run() {
         }
         Some(SubCmd::Hours) => {
             let text = render::bucket_text(
-                &read_since(now - hours * 3_600_000),
+                &read_since(now - hours * 3_600_000).rows,
                 &catalog,
                 now,
                 hours * 3_600_000,
@@ -427,7 +435,7 @@ pub fn run() {
         }
         Some(SubCmd::Session) => {
             let text = render::session_text(
-                &read_since(report_window),
+                &read_since(report_window).rows,
                 &catalog,
                 args.rows_cap(20),
                 colours,

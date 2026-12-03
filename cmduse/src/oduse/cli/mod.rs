@@ -171,7 +171,7 @@ pub fn run() {
         workspace,
         no_api: args.no_api,
         api_base,
-        report_window: since_override.unwrap_or(now - days * 86_400_000),
+        report_window: period::read_since(now, &period, args.last.map(|d| d as i64)),
     };
     if dispatch::subcommand(&ctx) {
         return;

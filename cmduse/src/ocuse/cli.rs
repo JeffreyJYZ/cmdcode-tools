@@ -13,7 +13,7 @@
 // one entry point: both bins are `fn main() { cmd_usage::ocuse::run(); }`.
 use crate::cli::{self, Binary, SubCmd};
 use crate::ocuse::window;
-use crate::ocuse::{api, build, db, mcp, render, zen};
+use crate::ocuse::{api, db, mcp, render, zen};
 use crate::report_render::Fmt;
 use std::collections::HashSet;
 use std::ffi::OsString;
@@ -443,24 +443,35 @@ pub fn run() {
         None => period_label,
     };
 
+    // The reader hands back the clients it opened, not the ones that happened to
+    // produce a row: an empty period must still name what was consulted.
     let read_since = |since_ms: i64| match db::read_all(&db_path, since_ms) {
-        Ok(rows) => rows,
+        Ok(read) => read,
         Err(error) => {
             eprintln!("ocuse: {error}");
             eprintln!("hint: --db <path>, or OPENCODE_DB; the store is created by opencode itself");
             std::process::exit(1);
         }
     };
-    // The report's own read window: an explicit --since pins it, else --days.
-    let report_window = since_override.unwrap_or(now - days * 86_400_000);
+    // The report's own read window: the period's start (plus the rolling week),
+    // never a flat 120 days — reading three months to show one was 30 s of serde.
+    // An explicit `--days` still truncates at `now − N` exactly.
+    let report_window = window::read_since(
+        now,
+        period_start,
+        period_inferred,
+        args.last.map(|d| d as i64),
+    );
     let build_at = |t: i64, account: Option<&api::Usage>, account_error: Option<&str>| {
-        let mut report = build(
-            &read_since(report_window),
+        let read = read_since(report_window);
+        let mut report = window::build_with_clients(
+            &read.rows,
             catalog,
             &plan_id,
             t,
             period_start,
             account,
+            &read.clients,
         );
         report.period_label = period_label.clone();
         report.account = account.cloned();
@@ -496,7 +507,7 @@ pub fn run() {
         }
         Some(SubCmd::Daily) => {
             let text = render::bucket_text(
-                &read_since(now - days * 86_400_000),
+                &read_since(now - days * 86_400_000).rows,
                 now,
                 days * 86_400_000,
                 86_400_000,
@@ -510,7 +521,7 @@ pub fn run() {
         }
         Some(SubCmd::Hours) => {
             let text = render::bucket_text(
-                &read_since(now - hours * 3_600_000),
+                &read_since(now - hours * 3_600_000).rows,
                 now,
                 hours * 3_600_000,
                 3_600_000,
@@ -523,8 +534,12 @@ pub fn run() {
             return;
         }
         Some(SubCmd::Session) => {
-            let text =
-                render::session_text(&read_since(report_window), args.rows_cap(20), colours, fmt);
+            let text = render::session_text(
+                &read_since(report_window).rows,
+                args.rows_cap(20),
+                colours,
+                fmt,
+            );
             print!("{}", crate::wrap_text(&text, width));
             return;
         }

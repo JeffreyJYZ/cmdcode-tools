@@ -15,6 +15,9 @@ import {
 	OD_PLAN_DEFAULT,
 	OD_PLANS,
 	type OdPlan,
+	QWEN_PLAN_DEFAULT,
+	QWEN_PLANS,
+	type QwenPlan,
 } from "../constants/sidebar";
 
 /** A plan id is only accepted verbatim; anything else asks for the default. */
@@ -38,6 +41,19 @@ export function odPlanFrom(value: unknown, source: string): OdPlan | undefined {
 	}
 	console.warn(
 		`[command-code] ignoring unknown OpenDesign plan ${JSON.stringify(value)} (${source}); using "${OD_PLAN_DEFAULT}"`,
+	);
+	return undefined;
+}
+
+/** The Qwen Cloud Token Plan tier, validated against the ids `quse --plan`
+ *  accepts (the same four `core/qwen.json` keys its tiers by). */
+export function qwenPlanFrom(value: unknown, source: string): QwenPlan | undefined {
+	if (value === undefined) return undefined;
+	if (typeof value === "string" && (QWEN_PLANS as readonly string[]).includes(value)) {
+		return value as QwenPlan;
+	}
+	console.warn(
+		`[command-code] ignoring unknown Qwen plan ${JSON.stringify(value)} (${source}); using "${QWEN_PLAN_DEFAULT}"`,
 	);
 	return undefined;
 }

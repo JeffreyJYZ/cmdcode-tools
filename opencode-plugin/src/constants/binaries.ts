@@ -39,3 +39,10 @@ export const ODUSE_BIN_CANDIDATES: readonly string[] = [
 	"/opt/homebrew/bin/oduse",
 	"/usr/local/bin/oduse",
 ];
+
+/** Fallback lookup paths for quse (QUSE_BIN wins when set). */
+export const QUSE_BIN_CANDIDATES: readonly string[] = [
+	"quse",
+	"/opt/homebrew/bin/quse",
+	"/usr/local/bin/quse",
+];

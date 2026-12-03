@@ -116,3 +116,63 @@ fn the_window_lengths_are_the_published_ones() {
     assert_eq!(FIVE_HOUR_SECS, 18_000);
     assert_eq!(WEEKLY_SECS, 604_800);
 }
+
+/// The one-shot's read window is the whole cost of the run: every row inside it
+/// is deserialized. A flat 120-day cutoff made a calendar-month dashboard read
+/// ~2.7 GB here and spend 33 s in the JSON reader, so this pins the rule that the
+/// cutoff is derived from the period, not from a constant far wider than it.
+#[test]
+fn the_read_window_is_the_period_not_a_flat_lookback() {
+    use crate::oduse::period::{self, read_since, Period};
+    let now = NOW_MS;
+    let day = 86_400_000;
+    let month = Period {
+        start: Some(now - 20 * day),
+        label: "calendar month".into(),
+        inferred: false,
+        anchored: false,
+        mode: "month".into(),
+    };
+    // A month period reads from its own start, never further back.
+    assert_eq!(read_since(now, &month, None), now - 20 * day);
+
+    // A week period that begins before the month boundary still reads the week:
+    // the rolling 7-day cut can start earlier than the calendar month.
+    let early_month = Period {
+        start: Some(now - 6 * day),
+        ..month.clone()
+    };
+    assert_eq!(read_since(now, &early_month, None), now - 7 * day);
+
+    // `--window all` reads everything, which is the one case that may.
+    let all = Period {
+        start: Some(0),
+        mode: "all".into(),
+        ..month.clone()
+    };
+    assert_eq!(read_since(now, &all, None), 0);
+
+    // The anniversary heuristic asks for the oldest turn it can see, so it keeps
+    // the full lookback.
+    let inferred = Period {
+        start: None,
+        inferred: true,
+        ..month.clone()
+    };
+    assert_eq!(
+        read_since(now, &inferred, None),
+        now - crate::oduse::window::LOOKBACK_SECS * 1000
+    );
+
+    // An explicit `--days` is a truncation the user chose, and stays exactly it.
+    assert_eq!(read_since(now, &month, Some(3)), now - 3 * day);
+    assert_eq!(period::read_since(now, &month, Some(240)), now - 240 * day);
+}
+
+/// A store that cannot be opened still names the open failure rather than
+/// hanging; the read is bounded by the connection, not by a retry loop.
+#[test]
+fn a_missing_store_is_one_error_not_a_retry() {
+    let error = crate::oduse::opencode::read_rows("/nonexistent/opencode.db", 0).unwrap_err();
+    assert!(error.contains("open"), "{error}");
+}

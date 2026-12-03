@@ -1,6 +1,6 @@
 [package]
 name = "cmd-usage"
-version = "0.8.10"
+version = "0.9.0"
 edition = "2021"
 # Two bins (`cmduse` + the `cmdusedev` twin), so `cargo run -p cmd-usage` needs
 # an explicit default: CI's `-V` smoke test, and humans typing it.
@@ -59,6 +59,19 @@ path = "src/bin/oduse.rs"
 [[bin]]
 name = "odusedev"
 path = "src/bin/odusedev.rs"
+
+# Qwen Cloud Token Plan twin: same CLI shape again, but its source is the
+# qwencloud CLI's own monthly meter plus local token attribution — the plan
+# publishes exactly one window, on the subscription anniversary.
+[[bin]]
+name = "quse"
+path = "src/bin/quse.rs"
+
+# Dev twin of quse: same code, different name, so a local build never shadows
+# the installed `quse` (consumers can target it via QUSE_BIN).
+[[bin]]
+name = "qusedev"
+path = "src/bin/qusedev.rs"
 
 # cargo binstall: the release workflow publishes cmduse-<version>-<target>.tar.gz
 # with the binaries at the archive root. Assets are a public contract shared with

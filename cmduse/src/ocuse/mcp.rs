@@ -154,14 +154,15 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
         (None, None) => period_start,
     };
     let text = match name {
-        "usage" => rows().map(|rows| {
-            let mut report = window::build(
-                &rows,
+        "usage" => rows().map(|read| {
+            let mut report = window::build_with_clients(
+                &read.rows,
                 zen::catalog(),
                 &plan_id,
                 window::now_ms(),
                 None,
                 account,
+                &read.clients,
             );
             // The account's own meters when the caller resolved them, so a `usage`
             // call renders the same window rows the dashboard does — and the same
@@ -183,9 +184,9 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
             let gated = args.get("gated").and_then(|v| v.as_bool()).unwrap_or(false);
             Ok(render::models_text(&plan_id, gated, colour))
         }
-        "daily" => rows().map(|rows| {
+        "daily" => rows().map(|read| {
             render::bucket_text(
-                &rows,
+                &read.rows,
                 window::now_ms(),
                 number("days", days) * 86_400_000,
                 86_400_000,
@@ -195,9 +196,9 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
                 rows_cap(usize::MAX),
             )
         }),
-        "hourly" => rows().map(|rows| {
+        "hourly" => rows().map(|read| {
             render::bucket_text(
-                &rows,
+                &read.rows,
                 window::now_ms(),
                 number("hours", 24) * 3_600_000,
                 3_600_000,
@@ -207,22 +208,23 @@ fn tool_call(msg: &Value, settings: &Settings) -> Result<Value, (i64, String)> {
                 rows_cap(usize::MAX),
             )
         }),
-        "session" => rows().map(|rows| {
+        "session" => rows().map(|read| {
             render::session_text(
-                &rows,
+                &read.rows,
                 rows_cap(usize::MAX),
                 colour,
                 crate::report_render::Fmt::Table,
             )
         }),
-        "model" => rows().map(|rows| {
-            let mut report = window::build(
-                &rows,
+        "model" => rows().map(|read| {
+            let mut report = window::build_with_clients(
+                &read.rows,
                 zen::catalog(),
                 &plan_id,
                 window::now_ms(),
                 model_start,
                 account,
+                &read.clients,
             );
             // The header names the span it actually counted, so a `days` call
             // does not print the dashboard's month label over a wider window.

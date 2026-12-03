@@ -5,8 +5,9 @@
 //   bun run dev:link -- --dir <dir>  # override the link directory
 //
 // Builds the Rust bins (`cargo build -p cmd-usage`, debug), then symlinks ONLY
-// the five dev names — `cmdusedev`, `ocusedev` (Rust, from `target/debug/`) and
-// `mpcdev`, `reqshapedev`, `aamdev` (the bun entry files). The installed `cmduse`
+// the dev names — `cmdusedev`, `ocusedev`, `arkusedev`, `odusedev`, `qusedev`
+// (Rust, from `target/debug/`) and `mpcdev`, `reqshapedev`, `aamdev` (the bun
+// entry files). The installed `cmduse`
 // / `ocuse` / `mpc` / `reqshape` / `aam` are never touched, so nothing published
 // is shadowed; consumers point at these via CMDUSE_BIN / OCUSE_BIN / MPC_BIN /
 // REQSHAPE_BIN.
@@ -32,6 +33,9 @@ interface DevCommand {
 const DEV_COMMANDS: DevCommand[] = [
 	{ name: "cmdusedev", target: join(ROOT, "target/debug/cmdusedev") },
 	{ name: "ocusedev", target: join(ROOT, "target/debug/ocusedev") },
+	{ name: "arkusedev", target: join(ROOT, "target/debug/arkusedev") },
+	{ name: "odusedev", target: join(ROOT, "target/debug/odusedev") },
+	{ name: "qusedev", target: join(ROOT, "target/debug/qusedev") },
 	{ name: "mpcdev", target: join(ROOT, "oc-cmd-compare/src/index.ts") },
 	{ name: "reqshapedev", target: join(ROOT, "reqshape/src/index.ts") },
 	{ name: "aamdev", target: join(ROOT, "aa-models/src/index.ts") },

@@ -43,7 +43,7 @@ pub const STATUSLINE_KEYS: [&str; 14] = [
 /// binary that invents a new extra must add it here deliberately, and a dropped
 /// shared key still fails the assertion below.
 #[cfg(test)]
-pub const STATUSLINE_EXTRA_KEYS: [&str; 13] = [
+pub const STATUSLINE_EXTRA_KEYS: [&str; 15] = [
     "account",
     "accountError",
     "afp",
@@ -51,6 +51,8 @@ pub const STATUSLINE_EXTRA_KEYS: [&str; 13] = [
     "catalogAgeSecs",
     "catalogAt",
     "catalogSource",
+    "creditsPerUsd",
+    "localTurns",
     "meterSource",
     "month_pct",
     "month_pct_source",

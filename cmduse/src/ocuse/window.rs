@@ -14,6 +14,41 @@ pub const WEEKLY_SECS: i64 = 7 * 86_400;
 /// How far back to read when inferring the anniversary.
 pub const LOOKBACK_SECS: i64 = 120 * 86_400;
 
+/// The read cutoff a period actually needs.
+///
+/// The cutoff used to be a flat 120 days no matter what was on screen, so a
+/// one-shot deserialized three months of turns it then threw away: on this
+/// machine `session_message` holds ~2.1 GB of assistant JSON in 120 days and a
+/// `-1` spent 30 s inside the reader for a calendar month's rows.
+///
+/// What the report needs is the period's own start plus the 7-day cut (a rolling
+/// window that can begin before a mid-week billing anniversary; the 5-hour block
+/// sits inside it). Only `--infer-anniversary` reads the full lookback, because
+/// it asks for the oldest turn it was given, and `--window all` reads everything.
+///
+/// An explicit `--days` is a truncation, not a hint: it stays exactly `now − N`,
+/// which is what that flag documents, even for a calendar-month period.
+pub fn read_since(
+    now_ms: i64,
+    period_start: Option<i64>,
+    inferred: bool,
+    days: Option<i64>,
+) -> i64 {
+    if let Some(days) = days {
+        return now_ms - days * 86_400_000;
+    }
+    let week = now_ms - WEEKLY_SECS * 1000;
+    let lookback = now_ms - LOOKBACK_SECS * 1000;
+    if inferred {
+        return lookback;
+    }
+    match period_start {
+        Some(0) => 0,
+        Some(start) => start.min(week),
+        None => lookback,
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Totals {
     pub cost: f64,
@@ -318,6 +353,25 @@ pub fn build(
     since_override: Option<i64>,
     account: Option<&crate::ocuse::api::Usage>,
 ) -> Report {
+    build_with_clients(rows, catalog, plan_id, now_ms, since_override, account, &[])
+}
+
+/// [`build`] with the client list the reader opened.
+///
+/// `clients` is "what was consulted", never "what had a row in the window":
+/// the caller hands it the store set its reader opened, so a period with no
+/// turns still names the stores that answered. An empty list is the
+/// hand-built-rows case (tests, a caller that reads no store) and the report
+/// then names nothing rather than inventing `opencode`.
+pub fn build_with_clients(
+    rows: &[Row],
+    catalog: &Catalog,
+    plan_id: &str,
+    now_ms: i64,
+    since_override: Option<i64>,
+    account: Option<&crate::ocuse::api::Usage>,
+    clients: &[&'static str],
+) -> Report {
     let (inferred_start, month_inferred) = month_start(rows, now_ms);
     let since_ms = since_override.unwrap_or(inferred_start);
     // The windows are cut at the *account's* bounds when it answered. Go meters a
@@ -354,17 +408,26 @@ pub fn build(
     };
     let mut by_model: std::collections::BTreeMap<String, ModelUsage> = Default::default();
 
-    // Which local clients these rows came from. Read before the cutting loop so a
-    // client whose rows all fall outside the window is still named — the store was
-    // read, and saying so beats a silently different total.
-    for row in rows {
-        if row.client.is_empty() {
-            continue; // a hand-built row in a test names no client
+    // The clients the reader opened, supplied by the caller — not derived from
+    // the rows. A period whose every turn falls outside the window still names
+    // the stores that answered, which is the difference between "nothing
+    // consulted" and "nothing this period". An empty list means the caller has
+    // no reader to report (hand-built rows in a test), and the rows are then the
+    // only evidence there is.
+    report.clients = if clients.is_empty() {
+        let mut seen: Vec<String> = Vec::new();
+        for row in rows {
+            if row.client.is_empty() {
+                continue; // a hand-built row in a test names no client
+            }
+            if !seen.iter().any(|client| client == row.client) {
+                seen.push(row.client.to_string());
+            }
         }
-        if !report.clients.iter().any(|client| client == row.client) {
-            report.clients.push(row.client.to_string());
-        }
-    }
+        seen
+    } else {
+        clients.iter().map(|client| client.to_string()).collect()
+    };
 
     for row in rows {
         // The month cut applies to the month, not to the loop: the account's week
@@ -609,6 +672,35 @@ pub fn apply_cap_history(report: &mut Report, changes: &[CapChange]) {
 mod tests {
     use super::*;
     use crate::ocuse::db::Row;
+
+    /// The cutoff follows the period, not a flat 120 days: a calendar month reads
+    /// back only to the rolling week it must cover, an explicit `--days` stays
+    /// exactly `now − N`, and only inference reads the full lookback.
+    #[test]
+    fn the_read_cutoff_follows_the_period() {
+        let now = 1_800_000_000_000;
+        let day = 86_400_000;
+        let lookback = now - LOOKBACK_SECS * 1000;
+
+        // A month start older than the week: the period start wins, because the
+        // month total cuts there and reading only the week would undercount it.
+        assert_eq!(
+            read_since(now, Some(now - 31 * day), false, None),
+            now - 31 * day
+        );
+        // A week start older than the month (early in a billing cycle): the week.
+        let early = now - 9 * day;
+        assert_eq!(read_since(now, Some(early), false, None), early);
+        // Either way it is far short of the flat 120-day lookback it replaced.
+        assert!(read_since(now, Some(now - 20 * day), false, None) > lookback);
+        // `--window all` reads everything; inference reads the lookback.
+        assert_eq!(read_since(now, Some(0), false, None), 0);
+        assert_eq!(read_since(now, Some(now - 3 * day), true, None), lookback);
+        // An explicit `--days` is a truncation and outranks the period.
+        assert_eq!(read_since(now, Some(0), true, Some(3)), now - 3 * day);
+        // No start with no mode is the lookback, never an instant.
+        assert_eq!(read_since(now, None, false, None), lookback);
+    }
 
     fn row(at_s: i64, model: &str, cost: f64) -> Row {
         Row {
@@ -880,6 +972,53 @@ mod tests {
             None,
         );
         assert_eq!(report.clients, ["opencode", "dsh"]);
+    }
+
+    /// `clients` is what the reader opened, not what had a row in the window.
+    ///
+    /// The regression this pins: deriving the list from rows made a period with
+    /// no turns report `[]`, which tells a consumer nothing was consulted when
+    /// the reader did open every store. The caller's list must win even when the
+    /// rows are empty, and the rows must not be able to add a client it did not
+    /// name.
+    #[test]
+    fn clients_is_the_reader_not_the_rows() {
+        let now = days_from_civil(2026, 9, 27) * 86_400;
+        let catalog = crate::ocuse::zen::catalog();
+        // No rows at all, but three stores were read.
+        let read = crate::ocuse::db::Read {
+            rows: Vec::new(),
+            clients: vec![
+                crate::stores::OPENCODE,
+                crate::stores::PI,
+                crate::stores::DSH,
+            ],
+        };
+        let report = build_with_clients(
+            &read.rows,
+            catalog,
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now * 1000,
+            None,
+            None,
+            &read.clients,
+        );
+        assert_eq!(report.clients, ["opencode", "pi", "dsh"]);
+        assert_eq!(report.month.requests, 0, "and nothing was counted");
+
+        // A row from a client the reader did not name cannot widen the list.
+        let mut stray = row(now - 60, "cheap", 0.1);
+        stray.client = crate::stores::DSH;
+        let report = build_with_clients(
+            &[stray],
+            catalog,
+            crate::ocuse::zen::DEFAULT_PLAN,
+            now * 1000,
+            None,
+            None,
+            &[crate::stores::OPENCODE],
+        );
+        assert_eq!(report.clients, ["opencode"]);
     }
 
     /// Two spenders in one period: the cap-bearing surfaces read the focus

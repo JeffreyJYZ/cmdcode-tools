@@ -10,9 +10,11 @@ import {
 	COST_REFRESH_CHOICES,
 	OD_PLANS,
 	POLL_CHOICES,
+	QWEN_PLANS,
 	type CostMode,
 	type OcPlan,
 	type OdPlan,
+	type QwenPlan,
 } from "../constants/sidebar";
 import type { Prefs } from "./prefs";
 
@@ -87,6 +89,18 @@ export function settingRows(
 				label === "go"
 					? "The caps that section measures against. Only Go publishes a 5-hour one."
 					: "The caps that section measures against. This plan publishes no 5-hour cap.",
+		},
+		{
+			title: "Qwen plan",
+			values: () => [...QWEN_PLANS],
+			value: () => prefs().qwenPlan,
+			set: (label) => {
+				if ((QWEN_PLANS as readonly string[]).includes(label)) {
+					save({ qwenPlan: label as QwenPlan });
+				}
+			},
+			describe: () =>
+				"The Token Plan tier whose monthly credit quota the Qwen section divides by. Only the month is metered — the plan has no 5-hour or weekly window.",
 		},
 		{
 			title: "Refresh",

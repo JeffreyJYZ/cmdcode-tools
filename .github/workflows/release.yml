@@ -62,13 +62,15 @@ jobs:
                       target/${{ matrix.target }}/release/arkusedev
                       target/${{ matrix.target }}/release/oduse
                       target/${{ matrix.target }}/release/odusedev
+                      target/${{ matrix.target }}/release/quse
+                      target/${{ matrix.target }}/release/qusedev
 
     release:
         needs: build
         if: startsWith(github.ref, 'refs/tags/cmduse-v')
         runs-on: ubuntu-24.04
         env:
-            BINS: "cmduse ocuse arkuse oduse cmdusedev ocusedev arkusedev odusedev"
+            BINS: "cmduse ocuse arkuse oduse quse cmdusedev ocusedev arkusedev odusedev qusedev"
         steps:
             - uses: actions/checkout@v7
             - uses: actions/download-artifact@v8

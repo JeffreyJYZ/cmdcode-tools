@@ -15,9 +15,15 @@ pub mod arkuse;
 // wallet daemon, against the plan table in core/od.json.
 pub mod oduse;
 mod paths;
+// Qwen Cloud Token Plan half (the `quse` bin): the plan's monthly meter through
+// the `qwencloud` CLI plus local token attribution, against core/qwen.json.
+pub mod quse;
 mod render;
 mod report_render;
 mod reports;
+// An interrupt (Ctrl-C / SIGTERM) is the documented way out of a live
+// dashboard, so it is a clean stop: exit 0, terminal restored.
+pub mod signals;
 mod snapshot;
 // The other agent CLIs on this machine (`pi`, `dsh`), as usage sources: ocuse
 // counts the Go traffic they ran, not only opencode's own.
@@ -48,6 +54,7 @@ use std::io::{IsTerminal, Write};
 use crate::render::{BOLD, DIM, RESET};
 
 pub fn run() {
+    signals::install();
     let args = cli::parse_args(cli::Binary::Cmduse);
     if args.help {
         cli::usage(cli::Binary::Cmduse);

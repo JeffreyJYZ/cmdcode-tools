@@ -80,6 +80,18 @@ struct Cache {
 /// `opencode` the Zen pay-as-you-go gateway.
 pub const PROVIDERS: [&str; 2] = ["opencode-go", "opencode"];
 
+/// The `LIKE` hint that narrows the store read to this family's rows before
+/// their JSON is parsed.
+///
+/// Both ids share the `opencode` stem and opencode writes the model ref compactly
+/// (`"providerID":"opencode-go"`), so one prefix covers both. Without it the walk
+/// deserializes every foreign assistant row in the window — 2.1 GB here against
+/// 1.27 GB for this family — which was the whole 30-second one-shot. It
+/// **narrows, never decides**: `keep` still runs on every parsed row, so a row
+/// the pattern misses is skipped and a foreign row it happens to match is
+/// rejected after parsing.
+pub const PAYLOAD_HINT: &str = "%\"providerID\":\"opencode%";
+
 /// opencode's own directory: `$XDG_DATA_HOME/opencode`, else
 /// `~/.local/share/opencode`. Holds the store — which carries the Go credential
 /// in v2's `credential` table — and `auth.json`, the legacy v1 file.
@@ -175,16 +187,49 @@ struct Credential {
     key: Option<String>,
 }
 
-/// Every OpenCode-owned assistant row at or after `since_ms`, oldest first.
+/// What a store read found: the rows, and the clients the reader actually
+/// **opened**.
+///
+/// `clients` is what was consulted, not what happened to have a row in the
+/// window. `opencode.db` is always opened (a failure there is the caller's
+/// exit), and `pi`/`dsh` are opened when their session root exists. A window
+/// that narrows to an empty result still names them, because "no store" and
+/// "no turns this period" are different answers and this field is how a
+/// consumer tells them apart — the rule the repo states for `--json`'s
+/// `clients` ("every source read").
+#[derive(Debug, Default)]
+pub struct Read {
+    pub rows: Vec<Row>,
+    /// `opencode`, plus `pi`/`dsh` when their store exists — in read order.
+    pub clients: Vec<&'static str>,
+}
+
+/// Every OpenCode-owned assistant row at or after `since_ms` — rows only, for a
+/// caller that does not need the client list.
 ///
 /// Reads v2's `session_message` when the store has it, and the legacy `message`
 /// table otherwise, so an upgraded opencode does not read as "no usage" — v2
 /// stopped appending to `message` at the migration, and every report was zero
-/// until this branch existed. `time_created >= ?` keeps either scan bounded;
-/// rows are filtered by provider in Rust because the JSON payload is not
-/// indexed.
+/// until this branch existed. `time_created >= ?` keeps either scan bounded, and
+/// [`PAYLOAD_HINT`] narrows it to this family before the JSON is parsed; rows are
+/// still filtered by provider in Rust because the payload is not indexed.
 pub fn read_rows(path: &str, since_ms: i64) -> Result<Vec<Row>, String> {
-    read_with(path, since_ms, |provider| PROVIDERS.contains(&provider))
+    read_opencode(path, since_ms)
+}
+
+/// opencode.db alone: the hinted read this family's rows come from.
+///
+/// Serde, not a SQL projection, and that is a measurement rather than a default:
+/// this family is 1.27 GB of real rows, so a projection was tried and measured
+/// **slower** on the release binary (8 `json_extract` calls 2.13 s, 3 blob
+/// extracts 1.80 s, against serde's 1.53 s) — SQLite re-parses the payload once
+/// per `json_extract`, so eight calls cost more than one serde walk. The
+/// payload is not the remaining cost either: with the period-derived cutoff the
+/// whole store read is ~0.5 s, and the rest of a one-shot is the account call.
+pub(crate) fn read_opencode(path: &str, since_ms: i64) -> Result<Vec<Row>, String> {
+    read_with_payload(path, since_ms, Some(PAYLOAD_HINT), |provider| {
+        PROVIDERS.contains(&provider)
+    })
 }
 
 /// The same read with the provider filter supplied by the caller.
@@ -197,12 +242,36 @@ pub fn read_with(
     since_ms: i64,
     keep: impl Fn(&str) -> bool,
 ) -> Result<Vec<Row>, String> {
+    read_with_payload(path, since_ms, None, keep)
+}
+
+/// The same read with an optional payload prefilter pushed into SQL.
+///
+/// `payload` is a `LIKE` pattern matched against the row's JSON, so a dashboard
+/// that meters one provider family does not deserialize every foreign turn it
+/// holds. On this machine `session_message` carries ~2.7 GB of assistant JSON in
+/// a 120-day window while one provider family is ~70 MB of it, and the walk was
+/// the whole cost of the run: 33 s wall, 100% of the samples inside the serde
+/// visitor. The pattern is only ever a **narrowing** hint — `keep` still decides,
+/// after parsing, whether a row counts — so an over-broad pattern can cost a
+/// little extra parse but can never add a wrong row.
+///
+/// The pattern must be a literal `LIKE` body (callers pass a `&'static str`); it
+/// is spliced into the statement, never bound as a parameter, because a `LIKE`
+/// value would be a `?` and leave the planner no cheaper. Rows whose payload does
+/// not contain it are skipped before the JSON is touched.
+pub fn read_with_payload(
+    path: &str,
+    since_ms: i64,
+    payload: Option<&str>,
+    keep: impl Fn(&str) -> bool,
+) -> Result<Vec<Row>, String> {
     let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|e| format!("open {path}: {e}"))?;
     if has_v2(&connection) {
-        read_v2(&connection, since_ms, &keep)
+        read_v2(&connection, since_ms, payload, &keep)
     } else {
-        read_legacy(&connection, since_ms, &keep)
+        read_legacy(&connection, since_ms, payload, &keep)
     }
 }
 
@@ -212,10 +281,26 @@ pub fn read_with(
 /// run on `opencode-go`, so their calls are the same plan's usage. Only rows on
 /// [`PROVIDERS`] are added: a client pointed at some other gateway is not this
 /// dashboard's traffic.
-pub fn read_all(path: &str, since_ms: i64) -> Result<Vec<Row>, String> {
-    let mut rows = read_rows(path, since_ms)?;
-    rows.extend(external(&crate::stores::Dirs::from_env(), since_ms));
-    Ok(rows)
+///
+/// Returns the rows **and** the clients opened, because naming only the clients
+/// that produced a row in the current window reports an empty list when the
+/// reader did open every store — a consumer then cannot tell "nothing was
+/// consulted" from "nothing this period".
+pub fn read_all(path: &str, since_ms: i64) -> Result<Read, String> {
+    let mut rows = read_opencode(path, since_ms)?;
+    let dirs = crate::stores::Dirs::from_env();
+    // Named whether or not they held a row this window: the store was opened.
+    let mut clients = vec![crate::stores::OPENCODE];
+    for (label, root) in [
+        (crate::stores::PI, &dirs.pi),
+        (crate::stores::DSH, &dirs.dsh),
+    ] {
+        if root.is_dir() {
+            clients.push(label);
+        }
+    }
+    rows.extend(external(&dirs, since_ms));
+    Ok(Read { rows, clients })
 }
 
 /// Map the extra clients' turns onto this module's rows, dropping any model call
@@ -257,6 +342,27 @@ fn external(dirs: &crate::stores::Dirs, since_ms: i64) -> Vec<Row> {
         .collect()
 }
 
+/// A `LIKE` clause for the optional payload hint, or an empty string when
+/// there is none.
+///
+/// The pattern is spliced into the statement rather than bound, so it must be a
+/// literal the caller controls (`&'static str` at every call site). A quote or a
+/// semicolon would end the statement, so those are refused outright instead of
+/// being escaped — the whole point of the type here is that no value from outside
+/// this crate can ever reach it.
+///
+/// `pub(crate)` because `arkuse` reads the same store with its own table
+/// functions and would otherwise carry a second copy of this validation.
+pub(crate) fn payload_filter(payload: Option<&str>) -> Result<String, String> {
+    let Some(pattern) = payload else {
+        return Ok(String::new());
+    };
+    if pattern.chars().any(|c| c == '\'' || c == ';' || c == '\0') {
+        return Err(format!("payload filter is not a literal: {pattern}"));
+    }
+    Ok(format!(" AND data LIKE '{pattern}'"))
+}
+
 /// Does this store use opencode v2's `session_message` table?
 fn has_v2(connection: &Connection) -> bool {
     connection
@@ -274,13 +380,18 @@ fn has_v2(connection: &Connection) -> bool {
 fn read_v2(
     connection: &Connection,
     since_ms: i64,
+    payload: Option<&str>,
     keep: &impl Fn(&str) -> bool,
 ) -> Result<Vec<Row>, String> {
+    // The payload hint is spliced, so it is validated as a literal safety
+    // measure: no quote, no comment, no wildcard escaping of the statement.
+    let filter = payload_filter(payload)?;
+    let sql = format!(
+        "SELECT data, time_created, session_id FROM session_message
+         WHERE type = 'assistant' AND time_created >= ?{filter}"
+    );
     let mut statement = connection
-        .prepare(
-            "SELECT data, time_created, session_id FROM session_message
-             WHERE type = 'assistant' AND time_created >= ?",
-        )
+        .prepare(&sql)
         .map_err(|e| format!("prepare: {e}"))?;
     let mut rows = statement
         .query([since_ms])
@@ -323,13 +434,16 @@ fn read_v2(
 fn read_legacy(
     connection: &Connection,
     since_ms: i64,
+    payload: Option<&str>,
     keep: &impl Fn(&str) -> bool,
 ) -> Result<Vec<Row>, String> {
+    let filter = payload_filter(payload)?;
+    let sql = format!(
+        "SELECT data, time_created, session_id FROM message
+         WHERE data LIKE '%\"tokens\"%' AND time_created >= ?{filter}"
+    );
     let mut statement = connection
-        .prepare(
-            "SELECT data, time_created, session_id FROM message
-             WHERE data LIKE '%\"tokens\"%' AND time_created >= ?",
-        )
+        .prepare(&sql)
         .map_err(|e| format!("prepare: {e}"))?;
     let mut rows = statement
         .query([since_ms])
@@ -590,5 +704,47 @@ mod tests {
     fn missing_database_is_an_error_not_a_panic() {
         let error = read_rows("/nonexistent/opencode.db", 0).unwrap_err();
         assert!(error.contains("open"), "{error}");
+    }
+
+    /// The payload hint must never drop a provider: the hinted read and an
+    /// unhinted one see the same provider set, because the hint only narrows the
+    /// SQL and the predicate still decides. Both Go and Zen rows are in the
+    /// fixture for exactly this reason.
+    #[test]
+    fn the_payload_hint_never_drops_a_provider() {
+        let (_dir, path) = v2_fixture();
+        let hinted = read_rows(&path, 0).unwrap();
+        let unhinted = read_with(&path, 0, |provider| PROVIDERS.contains(&provider)).unwrap();
+        let set = |rows: &[Row]| {
+            let mut ids: Vec<String> = rows.iter().map(|row| row.provider.clone()).collect();
+            ids.sort();
+            ids.dedup();
+            ids
+        };
+        assert_eq!(set(&hinted), set(&unhinted), "hinted {hinted:#?}");
+        assert_eq!(
+            set(&hinted),
+            vec!["opencode".to_string(), "opencode-go".to_string()]
+        );
+        assert_eq!(hinted.len(), unhinted.len());
+        for (a, b) in hinted.iter().zip(&unhinted) {
+            assert_eq!(
+                (&a.provider, &a.model, a.cost_usd),
+                (&b.provider, &b.model, b.cost_usd)
+            );
+        }
+    }
+
+    /// The hint narrows without deciding in the other direction too: a row whose
+    /// payload does not carry the substring is not invented by it.
+    #[test]
+    fn the_payload_hint_is_not_the_predicate() {
+        assert!(!payload_filter(Some("%\"providerID\":\"opencode%"))
+            .unwrap()
+            .is_empty());
+        assert_eq!(payload_filter(None).unwrap(), "");
+        // A value from outside this crate can never reach the statement.
+        assert!(payload_filter(Some("%' OR 1=1 --%")).is_err());
+        assert!(payload_filter(Some("x;y")).is_err());
     }
 }

@@ -66,6 +66,13 @@ pub fn default_for(binary: Binary) -> Config {
                 "{period} {month} · 5h {five_hour} · wk {weekly} · wallet {wallet}".into(),
             ..Config::default()
         },
+        // quse has one window only, so its template names that month and nothing
+        // else — a 5h or weekly placeholder would render the dash set meant for
+        // windows this plan does not have.
+        Binary::Quse => Config {
+            statusline_template: "{plan} {month} {month_pct} · {local}".into(),
+            ..Config::default()
+        },
     }
 }
 
@@ -78,6 +85,7 @@ pub fn config_path(binary: Binary) -> PathBuf {
         Binary::Ocuse => "ocuse/config.json",
         Binary::Arkuse => "arkuse/config.json",
         Binary::Oduse => "oduse/config.json",
+        Binary::Quse => "quse/config.json",
     };
     std::env::var("XDG_CONFIG_HOME")
         .map(|d| PathBuf::from(d).join(rel))

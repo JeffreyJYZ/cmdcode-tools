@@ -23,6 +23,12 @@ pub const WEEKLY_SECS: i64 = 7 * 86_400;
 /// How far back to read when inferring the anniversary.
 pub const LOOKBACK_SECS: i64 = 120 * 86_400;
 
+/// The read cutoff a period needs — one implementation, shared with `ocuse`:
+/// the period's own start plus the rolling week, the full lookback only for
+/// `--infer-anniversary`, everything for `--window all`, and `now − N` for an
+/// explicit `--days`.
+pub use crate::ocuse::window::read_since;
+
 #[derive(Debug, Clone, Default)]
 pub struct Totals {
     /// AFP — the plan's own currency. Never dollars, and never the store's
@@ -287,6 +293,24 @@ pub fn build(
     since_override: Option<i64>,
     account: Option<&Usage>,
 ) -> Report {
+    build_with_clients(rows, catalog, plan_id, now_ms, since_override, account, &[])
+}
+
+/// [`build`] with the client list the reader opened.
+///
+/// `clients` is what was consulted, never what had a row in the window — the
+/// difference between "no store" and "no turns this period". An empty list is
+/// the hand-built-rows case; the rows then name themselves, as before.
+#[allow(clippy::too_many_arguments)]
+pub fn build_with_clients(
+    rows: &[Row],
+    catalog: &Catalog,
+    plan_id: &str,
+    now_ms: i64,
+    since_override: Option<i64>,
+    account: Option<&Usage>,
+    clients: &[&'static str],
+) -> Report {
     let (inferred_start, month_inferred) = month_start(rows, now_ms);
     let since_ms = since_override.unwrap_or(inferred_start);
     // Cut at the meter's own bounds when it answered. ARK's 5-hour window is a
@@ -328,16 +352,22 @@ pub fn build(
     };
     let mut by_model: std::collections::BTreeMap<String, ModelUsage> = Default::default();
 
-    // Which local clients these rows came from, read before the window cuts so a
-    // client whose rows all fall outside still gets named.
-    for row in rows {
-        if row.client.is_empty() {
-            continue; // a hand-built row in a test names no client
+    // The clients the reader opened, supplied by the caller — never derived from
+    // the rows, so a period with no plan turns still names what was consulted.
+    report.clients = if clients.is_empty() {
+        let mut seen: Vec<String> = Vec::new();
+        for row in rows {
+            if row.client.is_empty() {
+                continue; // a hand-built row in a test names no client
+            }
+            if !seen.iter().any(|client| client == row.client) {
+                seen.push(row.client.to_string());
+            }
         }
-        if !report.clients.iter().any(|client| client == row.client) {
-            report.clients.push(row.client.to_string());
-        }
-    }
+        seen
+    } else {
+        clients.iter().map(|client| client.to_string()).collect()
+    };
 
     for row in rows {
         let in_month = row.at_ms >= since_ms;
