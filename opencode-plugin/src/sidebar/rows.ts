@@ -147,7 +147,7 @@ function boundedDeal(text: string, width: number): string[] {
  */
 export function actionableAccountError(reason: string | undefined): boolean {
 	if (!reason) return false;
-	return /api_key_expired|no Go key|no agent-plan|not found on PATH|HTTP 40[13]|invalid.*key|unauthori[sz]ed/i.test(
+	return /api_key_expired|no Go key|no agent-plan|not found on PATH|HTTP 40[13]|invalid.*key|unauthori[sz]ed|token expired|not logged in|auth login|qwencloud login/i.test(
 		reason,
 	);
 }

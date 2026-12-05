@@ -171,6 +171,19 @@ describe("qwenRows", () => {
 		expect(rows.some((row) => row[1].includes("EXCEEDED"))).toBe(false);
 	});
 
+	test("an expired login names the fix without truncation", () => {
+		const body = JSON.parse(withMeter()) as Record<string, unknown>;
+		body.meter = null;
+		body.credits = { used: null, total: null };
+		body.usd = undefined;
+		body.meterError =
+			"not logged in to Qwen Cloud (Token expired. Run: qwencloud login); run `qwencloud auth login`";
+		const rows = qwenRows(parseQwenJson(JSON.stringify(body)), undefined);
+		const row = rows.find((r) => r[2] === "warn");
+		expect(row).toBeDefined();
+		expect(row?.[1]).not.toContain("…");
+		expect(row?.[1]).toContain("qwencloud login");
+	});
 	test("a plan with no server meter draws no monthly row and no zeros", () => {
 		const body = JSON.parse(withMeter()) as Record<string, unknown>;
 		body.meter = null;
@@ -187,7 +200,7 @@ describe("qwenRows", () => {
 
 	test("an unread model gets a reason, not a zero-credit row", () => {
 		const rows = qwenRows(parseQwenJson(withMeter()), "glm-5.3");
-		expect(rows.find((row) => row[0] === "Credits (this model)")?.[1]).toBe("");
+		expect(rows.find((row) => row[0] === "Credits (upper bound)")?.[1]).toBe("");
 		expect(rows.some((row) => row[1] === "no usage in this period")).toBe(true);
 	});
 

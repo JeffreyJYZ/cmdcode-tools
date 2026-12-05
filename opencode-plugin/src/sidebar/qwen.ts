@@ -106,8 +106,8 @@ export function parseQwenJson(text: string): QwenUsage {
 		if (typeof raw.id !== "string") continue;
 		models.set(raw.id, {
 			id: raw.id,
-			credits: num(raw.credits),
-			usd: num(raw.usd),
+			credits: num(raw.credits ?? raw.creditsUpperBound),
+			usd: num(raw.usd ?? raw.usdUpperBound),
 			turns: num(raw.turns) ?? 0,
 			tokens: num(raw.tokens) ?? 0,
 		});
@@ -268,7 +268,12 @@ export function qwenRows(usage: QwenUsage | undefined, fallbackName?: string): S
 	// A reason the user can act on (expired key, missing CLI) belongs with the
 	// Plan row: without it the block below reads as an empty account.
 	if (usage.meterError && actionableAccountError(usage.meterError)) {
-		rows.push(["", clip(`usage API: ${usage.meterError}`, valueWidth("")), "warn"]);
+		// The vendor's sentence is longer than the panel; keep only the reason
+		// that fits and the command that fixes it, on one row.
+		const short = /token expired|not logged in/i.test(usage.meterError)
+			? "usage API: run qwencloud login"
+			: `usage API: ${usage.meterError}`;
+		rows.push(["", clip(short, valueWidth("")), "warn"]);
 	}
 	if (usage.meter) {
 		rows.push(
@@ -341,8 +346,8 @@ export function qwenRows(usage: QwenUsage | undefined, fallbackName?: string): S
 			: [clip(fallbackName, ROW_WIDTH), "", "strong", true],
 	);
 	rows.push([
-		"Credits (this model)",
-		mine ? (typeof mine.credits === "number" ? `${credits(mine.credits)} cr` : "unpriced") : "",
+		"Credits (upper bound)",
+		mine ? (typeof mine.credits === "number" ? `${credits(mine.credits)} cr` : "—") : "",
 		"base",
 	]);
 	if (mine) rows.push(["", `${count(mine.turns)} turns here`, "muted"]);
