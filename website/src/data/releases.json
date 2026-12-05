@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-12-03T19:58:42.708Z",
+	"generatedAt": "2026-12-05T18:49:13.830Z",
 	"github": [
 		{
 			"tag": "cmduse-v0.9.1",
@@ -876,6 +876,12 @@
 			"version": "0.5.42",
 			"date": "2026-12-03T05:01:07.541Z",
 			"url": "https://www.npmjs.com/package/@jeffreyjyz/opencode-command-code/v/0.5.42"
+		},
+		{
+			"package": "@jeffreyjyz/opencode-command-code",
+			"version": "0.5.43",
+			"date": "2026-12-05T10:18:05.111Z",
+			"url": "https://www.npmjs.com/package/@jeffreyjyz/opencode-command-code/v/0.5.43"
 		},
 		{
 			"package": "@jeffreyjyz/opencode-context",
