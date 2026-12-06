@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-12-05T13:40:16.251Z",
+	"generatedAt": "2026-12-06T02:44:25.936Z",
 	"plans": [
 		{
 			"key": "go",
@@ -2491,6 +2491,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 14705.882352941175,
+							"requestsPerFiveHour": 4411.764705882352,
+							"requestsPerWeek": 8823.529411764704,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.000068,
+							"multiplier": 10,
+							"ability": null,
+							"tps": null,
+							"index": 46,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "tinselalpha",
 						"name": "Tinsel Alpha",
 						"oc": null,
@@ -2548,33 +2596,6 @@
 							"deal": {
 								"badge": "Free"
 							}
-						}
-					},
-					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 14705.882352941175,
-							"requestsPerFiveHour": 4411.764705882352,
-							"requestsPerWeek": 8823.529411764704,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.000068,
-							"multiplier": 10,
-							"ability": null,
-							"tps": null,
-							"index": 46,
-							"valueIndex": null,
-							"free": false
 						}
 					},
 					{
@@ -2747,13 +2768,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 23,
-					"ocWins": 2,
+					"headToHead": 24,
+					"ocWins": 3,
 					"ccWins": 19,
 					"odWins": 0,
 					"ties": 2,
 					"ocOnly": 14,
-					"ccOnly": 44,
+					"ccOnly": 43,
 					"odOnly": 0
 				}
 			},
@@ -5190,6 +5211,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 14705.882352941175,
+							"requestsPerFiveHour": 4411.764705882352,
+							"requestsPerWeek": 8823.529411764704,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.000068,
+							"multiplier": 10,
+							"ability": null,
+							"tps": null,
+							"index": 39,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "tinselalpha",
 						"name": "Tinsel Alpha",
 						"oc": null,
@@ -5247,33 +5316,6 @@
 							"deal": {
 								"badge": "Free"
 							}
-						}
-					},
-					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 14705.882352941175,
-							"requestsPerFiveHour": 4411.764705882352,
-							"requestsPerWeek": 8823.529411764704,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.000068,
-							"multiplier": 10,
-							"ability": null,
-							"tps": null,
-							"index": 39,
-							"valueIndex": null,
-							"free": false
 						}
 					},
 					{
@@ -5446,13 +5488,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 23,
-					"ocWins": 0,
+					"headToHead": 24,
+					"ocWins": 1,
 					"ccWins": 22,
 					"odWins": 0,
 					"ties": 1,
 					"ocOnly": 14,
-					"ccOnly": 44,
+					"ccOnly": 43,
 					"odOnly": 0
 				}
 			}
@@ -8164,6 +8206,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "GOAT",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 15,
+							"requestsPerMonth": 22058.823529411762,
+							"requestsPerFiveHour": 4411.764705882352,
+							"requestsPerWeek": 11029.411764705881,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": null,
+							"tps": null,
+							"index": 48,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "ergo10",
 						"name": "Ergo 1.0",
 						"oc": null,
@@ -8186,33 +8276,6 @@
 							"ability": null,
 							"tps": null,
 							"index": 33,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "GOAT",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 15,
-							"requestsPerMonth": 22058.823529411762,
-							"requestsPerFiveHour": 4411.764705882352,
-							"requestsPerWeek": 11029.411764705881,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 48,
 							"valueIndex": null,
 							"free": false
 						}
@@ -8474,13 +8537,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 27,
-					"ocWins": 11,
+					"headToHead": 28,
+					"ocWins": 12,
 					"ccWins": 12,
 					"odWins": 0,
 					"ties": 4,
 					"ocOnly": 10,
-					"ccOnly": 53,
+					"ccOnly": 52,
 					"odOnly": 0
 				}
 			},
@@ -11190,6 +11253,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "GOAT",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 15,
+							"requestsPerMonth": 22058.823529411762,
+							"requestsPerFiveHour": 4411.764705882352,
+							"requestsPerWeek": 11029.411764705881,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": null,
+							"tps": null,
+							"index": 40,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "ergo10",
 						"name": "Ergo 1.0",
 						"oc": null,
@@ -11212,33 +11323,6 @@
 							"ability": null,
 							"tps": null,
 							"index": 27,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "GOAT",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 15,
-							"requestsPerMonth": 22058.823529411762,
-							"requestsPerFiveHour": 4411.764705882352,
-							"requestsPerWeek": 11029.411764705881,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 40,
 							"valueIndex": null,
 							"free": false
 						}
@@ -11500,13 +11584,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 27,
-					"ocWins": 10,
+					"headToHead": 28,
+					"ocWins": 11,
 					"ccWins": 14,
 					"odWins": 0,
 					"ties": 3,
 					"ocOnly": 10,
-					"ccOnly": 53,
+					"ccOnly": 52,
 					"odOnly": 0
 				}
 			}
@@ -14725,6 +14809,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 25,
+							"requestsPerMonth": 36764.70588235294,
+							"requestsPerFiveHour": 7352.941176470587,
+							"requestsPerWeek": 18382.35294117647,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.000544,
+							"multiplier": 1.25,
+							"ability": null,
+							"tps": null,
+							"index": 54,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "ergo10",
 						"name": "Ergo 1.0",
 						"oc": null,
@@ -14747,33 +14879,6 @@
 							"ability": null,
 							"tps": null,
 							"index": 38,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 25,
-							"requestsPerMonth": 36764.70588235294,
-							"requestsPerFiveHour": 7352.941176470587,
-							"requestsPerWeek": 18382.35294117647,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.000544,
-							"multiplier": 1.25,
-							"ability": null,
-							"tps": null,
-							"index": 54,
 							"valueIndex": null,
 							"free": false
 						}
@@ -15035,13 +15140,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 28,
-					"ocWins": 17,
+					"headToHead": 29,
+					"ocWins": 18,
 					"ccWins": 2,
 					"odWins": 0,
 					"ties": 9,
 					"ocOnly": 9,
-					"ccOnly": 71,
+					"ccOnly": 70,
 					"odOnly": 0
 				}
 			},
@@ -18258,6 +18363,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 25,
+							"requestsPerMonth": 36764.70588235294,
+							"requestsPerFiveHour": 7352.941176470587,
+							"requestsPerWeek": 18382.35294117647,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.000544,
+							"multiplier": 1.25,
+							"ability": null,
+							"tps": null,
+							"index": 46,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "ergo10",
 						"name": "Ergo 1.0",
 						"oc": null,
@@ -18280,33 +18433,6 @@
 							"ability": null,
 							"tps": null,
 							"index": 32,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 25,
-							"requestsPerMonth": 36764.70588235294,
-							"requestsPerFiveHour": 7352.941176470587,
-							"requestsPerWeek": 18382.35294117647,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.000544,
-							"multiplier": 1.25,
-							"ability": null,
-							"tps": null,
-							"index": 46,
 							"valueIndex": null,
 							"free": false
 						}
@@ -18568,13 +18694,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 28,
-					"ocWins": 15,
+					"headToHead": 29,
+					"ocWins": 16,
 					"ccWins": 4,
 					"odWins": 0,
 					"ties": 9,
 					"ocOnly": 9,
-					"ccOnly": 71,
+					"ccOnly": 70,
 					"odOnly": 0
 				}
 			}
@@ -22087,6 +22213,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 220588.23529411762,
+							"requestsPerFiveHour": 66176.47058823529,
+							"requestsPerWeek": 132352.94117647057,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": null,
+							"tps": null,
+							"index": 67,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "glyphcluster",
 						"name": "Glyph Cluster",
 						"oc": null,
@@ -22357,33 +22531,6 @@
 						}
 					},
 					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 220588.23529411762,
-							"requestsPerFiveHour": 66176.47058823529,
-							"requestsPerWeek": 132352.94117647057,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 67,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "jev",
 						"name": "Jev",
 						"oc": null,
@@ -22412,13 +22559,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 28,
-					"ocWins": 16,
+					"headToHead": 29,
+					"ocWins": 17,
 					"ccWins": 4,
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 9,
-					"ccOnly": 83,
+					"ccOnly": 82,
 					"odOnly": 0
 				}
 			},
@@ -25929,6 +26076,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 220588.23529411762,
+							"requestsPerFiveHour": 66176.47058823529,
+							"requestsPerWeek": 132352.94117647057,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": null,
+							"tps": null,
+							"index": 62,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "glyphcluster",
 						"name": "Glyph Cluster",
 						"oc": null,
@@ -26199,33 +26394,6 @@
 						}
 					},
 					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 220588.23529411762,
-							"requestsPerFiveHour": 66176.47058823529,
-							"requestsPerWeek": 132352.94117647057,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 62,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "jev",
 						"name": "Jev",
 						"oc": null,
@@ -26254,13 +26422,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 28,
-					"ocWins": 16,
+					"headToHead": 29,
+					"ocWins": 17,
 					"ccWins": 4,
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 9,
-					"ccOnly": 83,
+					"ccOnly": 82,
 					"odOnly": 0
 				}
 			}
@@ -29773,6 +29941,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 441176.47058823524,
+							"requestsPerFiveHour": 132352.94117647057,
+							"requestsPerWeek": 264705.88235294115,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": null,
+							"tps": null,
+							"index": 69,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "glyphcluster",
 						"name": "Glyph Cluster",
 						"oc": null,
@@ -30043,33 +30259,6 @@
 						}
 					},
 					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 441176.47058823524,
-							"requestsPerFiveHour": 132352.94117647057,
-							"requestsPerWeek": 264705.88235294115,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 69,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "jev",
 						"name": "Jev",
 						"oc": null,
@@ -30098,13 +30287,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 28,
-					"ocWins": 16,
+					"headToHead": 29,
+					"ocWins": 17,
 					"ccWins": 4,
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 9,
-					"ccOnly": 83,
+					"ccOnly": 82,
 					"odOnly": 0
 				}
 			},
@@ -33615,6 +33804,54 @@
 						"cc": null
 					},
 					{
+						"key": "subqsavant14",
+						"name": "SubQ Savant 1.4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0,
+								"output": 0,
+								"cacheRead": 0,
+								"cacheWrite": 0
+							},
+							"allowance": 0,
+							"requestsPerMonth": null,
+							"requestsPerFiveHour": null,
+							"requestsPerWeek": null,
+							"costPerRequest": 0,
+							"payPerRequest": 0,
+							"multiplier": 0,
+							"ability": null,
+							"tps": null,
+							"index": 100,
+							"valueIndex": null,
+							"free": true
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 441176.47058823524,
+							"requestsPerFiveHour": 132352.94117647057,
+							"requestsPerWeek": 264705.88235294115,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": null,
+							"tps": null,
+							"index": 64,
+							"valueIndex": null,
+							"free": false
+						}
+					},
+					{
 						"key": "glyphcluster",
 						"name": "Glyph Cluster",
 						"oc": null,
@@ -33885,33 +34122,6 @@
 						}
 					},
 					{
-						"key": "subqsavant14",
-						"name": "SubQ Savant 1.4",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 441176.47058823524,
-							"requestsPerFiveHour": 132352.94117647057,
-							"requestsPerWeek": 264705.88235294115,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 64,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "jev",
 						"name": "Jev",
 						"oc": null,
@@ -33940,13 +34150,13 @@
 					}
 				],
 				"tally": {
-					"headToHead": 28,
-					"ocWins": 16,
+					"headToHead": 29,
+					"ocWins": 17,
 					"ccWins": 4,
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 9,
-					"ccOnly": 83,
+					"ccOnly": 82,
 					"odOnly": 0
 				}
 			}
