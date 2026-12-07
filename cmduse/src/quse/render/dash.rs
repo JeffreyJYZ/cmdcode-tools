@@ -14,14 +14,12 @@ use crate::frame::{render, Frame, PctSource, RenderOptions, Unit, WindowRow};
 
 /// The frame's wrap width, resolved the way every sibling resolves it:
 /// `--width` (parsed once by the shared CLI), then the terminal's columns, then
-/// `COLUMNS`, then 100. Only a coloured frame asks: a piped one has no gauge and
-/// the outer `wrap_text` owns its wrapping.
-fn frame_width(colour: bool) -> Option<usize> {
-    if colour {
-        Some(crate::ocuse::render::resolved_width())
-    } else {
-        None
-    }
+/// `COLUMNS`, then 100. Always passed, colour or not: the frame wraps headline
+/// cells atomically, and only a width-less frame falls through to the outer
+/// `wrap_text`, which word-wraps `resets in 26d 2h` apart. The gauge stays
+/// colour-gated on its own (`bar: view.colour`), so width is not the gauge's.
+fn frame_width() -> Option<usize> {
+    Some(crate::ocuse::render::resolved_width())
 }
 
 /// Countdown to an instant in epoch ms. `None` for an implausible value, which
@@ -47,7 +45,7 @@ pub fn dashboard_at(view: &View, width: Option<usize>) -> String {
 
 /// The dashboard: one frame, wrapped at the width the CLI resolved.
 pub fn dashboard(view: &View) -> String {
-    dashboard_at(view, frame_width(view.colour))
+    dashboard_at(view, frame_width())
 }
 
 /// Map this run onto the neutral frame. Every field is what the source

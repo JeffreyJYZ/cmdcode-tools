@@ -1,6 +1,7 @@
 // The frame's rules: the eight non-negotiables that are visible to a human.
 // The three money rules live in `tests/money.rs`; this file keeps the structure.
 use super::fixtures::{meter, report, view, RESET_MS, START_MS};
+use crate::quse::render::dash::dashboard_at;
 use crate::quse::render::*;
 use crate::quse::status::{Source, Unavailable};
 
@@ -29,8 +30,10 @@ fn an_unavailable_meter_prints_the_reason_and_no_percentage() {
     let report = report();
     let frame = dashboard(&view(&source, &report));
     assert!(frame.contains("not logged in"), "{frame}");
-    // The fix, printed rather than described.
-    assert!(frame.contains("qwencloud auth login"), "{frame}");
+    // The fix, printed rather than described. The frame wraps prose between
+    // words, so a command may straddle two rows: join the wraps before comparing.
+    let flat = frame.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(flat.contains("qwencloud auth login"), "{frame}");
     // No share anywhere: an absent meter has no percentage to show.
     let meter_section: String = frame.lines().take(3).collect::<Vec<_>>().join("\n");
     assert!(
@@ -96,6 +99,33 @@ fn the_frame_reads_header_meter_attribution_table() {
         .starts_with("deepseek-v4.1-flash-1017"));
     // The period the server gave is not labelled as an inference.
     assert!(!frame.contains("calendar (inferred)"), "{frame}");
+}
+
+/// A narrow frame keeps every headline cell whole: the countdown is one phrase
+/// and the source rides with it. Width-less wrapping happens in the outer word
+/// wrapper, which would put `26d` and `2h` on different rows.
+#[test]
+fn a_narrow_frame_never_splits_a_headline_cell() {
+    let source = Source::Cli(meter());
+    let report = report();
+    let full = dashboard_at(&view(&source, &report), None);
+    let reset = full
+        .lines()
+        .find_map(|l| l.split(" · ").find(|cell| cell.starts_with("resets in ")))
+        .expect("a reset cell");
+    let frame = dashboard_at(&view(&source, &report), Some(60));
+    assert!(
+        frame
+            .lines()
+            .any(|l| l.contains(reset) && l.contains("server")),
+        "the reset cell {reset:?} stays whole with its source: {frame}"
+    );
+    for line in frame.lines() {
+        assert!(
+            crate::visible_columns(line) <= 60,
+            "over 60 columns: {line}"
+        );
+    }
 }
 
 /// An inferred period is named on the header, never passed off as the plan's own.

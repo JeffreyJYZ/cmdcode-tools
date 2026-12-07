@@ -2299,6 +2299,56 @@ mod tests {
         }
     }
 
+    /// A row with an empty cell still ends every remaining cell on its own
+    /// header column. A model with no published limit prints no LIMIT and no
+    /// USE token, so its token list is shorter than the header's and the plain
+    /// token comparison above cannot see it: it would stop at the first such
+    /// row. The cells that do print must land on the columns they belong to,
+    /// never shift left into the empty ones.
+    #[test]
+    fn a_row_with_empty_cells_keeps_the_header_columns() {
+        let mut report = report();
+        // The Zen half of the store publishes no limit, so both the LIMIT and
+        // the USE cell render empty for this model.
+        report.models.push(ModelUsage {
+            id: "hy4-flash".into(),
+            provider: "opencode".into(),
+            limit: None,
+            month: Totals {
+                cost: 3.74,
+                requests: 3_400,
+                ..Default::default()
+            },
+            five_hour: Totals::default(),
+            weekly: Totals::default(),
+        });
+        for width in [80usize, 60] {
+            let text = render_dashboard(&report, 10, false, Some(width));
+            let mut lines = text.lines().skip_while(|line| !line.starts_with("MODEL "));
+            let header = lines.next().expect("the table header");
+            let header_ends = cell_ends(header);
+            let row = lines
+                .find(|line| line.starts_with("hy4-flash"))
+                .expect("the no-limit row");
+            let ends = cell_ends(row);
+            // The mapping below is only valid while LIMIT and USE are empty:
+            // five tokens are the name plus SPEND, 5H, WK and REQ.
+            assert_eq!(
+                ends.len(),
+                5,
+                "width {width}: the row must print no LIMIT and no USE token: {row}"
+            );
+            // Header order after MODEL: LIMIT, SPEND, USE, 5H, WK, REQ. The row
+            // carries no LIMIT and no USE token, so its four cells are SPEND,
+            // 5H, WK and REQ.
+            assert_eq!(
+                vec![header_ends[2], header_ends[4], header_ends[5], header_ends[6]],
+                ends[1..],
+                "width {width}: empty cells must not shift the columns after them:\n{header}\n{row}"
+            );
+        }
+    }
+
     /// The header labels sit in the columns their cells do: every numeric column
     /// is right-aligned, so its label must end where the value ends.
     #[test]

@@ -415,7 +415,7 @@ pub(crate) fn dashboard_frame(s: &Snapshot, width: Option<usize>, colour: bool) 
             (
                 false,
                 format!(
-                    "{} in/{} out tokens",
+                    "{} in / {} out tokens",
                     compact(s.summary.total_tokens_in.unwrap_or(0)),
                     compact(s.summary.total_tokens_out.unwrap_or(0)),
                 ),

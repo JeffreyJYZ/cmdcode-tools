@@ -732,10 +732,17 @@ fn the_headline_source_word_names_the_account_api() {
 fn the_summary_drops_whole_cells_at_a_narrow_width() {
     let s = dashboard_fixture();
     let wide = render_dashboard_at(&s, false, Some(120), 20);
-    assert!(
-        wide.contains("733 requests · 64.1M in/236.7K out tokens · 100% success"),
+    let row = wide
+        .lines()
+        .find(|l| l.contains("requests"))
+        .expect("a summary row");
+    // One separator between cells and one around the slash: no glued
+    // `in/236.7K`, no doubled space anywhere in the row.
+    assert_eq!(
+        row, "733 requests · 64.1M in / 236.7K out tokens · 100% success",
         "{wide}"
     );
+    assert!(!row.contains("  "), "{row}");
     let narrow = render_dashboard_at(&s, false, Some(40), 20);
     assert!(narrow.contains("733 requests · 100% success"), "{narrow}");
     assert!(!narrow.contains("out tokens"), "{narrow}");
