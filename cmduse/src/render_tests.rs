@@ -661,10 +661,14 @@ fn dashboard_fixture() -> Snapshot {
     s.model_rows = vec![
         ModelRow {
             id: "deepseek-v4.1-flash".into(),
+            requests: 120,
+            tokens: 3_200_000,
             spend: 81.22,
         },
         ModelRow {
             id: "glm-5.3".into(),
+            requests: 3,
+            tokens: 36_000,
             spend: 0.36,
         },
     ];
@@ -673,31 +677,93 @@ fn dashboard_fixture() -> Snapshot {
 
 #[test]
 fn the_account_total_leads_and_is_the_only_headline_figure() {
-    let text = render_dashboard(&dashboard_fixture(), false);
+    let text = render_dashboard(&dashboard_fixture(), false, 20);
     let lines: Vec<&str> = text.lines().collect();
     assert!(lines[0].starts_with("Command Code · "), "{text}");
+    // The month is the headline: its share, cap, used dollars and reset, then
+    // the source word.
     assert!(
-        lines[1].starts_with("$8.56 of $70.00 monthly credits used (account)"),
+        lines[1].starts_with("12.2% of $70.00 used · $8.56"),
         "{text}"
     );
     assert!(lines[1].contains("resets in"), "{text}");
-    assert_eq!(text.matches("monthly credits used").count(), 1, "{text}");
+    assert!(lines[1].ends_with("· server"), "{text}");
+    assert_eq!(
+        text.matches("monthly credits used").count(),
+        0,
+        "one figure, one name: {text}"
+    );
+    assert_eq!(text.matches("$8.56").count(), 1, "the month once: {text}");
     for gone in ["of limit (", "console", "TOP 3", "on pace"] {
         assert!(!text.contains(gone), "{gone} in {text}");
     }
 }
 
+/// The headline's source word is the account API's, not `local`: the credits it
+/// divides come from that API, and the footnote names the same source. The word
+/// is derived from the row's `PctSource`, so the two cannot disagree.
+#[test]
+fn the_headline_source_word_names_the_account_api() {
+    use crate::frame::PctSource;
+    let s = dashboard_fixture();
+    let frame = dashboard_frame(&s, Some(80), false);
+    let monthly = &frame.windows[0];
+    assert_eq!(monthly.pct_source, PctSource::Server);
+    let text = render_dashboard_at(&s, false, Some(80), 20);
+    let headline = text.lines().nth(1).expect("the headline");
+    assert!(
+        headline.ends_with(&format!("· {}", monthly.pct_source.word())),
+        "{headline}"
+    );
+    // The figure prints at the one decimal the adapter rounded it to, never the
+    // raw quotient (12.228571428571428).
+    assert!(headline.contains("12.2% of $70.00 used"), "{headline}");
+    assert!(!headline.contains("12.228"), "{headline}");
+    // The footnote that names the API and the headline's word agree.
+    assert!(
+        text.contains("credit figures from the Command Code account API"),
+        "{text}"
+    );
+}
+
+/// A summary cell is a whole phrase: at a narrow width an optional cell is
+/// dropped instead of being wrapped mid-phrase by the frame.
+#[test]
+fn the_summary_drops_whole_cells_at_a_narrow_width() {
+    let s = dashboard_fixture();
+    let wide = render_dashboard_at(&s, false, Some(120), 20);
+    assert!(
+        wide.contains("733 requests · 64.1M in/236.7K out tokens · 100% success"),
+        "{wide}"
+    );
+    let narrow = render_dashboard_at(&s, false, Some(40), 20);
+    assert!(narrow.contains("733 requests · 100% success"), "{narrow}");
+    assert!(!narrow.contains("out tokens"), "{narrow}");
+}
+
 #[test]
 fn local_model_rows_sit_under_a_column_that_names_them() {
-    let text = render_dashboard(&dashboard_fixture(), false);
-    assert!(text.contains("MODEL SPEND (local sessions)"), "{text}");
-    let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
-    assert_eq!(row, "deepseek-v4.1-flash $81.22", "{row}");
+    let text = render_dashboard(&dashboard_fixture(), false, 20);
+    assert!(text.contains("By model (local sessions)"), "{text}");
+    let row = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("deepseek"))
+        .unwrap();
+    let cells: Vec<&str> = row.split_whitespace().collect();
+    assert_eq!(
+        cells,
+        ["deepseek-v4.1-flash", "120", "3.2M", "$81.22"],
+        "{row}"
+    );
+    // The panel's own total, over every row.
+    let total = text.lines().find(|l| l.contains("TOTAL")).expect("a total");
+    let cells: Vec<&str> = total.split_whitespace().collect();
+    assert_eq!(cells, ["TOTAL", "123", "3.2M", "$81.58"], "{total}");
 }
 
 #[test]
 fn no_explanatory_footnote_in_the_default_dashboard() {
-    let text = render_dashboard(&dashboard_fixture(), false);
+    let text = render_dashboard(&dashboard_fixture(), false, 20);
     for gone in [
         "per-model rows are local sessions",
         "no per-model dimension",
@@ -716,18 +782,18 @@ fn no_local_rows_print_no_table_and_no_footnote() {
     // would read as money vanishing.
     s.model_rows = vec![ModelRow {
         id: "glm-5.3".into(),
+        requests: 1,
+        tokens: 400,
         spend: 0.004,
     }];
-    let text = render_dashboard(&s, false);
-    // Header, authoritative figure, and the one windows line — no table.
-    assert_eq!(text.lines().count(), 3, "{text}");
-    assert!(!text.contains("MODEL"), "{text}");
-    assert!(!text.contains("$0.00"), "{text}");
+    let text = render_dashboard(&s, false, 20);
+    assert!(!text.contains("By model"), "{text}");
+    assert!(!text.contains("glm-5.3"), "{text}");
 }
 
 #[test]
 fn the_default_dashboard_shows_five_hour_weekly_and_monthly_windows() {
-    let text = render_dashboard(&dashboard_fixture(), false);
+    let text = render_dashboard(&dashboard_fixture(), false, 20);
     let windows = text
         .lines()
         .find(|line| line.starts_with("5h ") && line.contains(" · wk "))
@@ -737,27 +803,23 @@ fn the_default_dashboard_shows_five_hour_weekly_and_monthly_windows() {
     }
     assert_eq!(windows.matches("(reset").count(), 2, "{windows}");
     assert!(windows.contains("5h 19.9%"), "{windows}");
-    assert!(windows.contains("wk 8.0%"), "{windows}");
+    assert!(windows.contains("wk 8%"), "{windows}");
     // The 5-hour window already hit its reset; the weekly has its own boundary
     // from the account API. The month is the headline, not a third cell.
     assert!(windows.contains("5h 19.9% (reset now)"), "{windows}");
-    assert!(windows.contains("wk 8.0% (reset 6d 7h)"), "{windows}");
+    assert!(windows.contains("wk 8% (reset 6d 7h)"), "{windows}");
     assert!(!windows.contains("mo "), "month repeated: {windows}");
 }
 
 #[test]
 fn the_month_is_rendered_once_with_its_reset() {
-    let text = render_dashboard(&dashboard_fixture(), false);
+    let text = render_dashboard(&dashboard_fixture(), false, 20);
     let month = text
         .lines()
-        .find(|line| line.contains("monthly credits used"))
+        .find(|line| line.starts_with("12.2% of $70.00"))
         .expect("the month headline");
-    assert!(month.contains("resets in"), "{month}");
-    assert!(
-        !text.contains("12.2%"),
-        "the month's share is not published here"
-    );
     assert!(month.contains("resets in 13d 5h"), "{month}");
+    assert_eq!(text.matches("12.2%").count(), 1, "one month share: {text}");
     assert_eq!(text.matches("13d 5h").count(), 1, "one month reset: {text}");
     assert_eq!(
         text.lines().filter(|l| l.contains("mo ")).count(),
@@ -770,10 +832,9 @@ fn the_month_is_rendered_once_with_its_reset() {
 fn no_legend_or_footnote_prints_without_a_warning() {
     let mut s = dashboard_fixture();
     s.summary.total_cost = Some(s.model_rows.iter().map(|r| r.spend).sum());
-    let text = render_dashboard(&s, false);
+    let text = render_dashboard(&s, false, 20);
     for gone in [
         "Usage windows",
-        "By model",
         "TOP 3",
         "5H/WK",
         "by now",
@@ -784,34 +845,39 @@ fn no_legend_or_footnote_prints_without_a_warning() {
 }
 
 #[test]
-fn an_unsampled_disagreement_does_not_name_a_cause() {
-    // The fixture's account total is $9.25 against $81.58 in local rows: a gap
-    // this source can only attribute to usage outside the store.
-    let text = render_dashboard(&dashboard_fixture(), false);
-    assert!(text.contains("account $9.25 vs $81.58"), "{text}");
+fn the_local_panel_never_sits_beside_the_account_figures() {
+    // The panel is a local subset: the account's own total is not repeated next
+    // to it, and no gap is framed as a second reading of the same money.
+    let text = render_dashboard(&dashboard_fixture(), false, 20);
+    assert!(text.contains("By model (local sessions)"), "{text}");
     assert!(
-        text.contains("usage outside this store (another harness or machine)"),
+        text.contains("model rows are this machine's session logs"),
         "{text}"
     );
-    for cause in [
+    for gone in [
+        "outside this store",
+        "above the account total",
+        "$9.25",
         "allowance changed",
-        "limit change",
         "limit changed mid-period",
-        "recorded $",
     ] {
-        assert!(!text.contains(cause), "named a cause: {cause} in {text}");
+        assert!(!text.contains(gone), "{gone} in {text}");
     }
 }
 
 #[test]
-fn a_long_model_id_is_not_clipped() {
+fn a_long_model_id_is_kept_whole_without_a_width_and_ellipsised_with_one() {
     let mut s = dashboard_fixture();
     let id = format!("{}-flash", "x".repeat(90));
     s.model_rows[0].id = id.clone();
-    let text = render_dashboard(&s, false);
-    let wrapped = crate::wrap_text(&text, Some(30));
-    assert!(wrapped.lines().count() > 3, "{wrapped}");
-    assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+    // No width known: the table never cuts a row.
+    let text = render_dashboard_at(&s, false, None, 20);
+    assert!(text.contains(&id), "{text}");
+    // A narrow frame shrinks the name column (ellipsis) before any figure.
+    let narrow = render_dashboard_at(&s, false, Some(30), 20);
+    assert!(narrow.contains("$81.22"), "the figure survives: {narrow}");
+    assert!(!narrow.contains(&id), "the name is ellipsised: {narrow}");
+    assert!(narrow.contains('…'), "{narrow}");
 }
 
 #[test]
@@ -841,7 +907,7 @@ fn a_sentinel_window_prints_no_countdown_on_the_frame() {
     let mut s = dashboard_fixture();
     let h5 = s.credits.window_limits.five_hour.as_mut().unwrap();
     h5.reset_at = Some(0.0);
-    let text = render_dashboard(&s, false);
+    let text = render_dashboard(&s, false, 20);
     let windows = text
         .lines()
         .find(|line| line.starts_with("5h "))
@@ -853,14 +919,14 @@ fn a_sentinel_window_prints_no_countdown_on_the_frame() {
     );
     // The weekly still carries its own real countdown, so exactly one parenthetical.
     assert_eq!(windows.matches("(reset").count(), 1, "{windows}");
-    assert!(windows.contains("wk 8.0% (reset 6d 7h)"), "{windows}");
+    assert!(windows.contains("wk 8% (reset 6d 7h)"), "{windows}");
 }
 
 #[test]
 fn a_null_reset_window_prints_no_countdown_on_the_frame() {
     let mut s = dashboard_fixture();
     s.credits.window_limits.five_hour.as_mut().unwrap().reset_at = None;
-    let text = render_dashboard(&s, false);
+    let text = render_dashboard(&s, false, 20);
     let windows = text.lines().find(|line| line.starts_with("5h ")).unwrap();
     assert!(windows.contains("5h 19.9%"), "{windows}");
     assert_eq!(windows.matches("(reset").count(), 1, "{windows}");

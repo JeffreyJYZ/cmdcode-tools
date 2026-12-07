@@ -216,18 +216,16 @@ fn the_headline_names_the_period_the_windows_line_names_each_window() {
     let text = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
     let lines: Vec<&str> = text.lines().collect();
     assert!(lines[0].starts_with("OpenDesign · "), "{text}");
-    // The headline is the period total, in the shape `cmduse` uses: the spend,
-    // the cap and the share, all saying "monthly". It is never a short window.
-    assert!(lines[1].contains("monthly credits used"), "{text}");
+    // The headline is the period total, never a short window.
     assert!(
-        !lines[1].contains("5-hour"),
+        !lines[1].contains("5h"),
         "headline is not the 5h window: {text}"
     );
     // Every percentage on the windows line names its own window.
     let windows = lines[2];
     assert!(windows.contains("5h "), "{windows}");
     assert!(windows.contains("wk "), "{windows}");
-    assert_eq!(text.matches("credits used").count(), 1, "{text}");
+    assert_eq!(text.matches("mo ").count(), 0, "month repeated: {text}");
 }
 
 #[test]
@@ -236,8 +234,8 @@ fn a_local_fallback_headline_carries_no_server_denominator() {
     // month is measured locally — and the source word says so.
     let local = render::render_dashboard(&live_report(), &plan("go"), 10, false);
     let head = local.lines().nth(1).unwrap();
-    assert!(head.contains("monthly credits used"), "{local}");
-    assert!(local.contains("local estimate"), "{local}");
+    assert!(head.contains("$120.00 used"), "{local}");
+    assert!(local.contains("windows: local estimate"), "{local}");
     assert!(!local.contains("vela"), "{local}");
 }
 
@@ -260,25 +258,21 @@ fn the_default_dashboard_shows_its_published_windows() {
 #[test]
 fn the_month_appears_once_and_never_as_a_second_percentage() {
     // The month is the headline on both routes: the dollars there, and no `mo`
-    // cell below it. A server monthly policy is the one exception, and then the
-    // headline is that policy's own percentage.
+    // cell below it.
     let text = render::render_dashboard(&live_report(), &plan("go"), 10, false);
     let month = text.lines().nth(1).expect("the month headline").to_string();
-    assert!(month.contains("monthly credits used"), "{month}");
+    assert!(month.contains("of $120.00 used"), "{month}");
     assert_eq!(text.matches("mo ").count(), 0, "month once: {text}");
+    assert_eq!(text.matches("$120.00").count(), 1, "one month cap: {text}");
     let metered = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
     assert!(
-        metered
-            .lines()
-            .nth(1)
-            .unwrap()
-            .contains("monthly credits used"),
-        "{metered}"
+        !metered.lines().nth(1).unwrap().contains("5h"),
+        "the headline is not a short window: {metered}"
     );
 }
 
 #[test]
-fn a_window_without_a_reading_prints_nothing() {
+fn a_window_without_a_reading_prints_a_dash_never_a_zero() {
     // Rows older than five hours and seven days but inside the month: the two
     // short windows have no reading, so no `0%` stands in for a measurement.
     // The month has one, and keeps it.
@@ -290,25 +284,22 @@ fn a_window_without_a_reading_prints_nothing() {
     )]);
     report.snapshot = None;
     let text = render::render_dashboard(&report, &plan("go"), 10, false);
-    assert!(text.contains("monthly credits used"), "{text}");
-    for gone in ["5h ", "wk ", "(reset"] {
+    assert!(text.contains("$120.00 used"), "{text}");
+    for gone in ["5h 0", "wk 0", "(reset"] {
         assert!(!text.contains(gone), "unfounded {gone}: {text}");
     }
+    assert!(text.contains("5h — · wk —"), "{text}");
 }
 
 #[test]
 fn a_local_window_says_it_is_local_once() {
     let text = render::render_dashboard(&live_report(), &plan("go"), 10, false);
-    let windows = text
-        .lines()
-        .find(|line| line.starts_with("5h ") && line.contains(" · wk "))
-        .expect("the local windows line");
     assert_eq!(
-        windows.matches("local estimate").count(),
+        text.matches("windows: local estimate").count(),
         1,
-        "one marker for the line: {windows}"
+        "one source line: {text}"
     );
-    assert!(!windows.contains("(reset"), "no invented reset: {windows}");
+    assert!(!text.contains("(reset"), "no invented reset: {text}");
 }
 
 #[test]
@@ -363,10 +354,7 @@ fn no_window_is_shown_that_the_source_does_not_publish() {
     // The month is the headline; a snapshot weekly is a reading, so it prints
     // on the windows line with its own label.
     assert!(
-        text.lines()
-            .nth(1)
-            .unwrap()
-            .contains("monthly credits used"),
+        text.lines().nth(1).unwrap().contains("$310.00 used"),
         "{text}"
     );
     let windows = text.lines().nth(2).expect("the windows line");
@@ -376,9 +364,15 @@ fn no_window_is_shown_that_the_source_does_not_publish() {
 #[test]
 fn local_rows_sit_under_a_column_that_names_them() {
     let text = render::render_dashboard(&dashboard_report(), &plan("go"), 10, false);
-    assert!(text.contains("MODEL SPEND\n"), "{text}");
-    let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
-    assert!(row.starts_with("deepseek-v4.1-flash $"), "{row}");
+    assert!(text.contains("Model spend\n"), "{text}");
+    let row = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("deepseek"))
+        .unwrap();
+    assert!(
+        row.trim_start().starts_with("deepseek-v4.1-flash "),
+        "{row}"
+    );
     assert!(!text.contains("LIMIT"), "{text}");
     assert!(!text.contains("LOCAL"), "{text}");
 }
@@ -406,7 +400,7 @@ fn the_compact_default_shows_every_published_window() {
     // server meter is needed for any of them.
     let text = render::render_dashboard(&live_report(), &plan("go"), 10, false);
     let head = text.lines().nth(1).expect("the month headline");
-    assert!(head.contains("monthly credits used"), "{text}");
+    assert!(head.contains("of $120.00 used"), "{text}");
     let windows = text
         .lines()
         .find(|line| line.starts_with("5h "))
@@ -421,16 +415,12 @@ fn the_compact_default_shows_every_published_window() {
 #[test]
 fn a_local_estimate_is_declared_once_per_line() {
     let text = render::render_dashboard(&live_report(), &plan("go"), 10, false);
-    let windows = text
-        .lines()
-        .find(|line| line.starts_with("5h "))
-        .expect("the windows line");
     assert_eq!(
-        windows.matches("local estimate").count(),
+        text.matches("windows: local estimate").count(),
         1,
-        "one marker for the line: {windows}"
+        "one source line: {text}"
     );
-    assert!(!windows.contains("no session cookie"), "{windows}");
+    assert!(!text.contains("no session cookie"), "{text}");
 }
 
 #[test]
@@ -458,14 +448,12 @@ fn the_window_line_uses_the_cap_class_of_the_models_used() {
     let windows = text.lines().find(|l| l.starts_with("5h ")).unwrap();
     assert!(windows.contains(&expected), "{expected} in {windows}");
     // The line names the set it used, once, so the divisor is never ambiguous.
-    assert_eq!(windows.matches("Flash caps").count(), 1, "{windows}");
+    assert_eq!(text.matches("Flash caps").count(), 1, "{text}");
     // A model on the plan's own set needs no marker: there is nothing to
     // disambiguate when every row divides by the published cap.
     let eco = super::fixture::report(&[row(NOW_MS - 60_000, "glm-5.3-flash", 30_892, 147)]);
     let text = render::render_dashboard(&eco, &plan("go"), 10, false);
-    if let Some(windows) = text.lines().find(|l| l.starts_with("5h ")) {
-        assert!(!windows.contains("caps"), "single set: {windows}");
-    }
+    assert!(!text.contains("caps"), "single set: {text}");
 }
 
 #[test]
@@ -504,15 +492,11 @@ fn verbose_is_unchanged() {
 #[test]
 fn a_plan_without_a_five_hour_cap_prints_no_five_hour_cell() {
     // Plus/Pro/Max publish a monthly and a 7-day cap and no 5-hour one, so the
-    // line carries exactly those two — not a `—`, not a footnote. The month is
-    // the headline, so the windows line holds the weekly alone.
+    // line carries exactly those two, not a `5h —` cell.
     for id in ["plus", "pro", "max"] {
         let text = render::render_dashboard(&live_report(), &plan(id), 10, false);
         assert!(
-            text.lines()
-                .nth(1)
-                .unwrap()
-                .contains("monthly credits used"),
+            text.lines().nth(1).unwrap().contains("used"),
             "{id}: {text}"
         );
         let windows = text
@@ -530,12 +514,18 @@ fn a_plan_without_a_five_hour_cap_prints_no_five_hour_cell() {
 
 #[test]
 fn a_long_model_id_is_not_clipped() {
+    // The frame never cuts a figure: a name too long for its column is
+    // ellipsised, and the spend after it survives.
     let mut report = dashboard_report();
     let id = format!("{}-flash", "x".repeat(90));
     report.models[0].id = id.clone();
     let text = render::render_dashboard(&report, &plan("go"), 10, false);
-    let wrapped = crate::wrap_text(&text, Some(30));
-    assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+    let row = text
+        .lines()
+        .find(|l| l.trim_start().starts_with('x'))
+        .expect("the model row");
+    assert!(row.contains('…'), "the name is ellipsised: {row}");
+    assert!(row.contains('$'), "the spend survives: {row}");
 }
 
 #[test]

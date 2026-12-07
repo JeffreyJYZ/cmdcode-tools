@@ -61,18 +61,4 @@ impl Ink {
     pub fn bold_on(&self, text: String) -> String {
         format!("{}{text}{}", self.bold, self.reset)
     }
-
-    /// Severity for a used share — `cmduse`'s thresholds, so the four binaries
-    /// colour the same number the same way.
-    pub fn for_pct(&self, used: f64) -> &'static str {
-        if !self.colour {
-            ""
-        } else if used >= 90.0 {
-            self.red
-        } else if used >= 70.0 {
-            self.yellow
-        } else {
-            self.green
-        }
-    }
 }

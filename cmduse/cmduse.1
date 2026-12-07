@@ -99,10 +99,11 @@ Runtime failure (network, auth, config write, report fetch).
 Argument parse error; a message was printed to stderr.
 .SH SUBCOMMANDS
 With no subcommand, \fBcmduse\fR runs the live dashboard in watch mode.  With
-\fB\-1\fR it fetches once and prints.  The dashboard closes with a \fBBy model\fR
+\fB\-1\fR it fetches once and prints.  The dashboard carries a \fBBy model\fR
 table of the top six models by cost, read from this machine's local sessions (the
-account API has no per\-model dimension), the same panel \fBocuse\fR and
-\fBarkuse\fR show.
+account API has no per\-model dimension), followed by one footnote per fact.
+Every binary supplies its own table columns to the same frame; see THE LIVE
+DASHBOARD.
 .TP
 .B daily
 Account usage by UTC day for the last \fI\-\-days\fR N days (default 7, max
@@ -340,23 +341,75 @@ Print usage and exit 0.  Accepts "help" as a bare word too.
 Config subcommand; see SUBCOMMANDS.
 .SH THE LIVE DASHBOARD
 With no subcommand, \fBcmduse\fR renders a frame and rewrites it in place
-every interval.  All line content is clipped to the terminal width and the
-frame never exceeds what the window holds, so it cannot wrap or scroll
-during normal operation.
+every interval.  Every prose line is wrapped to the terminal width on word
+boundaries, never cut mid\-word, and table rows stay unwrapped so their columns
+remain aligned.
+.SS The shared frame
+All five binaries (\fBcmduse\fR, \fBocuse\fR, \fBarkuse\fR, \fBoduse\fR and
+\fBquse\fR) draw the dashboard through one renderer.  Each supplies only its own
+rows: window rows, the period summary, the model table and footnotes.  The
+layout is identical everywhere, and what differs is what a source actually
+publishes.
+.PP
+A frame is, in order:
+.IP 1.
+the header: product, plan and period end date;
+.IP 2.
+the headline window: the period's percentage, its spend, its reset and its
+source word;
+.IP 3.
+the secondary windows on one line, each with its own reset;
+.IP 4.
+the headline's gauge on its own indented row, dropped when the frame is too
+narrow to draw a readable one;
+.IP 5.
+the period summary;
+.IP 6.
+the per\-model table;
+.IP 7.
+footnotes, one fact each.
+.PP
+An error line comes last, and only when there is something the reader can act
+on.
+.PP
+The table columns are source\-forced: \fBcmduse\fR is MODEL REQS TOKENS COST
+plus a TOTAL row, \fBocuse\fR is MODEL LIMIT SPEND USE 5H WK REQ, \fBarkuse\fR
+is MODEL COEF AFP REQ, \fBoduse\fR is MODEL SPEND, and \fBquse\fR is MODEL
+TURNS TOKENS.
+.PP
+Four rules hold on every frame.  Every percentage states its own window, so a
+5\-hour figure never takes the headline slot the period owns.  A percentage the
+server supplied prints exactly as given (\fI53\fR, never \fI53.0\fR), while a
+locally computed one carries one decimal.  A missing reading prints a dash or a
+short note, never \fI0%\fR: zero is a measurement, and printing it for silence
+would claim an empty window.  Every figure names its source (\fIaccount\fR,
+\fIlocal\fR, \fIserver\fR, \fIvela\fR, \fIlocal estimate\fR), and a local
+estimate never sits beside a server figure without its label.
 .SS Layout (default)
-The default frame is deliberately short.  One header line names the plan and
-the period's end date; the next line is the account API's own monthly credit
-pool \(em used dollars from remaining credits against the published cap, with
-its reset \(em and is the only headline figure.  No console percentage exists
-here, so none is invented.  One dim line below carries only the shorter windows
-\(em 5\-hour and weekly, each with \fBits own\fR reset instant from the account
-API.  The month is the headline and is never repeated.  Only columns the source
-can fill are printed.  A
-table appears only when this machine actually recorded model spend; its header
-is \fIMODEL SPEND (local sessions)\fR and a row whose spend rounds to $0.00 is
-omitted.  A gap between the account total and local spend prints both figures
-and attributes it only to usage outside this store (another harness or
-machine) \(em this source has no per\-model limits that could move.
+The default frame is short and dense.  One header line names the plan and the
+period's end date.  The next line is the account API's own monthly credit pool,
+used dollars from remaining credits against the published cap, with its reset:
+the only headline figure.  No console percentage exists here, so none is
+invented.  One dim line below carries only the shorter windows, 5\-hour and
+weekly, each with \fBits own\fR reset instant from the account API.  The month
+is the headline and is never repeated.  In colour the headline's gauge follows
+on its own indented row.  A summary line gives the period's requests,
+input/output tokens and success rate, fitted to the width as whole cells.  Then
+a \fIBy model (local sessions)\fR table (MODEL, REQS, TOKENS, COST, plus a
+TOTAL row over every row) appears only when this machine actually recorded
+model spend; a row whose spend rounds to $0.00 is omitted.  Footnotes close the
+frame: the credit pool's composition, the source of the credit figures, and
+the source of the model rows.
+.RS
+.nf
+Command Code · GOAT · ends 2027-01-05
+22.2% of $70.00 used · $15.51 · resets in 28d 17h · server
+5h 42.1% (reset 11m) · wk 44.3% (reset 4d 21h)
+8.6K requests · 2505.6M in/7.8M out tokens · 100% success
+credits $54.49 monthly · $0.09 purchased · $0.00 free
+credit figures from the Command Code account API
+.fi
+.RE
 \fB\-\-verbose\fR restores the full layout below byte\-for\-byte.
 .SS Layout (full mode)
 The frame is, top to bottom:

@@ -11,7 +11,10 @@ use cmduse_core::money;
 
 use super::ink::Ink;
 
-pub fn wallet_line(ink: &Ink, report: &Report) -> String {
+/// The wallet's value and qualifiers, or the reason it is absent: one source
+/// for the verbose line and the frame footnote, so the two cannot disagree on
+/// what was read. The third field is whether a number was measured at all.
+fn wallet_parts(report: &Report) -> Option<(String, String, bool)> {
     match &report.wallet {
         Some(wallet) => {
             let mut bits = vec![money(wallet.balance_usd)];
@@ -34,11 +37,25 @@ pub fn wallet_line(ink: &Ink, report: &Report) -> String {
                 let day = expiry.get(..10).unwrap_or(expiry);
                 suffix.push_str(&format!(" · expires {day}"));
             }
-            format!("wallet: {}{suffix}\n", ink.cyan_on(bits.join(" · ")))
+            Some((bits.join(" · "), suffix, true))
         }
-        None => match &report.wallet_error {
-            Some(why) => format!("{}wallet: {why}{}\n", ink.dim, ink.reset),
-            None => String::new(),
-        },
+        None => report
+            .wallet_error
+            .clone()
+            .map(|why| (why, String::new(), false)),
     }
+}
+
+pub fn wallet_line(ink: &Ink, report: &Report) -> String {
+    match wallet_parts(report) {
+        Some((value, suffix, true)) => format!("wallet: {}{suffix}\n", ink.cyan_on(value)),
+        Some((reason, _, false)) => format!("{}wallet: {reason}{}\n", ink.dim, ink.reset),
+        None => String::new(),
+    }
+}
+
+/// The same wallet as one plain sentence, for the frame's footnotes (the frame
+/// paints them dim itself).
+pub fn wallet_note(report: &Report) -> Option<String> {
+    wallet_parts(report).map(|(value, suffix, _)| format!("wallet: {value}{suffix}"))
 }

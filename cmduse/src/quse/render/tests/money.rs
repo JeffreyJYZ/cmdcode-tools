@@ -6,34 +6,32 @@ use super::fixtures::{meter, report, view, USED_PCT};
 use crate::quse::render::*;
 use crate::quse::status::Source;
 
-/// The headline's used-USD comes from the **server's percentage**, never from
-/// this store's tokens. Priced locally the same account reads ~5× the server's
-/// figure, so a test that passes only on one derivation cannot catch the swap.
+/// The headline's credit count comes from the **server's percentage**, never
+/// from this store's tokens. Priced locally the same account reads ~5× the
+/// server's figure, so a test that passes only on one derivation cannot catch
+/// the swap.
 #[test]
-fn the_headline_used_usd_comes_from_the_server_percentage() {
+fn the_headline_credits_come_from_the_server_percentage() {
     let source = Source::Cli(meter());
     let report = report();
     let frame = dashboard(&view(&source, &report));
     let headline = frame.lines().nth(1).expect("a meter line");
-    // 3.0218% of 45,000 = 1,359.8 credits = $3.40 — the server's own arithmetic.
-    let expected_credits = 45_000.0 * USED_PCT / 100.0;
-    let expected_usd = expected_credits / 400.0;
+    // 3.0218% of 45,000 = 1,359.8 credits, printed as the whole count 1,360.
+    let expected = crate::report_render::grouped((45_000.0 * USED_PCT / 100.0).round());
     assert!(
-        headline.contains(&cmduse_core::money(expected_usd)),
-        "expected {} in {headline}",
-        cmduse_core::money(expected_usd)
+        headline.contains(&format!("({expected})")),
+        "expected {expected} in {headline}"
     );
-    // And the denominator is usage value (credits / 400), never a price field.
+    // The headline states the quota it is a share of.
     assert!(
-        headline.contains(&cmduse_core::money(45_000.0 / 400.0)),
-        "expected $112.50 in {headline}"
+        headline.contains("45,000"),
+        "expected the quota in {headline}"
     );
     // The local token price is nowhere on this line — it is a different, larger
     // number and would read as the same measurement.
     let local = view(&source, &report).local();
     assert!(
-        !headline.contains(&cmduse_core::money(local.usd))
-            || (local.usd - expected_usd).abs() < 0.005,
+        !headline.contains(&cmduse_core::money(local.usd)),
         "the local price must not appear as the headline: {headline}"
     );
 }
@@ -68,11 +66,11 @@ fn the_cap_is_credits_over_the_credit_rate_not_a_price_field() {
     );
 }
 
-/// No local dollar figure appears on the frame at all — the server's usage value
-/// is the only money a human sees, so a ~5× local price can never be read as the
-/// same measurement.
+/// No local dollar figure appears on the frame at all. The only money is the
+/// server's pair, labelled, plus the credit rate's `$1`; a ~5× local price can
+/// never be read as the same measurement.
 #[test]
-fn the_frame_prints_only_the_servers_money() {
+fn the_frame_prints_no_local_money() {
     let source = Source::Cli(meter());
     let report = report();
     let frame = dashboard(&view(&source, &report));
@@ -84,10 +82,15 @@ fn the_frame_prints_only_the_servers_money() {
         .collect();
     assert_eq!(
         dollars,
-        vec!["$3.40", "$112.50"],
-        "the only money on the frame is the server's pair"
+        vec!["$3.40", "$112.50", "$1"],
+        "the only money is the server's headline pair and the credit rate: {dollars:?}"
     );
-    // And neither is the local estimate.
+    // The pair is on the headline, under the meter's own source word, so it
+    // cannot read as a local price.
+    let headline = frame.lines().nth(1).expect("a meter line");
+    assert!(headline.contains("$3.40 of $112.50 used"), "{headline}");
+    assert!(headline.ends_with("· server"), "{headline}");
+    // And in particular not the local estimate.
     let local = view(&source, &report).local().usd;
     assert!(
         !frame.contains(&cmduse_core::money(local)),
@@ -95,10 +98,10 @@ fn the_frame_prints_only_the_servers_money() {
     );
 }
 
-/// Rule 2: the local line carries turns and tokens only — **no dollar amount**,
-/// because cache price is unpublished and the only alternative is a fabrication.
+/// Rule 2: the local figures are turns and tokens, with no dollar amount of
+/// their own. The server's money is on the headline, not here.
 #[test]
-fn the_local_line_carries_no_dollar_amount() {
+fn the_local_line_carries_no_local_dollar_amount() {
     let source = Source::Cli(meter());
     let report = report();
     let frame = dashboard(&view(&source, &report));

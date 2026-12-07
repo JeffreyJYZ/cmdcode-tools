@@ -241,19 +241,57 @@ fn margin_counts_against_the_wrap_budget() {
 }
 
 #[test]
-fn multibyte_glyphs_are_budgeted_in_bytes() {
-    // `·` is two bytes: awk length counts 41 for a 40-character row. The wrap
-    // budget is bytes so byte-counting scripts and the flag agree.
+fn multibyte_glyphs_are_budgeted_in_columns() {
+    // `·` is one column, two bytes: the row may exceed 40 bytes while still
+    // fitting the 40-column budget the terminal actually draws.
     let line = format!(
         "period: {} · 73.9K requests · $70.63 · 267.9M in",
         "2026-12-13"
     );
     let lines = crate::wrap_line(&line, Some(40));
+    assert!(lines.len() > 1, "the ASCII words still wrap: {lines:?}");
     for wrapped in &lines {
-        assert!(wrapped.len() <= 40, "byte budget: {wrapped:?}");
         assert!(
             crate::visible_columns(wrapped) <= 40,
             "column budget: {wrapped:?}"
+        );
+    }
+}
+
+#[test]
+fn a_multibyte_frame_line_is_not_rewrapped() {
+    // Cells joined by ` · `, sized so the line fits `width` columns but not
+    // `width` bytes: the one-shot re-wrap must leave every cell whole.
+    for (width, cell_len, cells) in [(40, 5, 5), (60, 6, 7), (80, 7, 8)] {
+        let cells: Vec<String> = (0..cells).map(|i| format!("{i:0cell_len$}")).collect();
+        let line = cells.join(" · ");
+        assert!(
+            crate::visible_columns(&line) <= width,
+            "{width}: fits columns"
+        );
+        assert!(line.len() > width, "{width}: over the old byte budget");
+        assert_eq!(
+            crate::wrap_line(&line, Some(width)),
+            vec![line.clone()],
+            "{width}: a cell was split"
+        );
+    }
+}
+
+#[test]
+fn a_gauge_line_is_not_rewrapped_by_its_byte_count() {
+    // `━`/`╱` are three bytes and one column each: 32 columns, 84 bytes.
+    for width in [40, 60, 80] {
+        let line = format!("  {}{} 99%", "━".repeat(13), "╱".repeat(13));
+        assert!(
+            crate::visible_columns(&line) <= width,
+            "{width}: fits columns"
+        );
+        assert!(line.len() > width, "{width}: over the old byte budget");
+        assert_eq!(
+            crate::wrap_line(&line, Some(width)),
+            vec![line.clone()],
+            "{width}: the gauge or its figure was split"
         );
     }
 }

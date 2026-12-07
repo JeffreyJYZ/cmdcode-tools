@@ -5,6 +5,8 @@ pub mod caps;
 pub mod catalog;
 pub mod catalog_json;
 pub mod dash;
+mod dash_notes;
+mod dash_rows;
 pub mod ink;
 pub mod json;
 pub mod live;
