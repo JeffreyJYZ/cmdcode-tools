@@ -294,27 +294,6 @@ fn meter_reset(meter: &crate::ocuse::api::Meter, dur_secs: Option<u64>) -> Optio
     }
 }
 
-/// One short window as the compact line prints it: `("5h", text, reset)`.
-///
-/// A window the server reports at 0% has had nothing spent in it, so its
-/// countdown measures the remainder of a block that is still empty — and right
-/// after a roll that remainder is the whole window length, printing `5h 0m`,
-/// the same digits a fabricated instant would produce. The zero is a real
-/// reading, so the window stays on the line; only the percentage is replaced by
-/// what it means.
-fn window_part<'a>(
-    label: &'a str,
-    meter: &crate::ocuse::api::Meter,
-    now_ms: i64,
-) -> (&'a str, String, Option<String>) {
-    let reset = crate::render::reset_countdown(meter.reset_ms(), now_ms);
-    if meter.percent <= 0.0 && reset.is_some() {
-        (label, "no usage yet".to_string(), reset)
-    } else {
-        (label, format!("{}%", given_pct(meter.percent)), reset)
-    }
-}
-
 /// What a meter's percentage says, for a machine audience: `usage` when it
 /// measured spend, `no-usage` when the window rolled and is still empty, and
 /// `unknown` when it reports zero with no reset instant — then a rollover
@@ -473,7 +452,19 @@ fn width() -> Option<usize> {
     (cols > 0).then_some(cols)
 }
 
-/// `limit` rows to show; `usize::MAX` for all. The default is the compact
+/// The width to wrap a frame at when the caller named none: the `--width` the
+/// CLI stored here, the terminal's own column count, `COLUMNS`, then 100. The
+/// other binaries' adapters read this too, since `--width` is parsed once, in
+/// the shared CLI.
+pub fn resolved_width() -> usize {
+    crate::resolve_width(
+        width(),
+        crate::term_size().map(|(_, cols)| cols),
+        crate::columns_env(),
+    )
+}
+
+/// `limit` rows to show; `usize::MAX` for all. The default is the framed
 /// dashboard; `--verbose` keeps the original full layout byte-for-byte.
 pub fn render_text(
     report: &Report,
@@ -485,7 +476,7 @@ pub fn render_text(
     if VERBOSE.load(Ordering::Relaxed) {
         render_verbose(report, db_path, rows, colour, bar_width)
     } else {
-        render_dashboard(report, rows, colour, width())
+        dashboard_frame(report, rows, colour, width(), bar_width)
     }
 }
 
@@ -503,160 +494,290 @@ fn compact_pct(spend: f64, limit: f64) -> String {
     }
 }
 
-/// The default dashboard: one header line, the console's own meter as the only
-/// headline number, then one line per model that spent under a table whose
-/// `LOCAL` column says plainly that its percentages are this store's estimate.
-/// The endpoint publishes no per-model meter, so none is invented here. The
-/// name field takes the widest id, every numeric cell is right-aligned in the
-/// width its header needs, and each line is wrapped at `width` (from
-/// `--width`) so an overlong id keeps every glyph on continuation lines.
+/// The default dashboard, drawn through the shared frame: the month's own
+/// share leads (the time-weighted blend when cap history sampled a change, the
+/// endpoint's figure otherwise), the two shorter windows follow on one line,
+/// the period aggregate sits under them, and one table carries each model
+/// against its own limit. The frame owns layout, percentage precision, the
+/// gauge and wrapping; this file supplies only the rows.
 pub fn render_dashboard(
     report: &Report,
     rows: usize,
     colour: bool,
     width: Option<usize>,
 ) -> String {
-    let ink = Ink::new(colour);
-    let mut out = String::from("OpenCode Go");
-    if !report.period_label.is_empty() {
-        out.push_str(&format!(" · {}", report.period_label));
-    }
-    if let Some(end) = report.period_end_ms {
-        out.push_str(&format!(", ends {}", date_of(end / 86_400_000)));
-    }
-    out.push('\n');
+    dashboard_frame(report, rows, colour, width, DEFAULT_BAR_WIDTH)
+}
 
-    // The vendor's meter is the real number; local figures are reference only.
-    // It leads, unqualified, and is never repeated beside a model row.
-    if let Some(account) = &report.account {
-        out.push_str(&format!(
-            "{}% of limit used",
-            given_pct(account.monthly.percent)
-        ));
-        if let Some(at) = account.monthly.reset_ms() {
-            let secs = ((at - report.now_ms) / 1000).max(0) as u64;
-            if secs > 0 {
-                out.push_str(&format!(" · resets in {}", duration(secs)));
-            }
+/// The same frame with the CLI's parsed gauge width (`--bar-width`).
+fn dashboard_frame(
+    report: &Report,
+    rows: usize,
+    colour: bool,
+    width: Option<usize>,
+    bar_width: usize,
+) -> String {
+    crate::frame::render(
+        &frame_of(report, rows),
+        &crate::frame::RenderOptions {
+            width: width.unwrap_or_else(resolved_width),
+            colour,
+            ascii: false,
+            bar_width,
+        },
+    )
+}
+
+/// One countdown to a reset instant: no instant, an implausible one, or one
+/// already past reads as absent, never as a guessed next boundary.
+fn countdown(at_ms: Option<i64>, now_ms: i64) -> Option<String> {
+    let at = at_ms.filter(|ms| *ms as f64 >= cmduse_core::wire::MIN_PLAUSIBLE_EPOCH_MS)?;
+    let secs = (at - now_ms).max(0) / 1000;
+    (secs > 0).then(|| duration(secs as u64))
+}
+
+/// The dashboard as a [`crate::frame::Frame`]: every row is a fact the source
+/// gave, and the frame decides where it goes.
+fn frame_of(report: &Report, rows: usize) -> crate::frame::Frame {
+    use crate::frame::{Frame, ModelTable};
+
+    let account = report.account.as_ref();
+    let mut frame = Frame {
+        title: "OpenCode Go".into(),
+        // No plan id reaches this renderer; the period is the one context word
+        // the header can carry, and the old compact header printed it too.
+        plan: (!report.period_label.is_empty()).then(|| report.period_label.clone()),
+        period_end: report
+            .period_end_ms
+            .map(|ms| date_of(ms.div_euclid(86_400_000))),
+        ..Frame::default()
+    };
+    frame.windows.push(month_row(report, account));
+    match account {
+        Some(account) => {
+            frame
+                .windows
+                .push(meter_row("5h", &account.rolling, report.now_ms));
+            frame
+                .windows
+                .push(meter_row("wk", &account.weekly, report.now_ms));
         }
-        out.push('\n');
-
-        // The meter above is the month, with its own reset. These are only the
-        // shorter windows behind it, each with the reset the endpoint gave it —
-        // printing the month again here would say the same thing twice.
-        // Information, not explanation: no bars, no pace, no footnotes.
-        let windows = crate::render::windows_line(&[
-            window_part("5h", &account.rolling, report.now_ms),
-            window_part("wk", &account.weekly, report.now_ms),
-        ]);
-        for piece in crate::wrap_line(&ink.dim_on(windows), width) {
-            out.push_str(&piece);
-            out.push('\n');
+        None => {
+            frame
+                .windows
+                .push(local_row("5h", &report.five_hour, report, "5-hour"));
+            frame
+                .windows
+                .push(local_row("wk", &report.weekly, report, "Weekly"));
         }
     }
+    // The period spend is not repeated here: the headline above already
+    // prints it, and a second `$91.35` on the next line reads as a different
+    // measurement. Requests and tokens are the aggregate facts only this
+    // line carries.
+    frame.summary = Some(format!(
+        "{} requests · {} in / {} out tokens",
+        compact(report.month.requests),
+        compact(report.month.input),
+        compact(report.month.output),
+    ));
 
-    // `totals.month.cost` is the all-model period spend; a row's own spend is
-    // its `ModelUsage.month.cost` (the focus row uses lane W's authoritative
-    // `cap_blend.spend`). No figure here is hardcoded or recut.
-    let mut models: Vec<&ModelUsage> = report
+    let models: Vec<&ModelUsage> = report
         .models
         .iter()
         .filter(|model| model.month.cost > 0.0)
         .collect();
-    models.sort_by(|a, b| {
-        b.month
-            .cost
-            .partial_cmp(&a.month.cost)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| a.id.cmp(&b.id))
-    });
     let shown = models.len().min(rows);
     let focus = report.cap_blend.model.as_deref();
-    // Build the cells before the widths: one pass for the values, one for the
-    // columns, so the header and every row divide on exactly the same edges.
-    // Lane W's authoritative spend for the focused model is `cap_blend.spend`;
-    // every other row keeps its own `month.cost`. The all-model
-    // `report.month.cost` is a different measure and is never divided by one
-    // model's cap here.
-    let mut cells: Vec<(String, String, String, String)> = Vec::new();
-    for model in models.iter().take(shown) {
-        let spend = if focus == Some(model.id.as_str()) {
-            report.cap_blend.spend
-        } else {
-            model.month.cost
-        };
-        let limit = model.limit.filter(|limit| *limit > 0.0);
-        cells.push((
-            model.id.clone(),
-            money(spend),
-            limit.map(cap_money).unwrap_or_default(),
-            limit.map(|cap| compact_pct(spend, cap)).unwrap_or_default(),
-        ));
-    }
-    let widest = |column: usize, header: &str| {
-        cells
+    if !models.is_empty() {
+        let mut table_rows: Vec<crate::frame::ModelRow> = models
             .iter()
-            .map(|cell| match column {
-                0 => &cell.0,
-                1 => &cell.1,
-                2 => &cell.2,
-                _ => &cell.3,
+            .take(shown)
+            .map(|model| {
+                let spend = if focus == Some(model.id.as_str()) {
+                    report.cap_blend.spend
+                } else {
+                    model.month.cost
+                };
+                let limit = model.limit.filter(|limit| *limit > 0.0);
+                crate::frame::ModelRow {
+                    name: model.id.clone(),
+                    cells: vec![
+                        limit.map(cap_money).unwrap_or_default(),
+                        money(spend),
+                        limit.map(|cap| compact_pct(spend, cap)).unwrap_or_default(),
+                        money(model.five_hour.cost),
+                        money(model.weekly.cost),
+                        compact(model.month.requests),
+                    ],
+                }
             })
-            .map(|text| text.chars().count())
-            .max()
-            .unwrap_or(0)
-            .max(header.chars().count())
-    };
-    let name_w = widest(0, "MODEL");
-    let spend_w = widest(1, "SPEND");
-    let limit_w = widest(2, "LIMIT");
-    let local_w = widest(3, "LOCAL");
-    // Aligned rows are table rows, so the CLI's `wrap_text` leaves them alone;
-    // wrap them here, with the same helper, at the resolved `--width`.
-    let emit = |out: &mut String, line: String| {
-        for piece in crate::wrap_line(line.trim_end(), width) {
-            out.push_str(&piece);
-            out.push('\n');
+            .collect();
+        if models.len() > shown {
+            table_rows.push(crate::frame::ModelRow {
+                name: format!("… {} more", models.len() - shown),
+                cells: Vec::new(),
+            });
         }
-    };
-    out.push('\n');
-    emit(
-        &mut out,
-        format!(
-            "{:<name_w$} {:>spend_w$} {:>limit_w$} {:>local_w$}",
-            "MODEL",
-            "SPEND",
-            "LIMIT",
-            "LOCAL",
-            name_w = name_w,
-            spend_w = spend_w,
-            limit_w = limit_w,
-            local_w = local_w,
-        ),
-    );
-    for (id, spend, limit, local) in &cells {
-        emit(
-            &mut out,
-            format!(
-                "{:<name_w$} {} {:>limit_w$} {:>local_w$}",
-                id,
-                ink.cyan_on(format!("{:>spend_w$}", spend, spend_w = spend_w)),
-                limit,
-                local,
-                name_w = name_w,
-                limit_w = limit_w,
-                local_w = local_w,
-            ),
-        );
+        frame.table = Some(ModelTable {
+            title: "Models".into(),
+            columns: ["MODEL", "LIMIT", "SPEND", "USE", "5H", "WK", "REQ"]
+                .map(str::to_string)
+                .to_vec(),
+            rows: table_rows,
+        });
     }
-    if models.len() > shown {
-        emit(
-            &mut out,
-            ink.dim_on(format!("… {} more", models.len() - shown)),
-        );
-    }
+    frame.footnotes = dashboard_notes(report, &models, shown);
+    frame
+}
 
-    let mut warnings: Vec<String> = Vec::new();
+/// The month: the headline, and the one row allowed to carry the blended share.
+fn month_row(
+    report: &Report,
+    account: Option<&crate::ocuse::api::Usage>,
+) -> crate::frame::WindowRow {
+    use crate::frame::{PctSource, Unit, WindowRow};
+
+    match account {
+        Some(account) => WindowRow {
+            label: "Monthly".into(),
+            used: report.month.cost,
+            cap: None,
+            unit: Unit::Dollars,
+            pct: Some(report.cap_blend.percent),
+            pct_source: if report.cap_blend.percent_source == "blended" {
+                PctSource::Blended
+            } else {
+                PctSource::Server
+            },
+            reset: countdown(account.monthly.reset_ms(), report.now_ms),
+            note: None,
+            bar: true,
+            ..WindowRow::default()
+        },
+        None => {
+            let cap = window_caps(report, "Monthly").0.filter(|cap| *cap > 0.0);
+            let pct = cap
+                .filter(|_| report.month.requests > 0)
+                .map(|cap| report.month.cost / cap * 100.0);
+            WindowRow {
+                label: "Monthly".into(),
+                used: report.month.cost,
+                cap,
+                unit: Unit::Dollars,
+                pct,
+                pct_source: PctSource::Local,
+                reset: report
+                    .period_end_ms
+                    .and_then(|end| countdown(Some(end), report.now_ms)),
+                // A spend with no published cap to divide by is still a real
+                // figure: it prints, labelled, instead of a fabricated 0%.
+                note: pct.is_none().then(|| {
+                    if report.month.cost > 0.0 {
+                        format!("{} spent (local estimate)", money(report.month.cost))
+                    } else {
+                        "no usage yet".into()
+                    }
+                }),
+                bar: pct.is_some(),
+                ..WindowRow::default()
+            }
+        }
+    }
+}
+
+/// One account meter as a secondary row. A served percent is a measurement,
+/// zero included, so it prints (the model table shows `$0.00` for the same
+/// window and the two surfaces must agree). Only a zero with no reset instant
+/// is unmeasured: a rollover cannot be told from a reading that never arrived,
+/// so that one says so instead of claiming `0%`.
+fn meter_row(
+    label: &str,
+    meter: &crate::ocuse::api::Meter,
+    now_ms: i64,
+) -> crate::frame::WindowRow {
+    use crate::frame::{PctSource, WindowRow};
+
+    let reset = countdown(meter.reset_ms(), now_ms);
+    let unmeasured = meter.percent <= 0.0 && reset.is_none();
+    WindowRow {
+        label: label.into(),
+        pct: (!unmeasured).then_some(meter.percent),
+        pct_source: PctSource::Server,
+        reset,
+        note: unmeasured.then(|| "no reading".into()),
+        ..WindowRow::default()
+    }
+}
+
+/// One locally cut window, measured against the published cap of the biggest
+/// spender when there is one. No reset: a rolling cut has no boundary the plan
+/// anchors, so a countdown here would move on every frame.
+fn local_row(
+    label: &str,
+    totals: &Totals,
+    report: &Report,
+    window: &str,
+) -> crate::frame::WindowRow {
+    use crate::frame::{PctSource, Unit, WindowRow};
+
+    let cap = window_caps(report, window).0.filter(|cap| *cap > 0.0);
+    let pct = cap
+        .filter(|_| totals.requests > 0)
+        .map(|cap| totals.cost / cap * 100.0);
+    WindowRow {
+        label: label.into(),
+        used: totals.cost,
+        cap,
+        unit: Unit::Dollars,
+        pct,
+        pct_source: PctSource::Local,
+        note: (pct.is_none() && totals.cost > 0.0).then(|| format!("{} spent", money(totals.cost))),
+        ..WindowRow::default()
+    }
+}
+
+/// The dim facts under the table, one fact per line: a reconciliation first,
+/// then the warnings that change how a figure reads.
+fn dashboard_notes(report: &Report, models: &[&ModelUsage], shown: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    let in_table = |id: &str| models.iter().take(shown).any(|model| model.id == id);
+    // A sampled cap move for a row on screen is a fact, with its date. A
+    // disagreement with no such sample is a discrepancy, not a diagnosis: the
+    // same gap comes from usage this store never saw or a limit change sampled
+    // nowhere, so both figures and both candidates are stated.
+    if let Some(change) = report
+        .cap_blend
+        .changes
+        .iter()
+        .find(|change| in_table(&change.model))
+    {
+        out.push(format!(
+            "limit for {} recorded {} → {} on {}",
+            change.model,
+            cap_money(change.from),
+            cap_money(change.to),
+            date_of(change.at / 86_400_000),
+        ));
+    } else if report.cap_blend.note.is_some()
+        && report.cap_blend.model.as_deref().is_some_and(in_table)
+    {
+        if let (Some(account), Some(local)) = (
+            report.account.as_ref(),
+            report.cap_blend.current_cap_percent,
+        ) {
+            out.push(format!(
+                "console {}% vs {}% from this store's spend — usage outside this store, or a limit change not sampled here",
+                given_pct(account.monthly.percent),
+                given_pct(local),
+            ));
+        }
+    }
+    for model in models.iter().take(shown) {
+        if let Some(window) = crate::ocuse::window::over_window(model) {
+            out.push(format!("LIMIT EXCEEDED ({window}): {}", model.id));
+        }
+    }
     let provenance = crate::ocuse::catalogue::provenance();
     if provenance.source == crate::ocuse::catalogue::Source::Builtin {
         let why = provenance
@@ -664,49 +785,17 @@ pub fn render_dashboard(
             .as_ref()
             .map(|reason| format!(" · {reason}"))
             .unwrap_or_default();
-        warnings.push(format!("catalogue: baked seed, limits may be stale{why}"));
+        out.push(format!("catalogue: baked seed, limits may be stale{why}"));
     }
-    // A sampled cap move for a model that spent is a fact, with its date. A
-    // disagreement with no such sample is a discrepancy, not a diagnosis: the
-    // same gap comes from usage this store never saw (another machine, another
-    // harness, the web console) or a limit change sampled nowhere. State both
-    // figures and the two candidates; never name a cause from the gap alone.
-    let in_table = |id: &str| cells.iter().any(|cell| cell.0 == id);
-    if let Some(change) = report
-        .cap_blend
-        .changes
-        .iter()
-        .find(|change| in_table(&change.model))
-    {
-        warnings.push(format!(
-            "limit for {} recorded {} → {} on {}",
-            change.model,
-            cap_money(change.from),
-            cap_money(change.to),
-            date_of(change.at / 86_400_000),
-        ));
-    } else if report.cap_blend.note.is_some() && focus.is_some_and(in_table) {
-        if let (Some(account), Some(local)) = (
-            report.account.as_ref(),
-            report.cap_blend.current_cap_percent,
-        ) {
-            warnings.push(format!(
-                "console {}% vs {}% from this store's spend — usage outside this store, or a limit change not sampled here",
-                given_pct(account.monthly.percent),
-                given_pct(local),
-            ));
-        }
-    }
+    out.push(match report.account {
+        Some(_) => "windows: the account meters".into(),
+        None => "windows: this store's rolling cuts".into(),
+    });
     if let Some(why) = &report.account_error {
-        warnings.push(format!("usage API: {why}"));
-    }
-    for warning in warnings {
-        out.push_str(&ink.dim_on(warning));
-        out.push('\n');
+        out.push(format!("usage API: {why}"));
     }
     out
 }
-
 /// The original full dashboard, kept for `--verbose` and pinned byte-for-byte
 /// by `verbose_renders_yesterday_output_byte_for_byte`.
 fn render_verbose(
@@ -2179,6 +2268,87 @@ mod tests {
         ends
     }
 
+    /// The framed dashboard's table is the same contract at every width: the
+    /// name column is left-aligned and every numeric column is right-aligned,
+    /// so each header label ends exactly where its cells do. 80 and 60 are the
+    /// widths the frame is checked at; 60 is narrow enough that the frame has
+    /// to wrap prose around the table.
+    #[test]
+    fn the_frame_table_header_aligns_with_its_rows_at_every_width() {
+        for width in [80usize, 60] {
+            let text = render_dashboard(&report_with_account(), 10, false, Some(width));
+            let mut lines = text.lines().skip_while(|line| !line.starts_with("MODEL "));
+            let header = lines.next().expect("the table header");
+            let header_ends = cell_ends(header);
+            assert_eq!(
+                header.split_whitespace().collect::<Vec<_>>(),
+                vec!["MODEL", "LIMIT", "SPEND", "USE", "5H", "WK", "REQ"],
+                "width {width}: {header}"
+            );
+            let mut checked = 0;
+            for row in lines.take_while(|line| cell_ends(line).len() == header_ends.len()) {
+                checked += 1;
+                let ends = cell_ends(row);
+                assert_eq!(
+                    header_ends[1..],
+                    ends[1..header_ends.len()],
+                    "width {width}: header columns must end where their cells do:\n{header}\n{row}"
+                );
+            }
+            assert!(checked > 0, "width {width}: no model row under {header}");
+        }
+    }
+
+    /// A row with an empty cell still ends every remaining cell on its own
+    /// header column. A model with no published limit prints no LIMIT and no
+    /// USE token, so its token list is shorter than the header's and the plain
+    /// token comparison above cannot see it: it would stop at the first such
+    /// row. The cells that do print must land on the columns they belong to,
+    /// never shift left into the empty ones.
+    #[test]
+    fn a_row_with_empty_cells_keeps_the_header_columns() {
+        let mut report = report();
+        // The Zen half of the store publishes no limit, so both the LIMIT and
+        // the USE cell render empty for this model.
+        report.models.push(ModelUsage {
+            id: "hy4-flash".into(),
+            provider: "opencode".into(),
+            limit: None,
+            month: Totals {
+                cost: 3.74,
+                requests: 3_400,
+                ..Default::default()
+            },
+            five_hour: Totals::default(),
+            weekly: Totals::default(),
+        });
+        for width in [80usize, 60] {
+            let text = render_dashboard(&report, 10, false, Some(width));
+            let mut lines = text.lines().skip_while(|line| !line.starts_with("MODEL "));
+            let header = lines.next().expect("the table header");
+            let header_ends = cell_ends(header);
+            let row = lines
+                .find(|line| line.starts_with("hy4-flash"))
+                .expect("the no-limit row");
+            let ends = cell_ends(row);
+            // The mapping below is only valid while LIMIT and USE are empty:
+            // five tokens are the name plus SPEND, 5H, WK and REQ.
+            assert_eq!(
+                ends.len(),
+                5,
+                "width {width}: the row must print no LIMIT and no USE token: {row}"
+            );
+            // Header order after MODEL: LIMIT, SPEND, USE, 5H, WK, REQ. The row
+            // carries no LIMIT and no USE token, so its four cells are SPEND,
+            // 5H, WK and REQ.
+            assert_eq!(
+                vec![header_ends[2], header_ends[4], header_ends[5], header_ends[6]],
+                ends[1..],
+                "width {width}: empty cells must not shift the columns after them:\n{header}\n{row}"
+            );
+        }
+    }
+
     /// The header labels sit in the columns their cells do: every numeric column
     /// is right-aligned, so its label must end where the value ends.
     #[test]
@@ -3459,47 +3629,40 @@ mod tests {
             "{text}"
         );
         let headline = lines.next().expect("the console meter");
-        assert!(headline.starts_with("29% of limit used"), "{headline}");
+        assert!(headline.starts_with("29% of the limit used"), "{headline}");
         assert!(headline.contains("resets in"), "{headline}");
-        for gone in ["(server)", "console", "% now", "of limit ("] {
-            assert!(!text.contains(gone), "{gone} qualifies the meter: {text}");
-        }
+        assert!(headline.ends_with("· server"), "{headline}");
         let meters: Vec<&str> = text
             .lines()
-            .filter(|line| line.contains("of limit used"))
+            .filter(|line| line.contains("of the limit used"))
             .collect();
         assert_eq!(meters, vec![headline], "exactly one meter: {text}");
     }
 
-    /// A per-model share is a local estimate; it sits under `LOCAL` and the
-    /// console figure never appears beside a row.
+    /// The table's per-model share divides by that model's own published limit,
+    /// and the console figure never appears beside a row.
     #[test]
-    fn local_shares_sit_under_a_column_that_names_them() {
+    fn model_shares_sit_under_a_column_that_names_their_basis() {
         let text = render_dashboard(&blended_report(), 10, false, None);
         let header = text
             .lines()
-            .find(|line| line.starts_with("MODEL"))
+            .find(|line| line.trim_start().starts_with("MODEL"))
             .expect("the table header");
         assert_eq!(
             header.split_whitespace().collect::<Vec<_>>(),
-            vec!["MODEL", "SPEND", "LIMIT", "LOCAL"],
-            "the column names its estimate: {header}"
+            vec!["MODEL", "LIMIT", "SPEND", "USE", "5H", "WK", "REQ"],
+            "one column per fact: {header}"
         );
         let row = text
             .lines()
-            .find(|line| line.starts_with("deepseek"))
+            .find(|line| line.trim_start().starts_with("deepseek-v4.1-flash"))
             .expect("the focused model");
-        assert_eq!(
-            row.split_whitespace().collect::<Vec<_>>(),
-            vec!["deepseek-v4.1-flash", "$70.00", "$100", "70%"],
-            "{row}"
-        );
+        let cells: Vec<&str> = row.split_whitespace().collect();
+        assert_eq!(cells[0], "deepseek-v4.1-flash");
+        assert_eq!(cells[1], "$100", "its own limit: {row}");
+        assert_eq!(cells[2], "$70.00", "its own spend: {row}");
+        assert_eq!(cells[3], "70%", "spend over its own limit: {row}");
         assert!(!row.contains("console"), "{row}");
-        assert!(!row.contains(" now"), "{row}");
-        // One console percent in the headline, one in each of the two shorter
-        // window cells, and one local percent in the row. The month is the
-        // headline, not a third cell. No other figure is invented.
-        assert_eq!(text.matches('%').count(), 4, "{text}");
     }
 
     /// A free model prints its spend and no percentage, no dash columns.
@@ -3512,9 +3675,13 @@ mod tests {
         let text = render_dashboard(&report, 10, false, None);
         let line = text
             .lines()
-            .find(|line| line.starts_with("glm-5.3-flash"))
+            .find(|line| line.trim_start().starts_with("glm-5.3-flash"))
             .expect("the free model");
-        assert_eq!(line, "glm-5.3-flash $1.25", "{line}");
+        let cells: Vec<&str> = line.split_whitespace().collect();
+        assert_eq!(cells[0], "glm-5.3-flash");
+        assert_eq!(cells[1], "$1.25", "its spend prints: {line}");
+        assert!(!line.contains('%'), "no percentage without a limit: {line}");
+        assert!(!line.contains('—'), "no dash column: {line}");
     }
 
     /// The default's dim lines are warnings only: no explanation of columns
@@ -3558,11 +3725,11 @@ mod tests {
         assert!(!windows.contains("mo "), "month repeated: {windows}");
         let header = text
             .lines()
-            .find(|line| line.starts_with("MODEL"))
+            .find(|line| line.trim_start().starts_with("MODEL"))
             .expect("the table header");
         assert_eq!(
             header.split_whitespace().collect::<Vec<_>>(),
-            vec!["MODEL", "SPEND", "LIMIT", "LOCAL"],
+            vec!["MODEL", "LIMIT", "SPEND", "USE", "5H", "WK", "REQ"],
             "{header}"
         );
     }
@@ -3589,20 +3756,20 @@ mod tests {
         let text = render_dashboard(&report_with_account(), 10, false, None);
         let month = text
             .lines()
-            .find(|line| line.contains("of limit used"))
+            .find(|line| line.contains("of the limit used"))
             .expect("the month headline");
-        assert!(month.starts_with("29% of limit used"), "{month}");
+        assert!(month.starts_with("29% of the limit used"), "{month}");
         assert!(month.contains("resets in 31d 0h"), "{month}");
         assert_eq!(text.matches("31d 0h").count(), 1, "one month reset: {text}");
         assert!(!text.contains("mo 29%"), "month printed twice: {text}");
     }
 
-    /// A window the server reports at 0% has rolled and has nothing in it. Its
-    /// countdown is real but its percentage is not a spend figure, so the line
-    /// says so instead of printing `5h 0% (reset 5h 0m)` — the digits a
-    /// fabricated reset would also produce.
+    /// A window the server reports at 0% has rolled and has nothing in it, but
+    /// zero is still a measurement: the row prints the served `0%` so it agrees
+    /// with the table's `$0.00` for the same window, and the reset is real.
+    /// `--json` keeps the finer `no-usage` state.
     #[test]
-    fn a_rolled_window_reads_as_no_usage_not_as_zero_percent() {
+    fn a_rolled_window_prints_the_served_zero() {
         let mut report = report_with_account();
         if let Some(account) = report.account.as_mut() {
             // Just rolled: the reset sits a full window ahead.
@@ -3614,12 +3781,12 @@ mod tests {
             .lines()
             .find(|line| line.starts_with("5h "))
             .expect("the windows line");
-        assert!(windows.contains("5h no usage yet"), "{windows}");
+        assert!(windows.contains("5h 0%"), "{windows}");
         assert!(
             windows.contains("(reset 5h 0m)"),
             "the reset is real: {windows}"
         );
-        assert!(!windows.contains("5h 0%"), "{windows}");
+        assert!(!windows.contains("no usage yet"), "{windows}");
         // The machine view distinguishes the same two facts.
         let json: serde_json::Value = serde_json::from_str(&render_json(&report)).expect("json");
         assert_eq!(json["account"]["rolling"]["state"], "no-usage");
@@ -3628,7 +3795,8 @@ mod tests {
     }
 
     /// No reset instant and a zero percent is not a rollover: nothing measured
-    /// the window. No countdown is invented, and the frame and `--json` agree.
+    /// the window. No countdown is invented, no `0%` is claimed, and the frame
+    /// and `--json` agree.
     #[test]
     fn a_missing_reset_prints_no_countdown() {
         let mut report = report_with_account();
@@ -3645,7 +3813,8 @@ mod tests {
             .find(|line| line.starts_with("5h "))
             .expect("the windows line");
         assert!(!windows.contains("reset 0m"), "{windows}");
-        assert!(!windows.contains("5h 0% (reset"), "{windows}");
+        assert!(!windows.contains("5h 0%"), "{windows}");
+        assert!(windows.contains("5h no reading"), "{windows}");
         let json: serde_json::Value = serde_json::from_str(&render_json(&report)).expect("json");
         assert_eq!(json["account"]["rolling"]["state"], "unknown");
         assert!(json["account"]["rolling"]["resetsAt"].is_null());
@@ -3737,10 +3906,13 @@ ZEN is pay-as-you-go: the same rows carry its spend, but the docs give no limit.
             "{text}"
         );
         let header = lines
-            .find(|line| line.starts_with("MODEL"))
+            .find(|line| line.trim_start().starts_with("MODEL"))
             .expect("header");
         let rows: Vec<&str> = lines
-            .filter(|line| line.starts_with("deepseek") || line.starts_with("glm-"))
+            .filter(|line| {
+                let line = line.trim_start();
+                line.starts_with("deepseek") || line.starts_with("glm-")
+            })
             .collect();
         assert_eq!(rows.len(), 2, "{text}");
         let header_ends = cell_ends(header);
@@ -3796,7 +3968,7 @@ ZEN is pay-as-you-go: the same rows carry its spend, but the docs give no limit.
         let mut report = blended_report();
         report.cap_blend.changes.clear();
         assert!(report.cap_blend.note.is_some(), "the gap still exists");
-        let text = render_dashboard(&report, 10, false, None);
+        let text = render_dashboard(&report, 10, false, Some(120));
         assert!(
             text.contains(
                 "console 75% vs 70% from this store's spend — usage outside this store, or a limit change not sampled here"

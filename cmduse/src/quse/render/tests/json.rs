@@ -157,7 +157,7 @@ fn an_unknown_tier_prints_no_quota() {
     let mut unknown = view(&source, &report);
     unknown.tier = "enterprise";
     let frame = dashboard(&unknown);
-    assert!(frame.contains("QwenCloud · enterprise"), "{frame}");
+    assert!(frame.contains("Qwen Cloud · enterprise"), "{frame}");
     assert!(!frame.contains("45,000"), "no invented quota: {frame}");
     let json: serde_json::Value =
         serde_json::from_str(&dashboard_json(&unknown)).expect("valid json");

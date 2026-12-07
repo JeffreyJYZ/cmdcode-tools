@@ -433,123 +433,164 @@ pub fn render_text(
     if VERBOSE.load(Ordering::Relaxed) {
         render_verbose(report, db_path, rows, colour, bar_width)
     } else {
-        render_dashboard(report, rows, colour)
+        dashboard_frame(report, rows, colour, bar_width)
     }
 }
 
-/// The shorter windows as this machine measured them: one cell per window the
-/// tier publishes, each a percentage of that window's own quota.
-///
-/// A window this store holds no rows for prints `—`, never `0.0%`: an empty cut
-/// of this machine's traffic is not an empty window on the plan, and only the
-/// console's meter can say the latter. The one `local estimate` marker rides the
-/// whole line — and only when at least one cell is a real division — so no cell
-/// is ever read as the plan's own number.
-fn local_windows_line(ink: &Ink, report: &Report) -> String {
-    let catalog = ark::catalog();
-    let mut parts: Vec<(&str, String, Option<String>)> = Vec::new();
-    let mut derived = false;
-    let mut cells = |label: &'static str, totals: &Totals, share: f64| {
-        let quota = report.window_quota(&catalog, share).filter(|q| *q > 0.0);
-        match quota {
-            Some(quota) if totals.requests > 0 => {
-                derived = true;
-                parts.push((label, format!("{:.1}%", totals.afp / quota * 100.0), None));
-            }
-            _ => parts.push((label, "—".to_string(), None)),
-        }
-    };
-    cells("5h", &report.five_hour, catalog.windows.five_hour);
-    if let Some(daily) = &report.daily {
-        cells("day", daily, catalog.windows.daily);
-    }
-    cells("wk", &report.weekly, catalog.windows.weekly);
-    let mut line = crate::render::windows_line(&parts);
-    if derived {
-        line.push_str(" (local estimate)");
-    }
-    format!("{}\n", ink.dim_on(line))
-}
-
-/// The compact dashboard: the control plane's own percentage leads, unqualified
-/// and once. The only columns printed are ones this source can fill — ARK caps
-/// the plan, not a model, so there is no per-model `LIMIT`/`LOCAL` to show and
-/// no footnote explaining their absence. Single spaces let `wrap_text` wrap a
-/// long model id.
+/// The default dashboard, drawn through the shared frame: the control plane's
+/// month leads in AFP, the shorter windows follow on one line, the period
+/// aggregate sits under them, and one table carries each model's coefficient,
+/// AFP and requests. The frame owns layout, percentage precision, the gauge and
+/// wrapping; this file supplies only the rows.
 pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
-    let ink = Ink::new(colour);
-    let mut out = String::from("Volcengine ARK");
+    dashboard_frame(report, rows, colour, DEFAULT_BAR_WIDTH)
+}
+
+/// The same frame with the CLI's parsed gauge width (`--bar-width`).
+fn dashboard_frame(report: &Report, rows: usize, colour: bool, bar_width: usize) -> String {
+    crate::frame::render(
+        &frame_of(report, rows),
+        &crate::frame::RenderOptions {
+            width: crate::ocuse::render::resolved_width(),
+            colour,
+            ascii: false,
+            bar_width,
+        },
+    )
+}
+
+/// One countdown to a reset instant: no instant, an implausible one, or one
+/// already past reads as absent, never as a guessed next boundary.
+fn countdown(at_ms: Option<i64>, now_ms: i64) -> Option<String> {
+    let at = at_ms.filter(|ms| *ms as f64 >= cmduse_core::wire::MIN_PLAUSIBLE_EPOCH_MS)?;
+    let secs = (at - now_ms).max(0) / 1000;
+    (secs > 0).then(|| duration(secs as u64))
+}
+
+/// The dashboard as a [`crate::frame::Frame`]: every row is a fact the source
+/// gave, and the frame decides where it goes.
+fn frame_of(report: &Report, rows: usize) -> crate::frame::Frame {
+    use crate::frame::{Frame, ModelTable, PctSource, Unit, WindowRow};
+
+    let catalog = ark::catalog();
+    let plan = catalog.plan(&report.tier);
+    let mut context: Vec<String> = Vec::new();
+    if let Some(plan) = plan {
+        context.push(plan.label.clone());
+    }
     if !report.period_label.is_empty() {
-        out.push_str(&format!(" · {}", report.period_label));
+        context.push(report.period_label.clone());
     }
-    if let Some(end) = report.period_end_ms {
-        out.push_str(&format!(
-            ", ends {}",
-            date_of((end + report.offset_secs * 1000).div_euclid(86_400_000))
-        ));
-    }
-    out.push('\n');
+    let mut frame = Frame {
+        title: "Volcengine ARK".into(),
+        plan: (!context.is_empty()).then(|| context.join(" · ")),
+        // The period bounds are the server's own instants, so they print in the
+        // offset the server cuts its windows in, never a local guess.
+        period_end: report
+            .period_end_ms
+            .map(|ms| date_of((ms + report.offset_secs * 1000).div_euclid(86_400_000))),
+        ..Frame::default()
+    };
+    let account = report.account.as_ref();
 
-    // The meter is the control plane's own figure; print it as served (`53`,
-    // never `53.0`). Without an answer there is no quota to divide this
-    // machine's AFP by, so print AFP — not a fabricated percentage.
-    match &report.account {
-        Some(account) => {
-            let mut head = format!(
-                "{}% of limit used",
-                ink.cyan_on(given_pct(account.monthly.percent))
-            );
-            if let Some(at) = account.monthly.reset_ms() {
-                let secs = ((at - report.now_ms) / 1000).max(0) as u64;
-                if secs > 0 {
-                    head.push_str(&format!(" · resets in {}", duration(secs)));
-                }
-            }
-            out.push_str(&head);
-            out.push('\n');
-
-            // The month is the headline above, with its reset. The line below is
-            // only the shorter windows: 5-hour and weekly for every workload,
-            // daily only for media/Harness, each with its own reset.
-            let countdown = |meter: &crate::arkuse::api::Meter| {
-                crate::render::reset_countdown(meter.reset_ms(), report.now_ms)
-            };
-            let mut parts: Vec<(&str, String, Option<String>)> = vec![(
-                "5h",
-                format!("{}%", given_pct(account.five_hour.percent)),
-                countdown(&account.five_hour),
-            )];
-            if let Some(daily) = &account.daily {
-                parts.push((
-                    "day",
-                    format!("{}%", given_pct(daily.percent)),
-                    countdown(daily),
-                ));
-            }
-            parts.push((
-                "wk",
-                format!("{}%", given_pct(account.weekly.percent)),
-                countdown(&account.weekly),
-            ));
-            out.push_str(&ink.dim_on(crate::render::windows_line(&parts)));
+    // The month is the headline: it is the one budget a pro-rata figure and the
+    // plan's whole quota belong to.
+    let mut month = WindowRow {
+        label: "Monthly".into(),
+        unit: Unit::Afp,
+        pct_source: PctSource::Local,
+        bar: true,
+        ..WindowRow::default()
+    };
+    match account.map(|account| &account.monthly) {
+        Some(meter) => {
+            month.used = meter.used;
+            month.cap = Some(meter.quota);
+            // The control plane serves a raw fraction; round once to the one
+            // decimal its console shows before the verbatim server print.
+            month.pct = Some((meter.percent * 10.0).round() / 10.0);
+            month.pct_source = PctSource::Server;
+            month.reset = countdown(meter.reset_ms(), report.now_ms);
         }
         None => {
-            out.push_str(&ink.cyan_on(format!(
-                "{} AFP this month (local estimate)",
-                afp(report.month.afp)
-            )));
-            out.push('\n');
-            // The tier's published split still gives every window a share, so
-            // the shorter ones print as the estimate they are instead of being
-            // suppressed: no server meter is not the same thing as no
-            // measurement. The month is the headline above, so it is not
-            // repeated here. No reset is printed — ARK's cuts are anchors (a 5h
-            // block, Monday 00:00, the subscription anniversary) and a locally
-            // derived figure has no server instant behind it.
-            out.push_str(&local_windows_line(&ink, report));
+            month.used = report.month.afp;
+            let quota = report
+                .window_quota(&catalog, catalog.windows.monthly)
+                .filter(|quota| *quota > 0.0);
+            month.cap = quota;
+            month.pct = quota
+                .filter(|_| report.month.requests > 0)
+                .map(|quota| report.month.afp / quota * 100.0);
+            month.bar = month.pct.is_some();
+            match month.pct {
+                // A reading exists: count down to the real period end.
+                Some(_) => {
+                    month.reset = report
+                        .period_end_ms
+                        .and_then(|end| countdown(Some(end), report.now_ms));
+                }
+                // No reading and no turns: the note is the whole fact. Nothing
+                // has run in this window, so its reset has not started either,
+                // and a countdown toward the boundary would claim a window the
+                // source never measured. Say that instead of ticking.
+                None if report.month.requests == 0 => {
+                    month.note = Some("no usage yet · not started yet".into());
+                }
+                // Turns but no published quota: a real spend with no share to
+                // divide by, still labelled as this store's estimate.
+                None => {
+                    month.note = Some(format!(
+                        "{} AFP this month (local estimate)",
+                        afp(report.month.afp)
+                    ));
+                    month.reset = report
+                        .period_end_ms
+                        .and_then(|end| countdown(Some(end), report.now_ms));
+                }
+            }
         }
     }
-    out.push('\n');
+    frame.windows.push(month);
+
+    // The shorter windows, each against its own quota. A window this store saw
+    // no rows in prints a dash, never `0%`: an empty cut is not an empty window
+    // on the plan, and only the control plane can say the latter.
+    let empty = Totals::default();
+    let mut short = vec![window_row(
+        report,
+        &catalog,
+        "5h",
+        account.map(|account| &account.five_hour),
+        &report.five_hour,
+        catalog.windows.five_hour,
+    )];
+    // Daily is part of this binary's brief (5h, day, wk, Monthly) whether or not
+    // the control plane answered: a window with no reading prints `—`, never a
+    // missing cell, because an absent cell reads as a window that does not exist.
+    short.push(window_row(
+        report,
+        &catalog,
+        "day",
+        account.and_then(|account| account.daily.as_ref()),
+        report.daily.as_ref().unwrap_or(&empty),
+        catalog.windows.daily,
+    ));
+    short.push(window_row(
+        report,
+        &catalog,
+        "wk",
+        account.map(|account| &account.weekly),
+        &report.weekly,
+        catalog.windows.weekly,
+    ));
+    frame.windows.extend(short);
+
+    frame.summary = Some(format!(
+        "{} requests · {} AFP · {} tokens",
+        compact(report.month.requests),
+        afp(report.month.afp),
+        compact(report.month.tokens()),
+    ));
 
     let models: Vec<&crate::arkuse::window::ModelUsage> = report
         .models
@@ -558,27 +599,139 @@ pub fn render_dashboard(report: &Report, rows: usize, colour: bool) -> String {
         .collect();
     let shown = models.len().min(rows);
     if !models.is_empty() {
-        out.push('\n');
-        out.push_str("MODEL SPEND\n");
-        for model in models.iter().take(shown) {
-            out.push_str(&format!(
-                "{} {} AFP\n",
-                model.id,
-                ink.cyan_on(afp(model.month.afp))
-            ));
-        }
+        let mut table_rows: Vec<crate::frame::ModelRow> = models
+            .iter()
+            .take(shown)
+            .map(|model| crate::frame::ModelRow {
+                name: model.id.clone(),
+                cells: vec![
+                    format!("{:.2}", model.coef),
+                    afp(model.month.afp),
+                    compact(model.month.requests),
+                ],
+            })
+            .collect();
         if models.len() > shown {
-            out.push_str(&ink.dim_on(format!("… {} more", models.len() - shown)));
-            out.push('\n');
+            table_rows.push(crate::frame::ModelRow {
+                name: format!("… {} more", models.len() - shown),
+                cells: Vec::new(),
+            });
+        }
+        frame.table = Some(ModelTable {
+            title: "Models".into(),
+            columns: ["MODEL", "COEF", "AFP", "REQ"].map(str::to_string).to_vec(),
+            rows: table_rows,
+        });
+    }
+    frame.footnotes = dashboard_notes(report, plan, &catalog);
+    frame
+}
+
+/// One short window: the control plane's meter when it answered, else this
+/// store's cut against the plan's published share of its monthly AFP.
+fn window_row(
+    report: &Report,
+    catalog: &ark::Catalog,
+    label: &str,
+    meter: Option<&crate::arkuse::api::Meter>,
+    totals: &Totals,
+    share: f64,
+) -> crate::frame::WindowRow {
+    use crate::frame::{PctSource, Unit, WindowRow};
+
+    match meter {
+        Some(meter) => WindowRow {
+            label: label.into(),
+            used: meter.used,
+            cap: Some(meter.quota),
+            unit: Unit::Afp,
+            // ARK serves a raw fraction (`8.501914285714287`); round once to
+            // the one decimal its console shows, then print it verbatim.
+            pct: Some((meter.percent * 10.0).round() / 10.0),
+            pct_source: PctSource::Server,
+            reset: countdown(meter.reset_ms(), report.now_ms),
+            note: None,
+            bar: false,
+            ..WindowRow::default()
+        },
+        None => {
+            let quota = report
+                .window_quota(catalog, share)
+                .filter(|quota| *quota > 0.0);
+            WindowRow {
+                label: label.into(),
+                used: totals.afp,
+                cap: quota,
+                unit: Unit::Afp,
+                pct: quota
+                    .filter(|_| totals.requests > 0)
+                    .map(|quota| totals.afp / quota * 100.0),
+                pct_source: PctSource::Local,
+                reset: None,
+                note: None,
+                bar: false,
+                ..WindowRow::default()
+            }
         }
     }
+}
+
+/// The dim facts under the table, one fact per line: the plan's own line, then
+/// what reconciles the two sources, then the formula that makes them differ.
+fn dashboard_notes(
+    report: &Report,
+    plan: Option<&ark::Plan>,
+    catalog: &ark::Catalog,
+) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(plan) = plan {
+        let windows = &catalog.windows;
+        // Two facts, two footnotes. On one line the window split pushed the
+        // plan line past the frame width, and a wrapped row opened with the
+        // `·` separator. Each cell stays whole on its own row instead.
+        out.push(format!(
+            "plan: {} {} · {} AFP/mo · {}",
+            plan.label,
+            yuan(plan.price),
+            afp(plan.afp),
+            catalog.currency,
+        ));
+        out.push(format!(
+            "windows 5h {:.0}% · day {:.0}% · wk {:.0}% · month {:.0}%",
+            windows.five_hour * 100.0,
+            windows.daily * 100.0,
+            windows.weekly * 100.0,
+            windows.monthly * 100.0,
+        ));
+    }
+    if let Some(account) = &report.account {
+        let mut parts: Vec<String> = Vec::new();
+        if let Some(delta) = report.reconcile() {
+            parts.push(format!("local vs meter {delta:+.1}%"));
+        }
+        if let Some(per) = report.afp_per_request() {
+            parts.push(format!("{} AFP/request", afp(per)));
+        }
+        if let Some(burn) = report.burn_per_day() {
+            parts.push(format!("{} AFP/day at this pace", afp(burn)));
+        }
+        if !parts.is_empty() {
+            out.push(format!("{}: {}", account.profile, parts.join(" · ")));
+        }
+    }
+    // Two facts, two rows: the formula is guaranteed to fit a 60-column frame
+    // in bytes, where the combined line did not and re-wrapped mid-cell.
+    out.push("AFP = (input + cache read + output) × coef / 10,000".into());
+    out.push("1 AFP = ¥0.002".into());
+    out.push(match report.account {
+        Some(_) => "windows: ARK control plane (server); model rows: this store".into(),
+        None => "windows: this store's rolling cuts (local)".into(),
+    });
     if let Some(why) = &report.account_error {
-        out.push_str(&ink.dim_on(format!("usage API: {why}")));
-        out.push('\n');
+        out.push(format!("usage API: {why}"));
     }
     out
 }
-
 /// The original full dashboard, kept for `--verbose` and pinned byte-for-byte
 /// by `verbose_renders_yesterday_output_byte_for_byte`.
 pub fn render_verbose(
@@ -2394,7 +2547,8 @@ mod tests {
         crate::arkuse::api::Usage {
             five_hour: meter(0.0, 10_000.0, None),
             daily: None,
-            weekly: meter(2_975.67, 35_000.0, Some("2026-10-26T00:00:00+08:00")),
+            // After the fixture's now (2027-01-15) so its countdown renders.
+            weekly: meter(2_975.67, 35_000.0, Some("2027-02-02T00:00:00+08:00")),
             monthly: meter(53_000.0, 100_000.0, Some("2027-02-19T23:59:59+08:00")),
             tier: Some("medium".into()),
             profile: "agent-plan_cn-beijing_medium".into(),
@@ -2406,9 +2560,13 @@ mod tests {
         let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
         let lines: Vec<&str> = text.lines().collect();
         assert!(lines[0].starts_with("Volcengine ARK · "), "{text}");
-        assert!(lines[1].starts_with("53% of limit used"), "{text}");
+        assert!(
+            lines[1].starts_with("53% of 100,000 AFP used (53,000)"),
+            "{text}"
+        );
         assert!(lines[1].contains("resets in"), "{text}");
-        assert_eq!(text.matches("of limit used").count(), 1, "{text}");
+        assert!(lines[1].ends_with("· server"), "{text}");
+        assert_eq!(text.matches(" AFP used (").count(), 1, "{text}");
     }
 
     #[test]
@@ -2423,8 +2581,9 @@ mod tests {
         }
         assert_eq!(windows.matches("(reset").count(), 1, "{windows}");
         assert!(!windows.contains("mo "), "month repeated: {windows}");
-        // A text-only workload carries no daily meter, so no `day` cell.
-        assert!(!windows.contains("day "), "{windows}");
+        // The daily cell is part of this binary's brief: with no daily meter it
+        // prints a dash instead of disappearing.
+        assert!(windows.contains(" · day "), "{windows}");
     }
 
     #[test]
@@ -2432,9 +2591,9 @@ mod tests {
         let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
         let month = text
             .lines()
-            .find(|line| line.contains("of limit used"))
+            .find(|line| line.contains("AFP used ("))
             .expect("the month headline");
-        assert!(month.starts_with("53% of limit used"), "{month}");
+        assert!(month.starts_with("53% of 100,000 AFP used"), "{month}");
         assert!(month.contains("resets in"), "{month}");
         assert!(!text.contains("mo 53%"), "month printed twice: {text}");
     }
@@ -2449,28 +2608,29 @@ mod tests {
         report.account_error = Some("no agent-plan arkcli profile".into());
         let text = render_dashboard(&report, 10, false);
         let lines: Vec<&str> = text.lines().collect();
-        assert!(
-            lines[1].contains("AFP this month (local estimate)"),
-            "{text}"
-        );
+        assert!(lines[1].contains("AFP used (3)"), "{text}");
+        assert!(lines[1].ends_with("· local"), "{text}");
         let windows = lines[2];
         assert!(windows.starts_with("5h "), "{text}");
         assert!(windows.contains(" · wk "), "{windows}");
         // The month is the headline above, so the line carries only the shorter
         // windows.
         assert!(!windows.contains("mo "), "{windows}");
-        // A text-only workload carries no daily window either.
-        assert!(!windows.contains("day "), "{windows}");
+        // The daily cell stays with a dash: no daily meter answered.
+        assert!(windows.contains(" · day "), "{windows}");
         // 3 AFP of medium's 10,000 / 35,000: the split, not a bare AFP figure.
         assert!(
-            windows.contains("% "),
+            windows.contains('%'),
             "a percentage, not AFP alone: {windows}"
         );
-        assert!(windows.contains("(local estimate)"), "{windows}");
+        assert!(
+            text.contains("windows: this store's rolling cuts (local)"),
+            "{text}"
+        );
     }
 
     /// No profile and no turns: this store measured nothing in either window, so
-    /// neither prints a percentage. `0.0%` would assert an empty window on the
+    /// neither prints a percentage. `0%` would assert an empty window on the
     /// plan, which only the console can say, and the one `usage API:` line is
     /// the only reason given.
     #[test]
@@ -2485,11 +2645,15 @@ mod tests {
         );
         report.account_error = Some("no agent-plan arkcli profile".into());
         let text = render_dashboard(&report, 10, false);
-        assert!(!text.contains('%'), "no invented share: {text}");
         assert!(!text.contains("0.0%"), "{text}");
-        // The store total keeps its own qualifier (the brief allows it); it is
-        // per-window percentages that must not be invented.
-        assert!(text.contains("0 AFP this month (local estimate)"), "{text}");
+        // The store total keeps its own note; it is per-window percentages
+        // that must not be invented.
+        let headline = text.lines().nth(1).unwrap();
+        assert!(headline.contains("no usage yet"), "{text}");
+        // Nothing ran in the window, so its reset has not started: no countdown
+        // toward a boundary the source never measured.
+        assert!(!headline.contains("resets in"), "{text}");
+        assert!(headline.contains("not started yet"), "{text}");
         assert_eq!(
             text.matches("usage API: no agent-plan arkcli profile")
                 .count(),
@@ -2497,14 +2661,10 @@ mod tests {
             "one reason, not one per window: {text}"
         );
         let windows = text.lines().nth(2).expect("the windows line");
-        assert_eq!(windows, "5h — · wk —", "{windows}");
-        assert!(
-            !windows.contains("local estimate"),
-            "nothing was derived, so nothing is marked derived: {windows}"
-        );
+        assert_eq!(windows, "5h — · day — · wk —", "{windows}");
     }
 
-    /// The estimate marker appears once for the whole line, and the existing
+    /// The source word appears once, as its own footnote line, and the existing
     /// `usage API:` reason is the only apology.
     #[test]
     fn a_locally_derived_window_is_labelled_an_estimate_once() {
@@ -2512,16 +2672,13 @@ mod tests {
         report.account_error = Some("no agent-plan arkcli profile".into());
         let text = render_dashboard(&report, 10, false);
         assert_eq!(
-            text.matches("local estimate").count(),
-            2,
-            "the headline's and the windows line's, never per cell: {text}"
+            text.matches("windows: this store's rolling cuts (local)")
+                .count(),
+            1,
+            "one source line: {text}"
         );
         let windows = text.lines().nth(2).expect("the windows line");
-        assert_eq!(
-            windows.matches("(local estimate)").count(),
-            1,
-            "one marker for the line: {windows}"
-        );
+        assert!(!windows.contains("local estimate"), "{windows}");
         assert_eq!(
             text.matches("usage API: no agent-plan arkcli profile")
                 .count(),
@@ -2553,7 +2710,7 @@ mod tests {
             .lines()
             .nth(1)
             .unwrap()
-            .starts_with("53% of limit used"));
+            .starts_with("53% of 100,000 AFP used"));
         let windows = text.lines().nth(2).expect("the windows line");
         assert!(windows.contains("5h "), "{windows}");
         assert!(
@@ -2565,7 +2722,7 @@ mod tests {
     }
 
     #[test]
-    fn the_daily_window_appears_only_when_the_control_plane_publishes_it() {
+    fn the_daily_window_prints_its_reading_when_the_control_plane_publishes_it() {
         let mut account = dashboard_account();
         account.daily = Some(meter(500.0, 50_000.0, Some("2027-01-16T00:00:00+08:00")));
         let text = render_dashboard(&metered_account(&account), 10, false);
@@ -2579,14 +2736,88 @@ mod tests {
     #[test]
     fn local_rows_sit_under_a_column_that_names_them() {
         let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
-        assert!(text.contains("MODEL SPEND\n"), "{text}");
-        let row = text.lines().find(|l| l.starts_with("deepseek")).unwrap();
-        assert!(row.starts_with("deepseek-v4.1-flash "), "{row}");
-        assert!(row.ends_with(" AFP"), "{row}");
+        assert!(text.contains("Models\n"), "{text}");
+        let header = text
+            .lines()
+            .find(|line| line.trim_start().starts_with("MODEL"))
+            .expect("the table header");
+        assert_eq!(
+            header.split_whitespace().collect::<Vec<_>>(),
+            vec!["MODEL", "COEF", "AFP", "REQ"],
+            "{header}"
+        );
+        let row = text
+            .lines()
+            .find(|line| line.trim_start().starts_with("deepseek"))
+            .expect("the model row");
+        let cells: Vec<&str> = row.split_whitespace().collect();
+        assert_eq!(cells[0], "deepseek-v4.1-flash");
+        assert_eq!(cells[1], "2.50", "the coefficient in force: {row}");
+        assert_eq!(cells[2], "3", "its AFP: {row}");
+        assert_eq!(cells[3], "1", "its requests: {row}");
         assert!(!text.contains("LIMIT"), "{text}");
         assert!(!text.contains("LOCAL"), "{text}");
     }
 
+    /// The per-model table is the dashboard's density: one row per model with
+    /// the coefficient in force, its AFP and its requests. Two models, so each
+    /// column is proven against more than one lucky row.
+    #[test]
+    fn the_model_table_carries_every_model_with_its_coef_afp_and_requests() {
+        let now = 1_800_000_000_000;
+        let rows = vec![
+            Row {
+                at_ms: now - 60_000,
+                session: "ses_a".into(),
+                provider: "agent-plan".into(),
+                model: "deepseek-v4.1-flash".into(),
+                input: 10_000,
+                output: 2_000,
+                ..Default::default()
+            },
+            Row {
+                at_ms: now - 30_000,
+                session: "ses_b".into(),
+                provider: "agent-plan".into(),
+                model: "kimi-k3".into(),
+                input: 5_000,
+                output: 1_000,
+                ..Default::default()
+            },
+        ];
+        let report = crate::arkuse::window::build(
+            &rows,
+            &ark::catalog(),
+            ark::DEFAULT_PLAN,
+            now,
+            None,
+            None,
+        );
+        let text = render_dashboard(&report, 10, false);
+        let header = text
+            .lines()
+            .find(|line| line.trim_start().starts_with("MODEL"))
+            .expect("the table header");
+        assert_eq!(
+            header.split_whitespace().collect::<Vec<_>>(),
+            vec!["MODEL", "COEF", "AFP", "REQ"],
+            "{header}"
+        );
+        for (id, coef) in [("deepseek-v4.1-flash", "2.50"), ("kimi-k3", "10.00")] {
+            let row = text
+                .lines()
+                .find(|line| line.trim_start().starts_with(id))
+                .unwrap_or_else(|| panic!("{id} missing: {text}"));
+            let cells: Vec<&str> = row.split_whitespace().collect();
+            assert_eq!(cells[0], id, "{row}");
+            assert_eq!(cells[1], coef, "the coefficient in force: {row}");
+            assert!(cells[2].parse::<f64>().unwrap() > 0.0, "its AFP: {row}");
+            assert_eq!(cells[3], "1", "its requests: {row}");
+        }
+    }
+
+    /// The default keeps no sentence that only restates a row, and keeps the
+    /// two the brief restores: the plan's own line and the AFP formula.
     #[test]
     fn no_explanatory_footnote_in_the_default_dashboard() {
         let text = render_dashboard(&metered_account(&dashboard_account()), 10, false);
@@ -2594,23 +2825,37 @@ mod tests {
             "quota is not per model",
             "LIMIT and LOCAL",
             "usage outside this store",
-            "limit change",
             "allowance changed",
-            "AFP = (input",
             "windows are rolling",
         ] {
             assert!(!text.contains(gone), "footnote: {gone} in {text}");
         }
+        assert!(text.contains("plan: Medium"), "the plan line: {text}");
+        assert!(
+            text.contains("AFP = (input + cache read + output)"),
+            "the formula: {text}"
+        );
     }
 
+    /// The frame never cuts a figure: a name too long for its column is
+    /// ellipsised, and the numbers after it survive.
     #[test]
     fn a_long_model_id_is_not_clipped() {
         let mut report = report();
         let id = format!("{}-flash", "x".repeat(90));
         report.models[0].id = id.clone();
         let text = render_dashboard(&report, 10, false);
-        let wrapped = crate::wrap_text(&text, Some(30));
-        assert!(wrapped.replace('\n', "").contains(&id), "{wrapped}");
+        let row = text
+            .lines()
+            .find(|line| line.trim_start().starts_with('x'))
+            .expect("the model row");
+        assert!(row.contains('…'), "the name is ellipsised: {row}");
+        let cells: Vec<&str> = row.split_whitespace().collect();
+        assert_eq!(
+            &cells[cells.len() - 3..],
+            &["2.50", "3", "1"],
+            "the figures survive: {row}"
+        );
     }
 
     /// `--verbose` keeps its own frame, including its `(est.)` labels: the

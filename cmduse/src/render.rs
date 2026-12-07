@@ -1,4 +1,6 @@
 use crate::api::{CreditsResp, SubData, UsageSummary};
+use crate::frame::ModelRow as FrameModelRow;
+use crate::frame::{self, Frame, ModelTable, PctSource, RenderOptions, Unit, WindowRow};
 pub use cmduse_core::{compact, money, plan_monthly_cap, plan_name, PLANS};
 use std::io::IsTerminal;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -236,21 +238,6 @@ pub fn window_line(
     )
 }
 
-/// One compact windows line: every window the source publishes, each labelled,
-/// each with its own reset when the source gave one. The caller owns the labels
-/// and the percentages' precision; no slot is filled with a guessed window or a
-/// derived reset. `5h 3% (reset 2h 31m) · wk 59% (reset 3d)` is the register.
-pub fn windows_line(parts: &[(&str, String, Option<String>)]) -> String {
-    parts
-        .iter()
-        .map(|(label, pct, reset)| match reset {
-            Some(reset) => format!("{label} {pct} (reset {reset})"),
-            None => format!("{label} {pct}"),
-        })
-        .collect::<Vec<_>>()
-        .join(" · ")
-}
-
 /// Countdown to a reset instant in epoch ms from a clock in epoch ms. A window
 /// already past its reset reads `now`, not a clamped zero and not a guessed
 /// next boundary.
@@ -270,12 +257,15 @@ pub fn reset_countdown(reset_ms: Option<i64>, now_ms: i64) -> Option<String> {
     })
 }
 
-/// One local model row for the compact dashboard. The Account API has no
-/// per-model dimension, so these come from this machine's sessions; no limit is
-/// published for one, so the `LIMIT`/`LOCAL` cells stay blank.
+/// One local model row: what this machine recorded for a model in the period.
+/// The Account API has no per-model dimension, so these come from the local
+/// stores and are labelled as such wherever they print.
 #[derive(Debug, Clone)]
 pub struct ModelRow {
     pub id: String,
+    pub requests: u64,
+    /// Every token class, the same total the reports print.
+    pub tokens: u64,
     pub spend: f64,
 }
 
@@ -306,140 +296,277 @@ pub fn set_verbose(on: bool) {
     VERBOSE.store(on, Ordering::Relaxed);
 }
 
-/// The compact default: the Account API's own totals lead. A table appears
-/// only when this machine actually recorded model spend; its header names the
-/// source, and no column is printed that the API cannot fill. Fields are
-/// single-space separated so `wrap_text` wraps an overlong id, never clips it.
-pub fn render_dashboard(s: &Snapshot, colour: bool) -> String {
-    let mut out = String::from("Command Code");
-    if !s.sub.plan_id.is_empty() {
-        out.push_str(&format!(" · {}", plan_name(&s.sub.plan_id)));
+/// One window built from the account API's own figures.
+///
+/// The percentage is arithmetic on the API's numbers, not a local measurement,
+/// so the row's source is the account API (`server` in the frame) and the value
+/// is rounded to one decimal here: the frame prints a server figure verbatim,
+/// and the raw quotient would print sixteen digits. Source and value are set in
+/// one constructor, so the word can never describe a different figure.
+fn account_row(label: &str, w: &crate::api::Window, now_ms: i64, bar: bool) -> WindowRow {
+    let pct = (w.cap > 0.0).then(|| ((w.used / w.cap * 100.0) * 10.0).round() / 10.0);
+    WindowRow {
+        label: label.into(),
+        used: w.used,
+        cap: Some(w.cap),
+        unit: Unit::Dollars,
+        // The unit is already dollars here; a second money pair would print the
+        // same allowance twice.
+        money: None,
+        pct,
+        pct_source: PctSource::Server,
+        reset: reset_countdown(w.reset_at.map(|at| at as i64), now_ms),
+        note: None,
+        bar,
     }
-    if let Some(end) = &s.sub.current_period_end {
-        out.push_str(&format!(", ends {}", &end[..10.min(end.len())]));
-    }
-    out.push('\n');
+}
 
-    // The account's own monthly credit pool is this binary's authoritative
-    // figure. No server publishes a percentage here, so none is invented: the
-    // used dollar pair comes from the API's remaining credits against the
-    // plan's published cap, under a name that says exactly what it is.
-    let period_end_ms = s
+/// The dashboard as data: one neutral frame the shared renderer draws. Every
+/// field comes from the same snapshot the JSON emits, so the two can never
+/// describe different meters.
+pub(crate) fn dashboard_frame(s: &Snapshot, width: Option<usize>, colour: bool) -> Frame {
+    let now_ms = s.now as i64 * 1000;
+    let monthly_cap = plan_monthly_cap(&s.sub.plan_id).filter(|cap| *cap > 0.0);
+    let period_reset = s
         .sub
         .current_period_end
         .as_deref()
         .and_then(cmduse_core::dates::parse_iso_utc)
-        .map(|ms| ms as i64);
-    let cap = plan_monthly_cap(&s.sub.plan_id).filter(|cap| *cap > 0.0);
-    if let Some(why) = &s.err {
-        out.push_str(&paint(format!("usage API: {why}"), colour, DIM));
-        out.push('\n');
-    } else if let Some(cap) = cap {
-        let used = (cap - s.credits.credits.monthly_credits).max(0.0);
-        let mut head = format!(
-            "{} of {} monthly credits used (account)",
-            money(used),
-            money(cap)
-        );
-        if let Some(secs) = period_end_ms.map(|at| (at - s.now as i64 * 1000).max(0) / 1000) {
-            if secs > 0 {
-                head.push_str(&format!(
-                    " · resets in {}",
-                    cmduse_core::duration(secs as u64)
-                ));
-            }
-        }
-        out.push_str(&paint(head, colour, CYAN));
-        out.push('\n');
-    } else {
-        // No published cap means no denominator; print the account's remaining
-        // credits rather than a share that cannot be checked.
-        out.push_str(&paint(
-            format!(
-                "{} monthly credits remaining (account)",
-                money(s.credits.credits.monthly_credits)
-            ),
-            colour,
-            CYAN,
-        ));
-        out.push('\n');
-    }
+        .and_then(|at| reset_countdown(Some(at as i64), now_ms));
+    let mut windows: Vec<WindowRow> = Vec::new();
+    let mut footnotes: Vec<String> = Vec::new();
 
-    // The shorter windows behind the headline. The month already owns the line
-    // above with its own reset, so repeating it here would print one figure
-    // twice. A failed account call leaves stale windows unprinted rather than
-    // dressing them up as current. No bars, no pace and no explanation of absent
-    // windows.
+    // A failed account call leaves stale windows unprinted rather than dressing
+    // them up as current; the reason is the frame's error line.
     if s.err.is_none() {
-        let now_ms = s.now as i64 * 1000;
-        let mut parts: Vec<(&str, String, Option<String>)> = Vec::new();
-        for (label, window) in [
-            ("5h", &s.credits.window_limits.five_hour),
-            ("wk", &s.credits.window_limits.weekly),
-        ] {
-            if let Some(window) = window.as_ref().filter(|w| w.cap > 0.0) {
-                parts.push((
-                    label,
-                    cmduse_core::pct(window.used, window.cap),
-                    reset_countdown(window.reset_at.map(|at| at as i64), now_ms),
+        match monthly_cap {
+            Some(cap) => {
+                // The account's own monthly credit pool: used = cap - remaining,
+                // reset = the subscription period end.
+                let (w, _) = cmduse_core::monthly_window(
+                    cap,
+                    s.credits.credits.monthly_credits,
+                    s.sub.current_period_start.as_deref(),
+                    s.sub.current_period_end.as_deref(),
+                );
+                windows.push(account_row("Monthly", &w, now_ms, colour));
+                // The pool's composition beside the share above: the remaining
+                // monthly credits, what was purchased and what came free.
+                footnotes.push(format!(
+                    "credits {} monthly · {} purchased · {} free",
+                    money(s.credits.credits.monthly_credits),
+                    money(s.credits.credits.purchased_credits),
+                    money(s.credits.credits.free_credits),
                 ));
             }
+            None => {
+                // No published cap means no denominator; the account's remaining
+                // credits print rather than a share that cannot be checked.
+                windows.push(WindowRow {
+                    label: "Monthly".into(),
+                    cap: None,
+                    unit: Unit::Dollars,
+                    pct: None,
+                    note: Some(format!(
+                        "{} monthly credits remaining (account)",
+                        money(s.credits.credits.monthly_credits)
+                    )),
+                    reset: period_reset,
+                    ..WindowRow::default()
+                });
+            }
         }
-        if !parts.is_empty() {
-            out.push_str(&paint(windows_line(&parts), colour, DIM));
-            out.push('\n');
+
+        // The shorter windows behind the month, each with its own reset. A
+        // window the account did not report is omitted, never printed as 0%.
+        let mut any_short = false;
+        for (label, window, name) in [
+            ("5h", &s.credits.window_limits.five_hour, "5-hour"),
+            ("wk", &s.credits.window_limits.weekly, "weekly"),
+        ] {
+            if let Some(w) = window {
+                any_short = true;
+                windows.push(account_row(label, w, now_ms, false));
+                if w.exceeded {
+                    footnotes.push(format!("{name} window over its cap"));
+                }
+            }
+        }
+        if !any_short {
+            windows.push(WindowRow {
+                label: "5h/wk".into(),
+                note: Some("none on this plan (pay-as-you-go)".into()),
+                ..WindowRow::default()
+            });
         }
     }
 
-    // The account API has no per-model dimension, so this table is this
-    // machine's sessions and the header says so. A row whose spend rounds to
-    // $0.00 is not data: printing it would read as money vanishing against the
-    // account line above. With no rows there is no table and no explanation.
+    // This billing period, one line. The Monthly row above already states the
+    // spend against the plan's pool, so the period's own cost and its share of
+    // that pool are not repeated here: they measure the same money and read as
+    // a second percentage beside the headline. Cells join as whole phrases, and
+    // an optional one is dropped when the width cannot hold it.
+    let summary = (s.err.is_none()).then(|| {
+        let cells = [
+            (
+                true,
+                format!("{} requests", compact(s.summary.total_count.unwrap_or(0))),
+            ),
+            (
+                false,
+                format!(
+                    "{} in / {} out tokens",
+                    compact(s.summary.total_tokens_in.unwrap_or(0)),
+                    compact(s.summary.total_tokens_out.unwrap_or(0)),
+                ),
+            ),
+            (
+                true,
+                format!("{:.0}% success", s.summary.success_rate.unwrap_or(0.0)),
+            ),
+        ];
+        fit_cells(&cells, width)
+    });
+
+    // The per-model panel: this machine's sessions, the same rows `cmduse
+    // model` prints. It is a local subset of the account and the title and the
+    // footnote both say so; no account figure is repeated beside it.
+    let (table, hidden) = local_model_table(s);
+    if hidden > 0 {
+        footnotes.push(format!("… {hidden} more models"));
+    }
+    if table.is_some() {
+        footnotes.push("model rows are this machine's session logs".into());
+    }
+    footnotes.push("credit figures from the Command Code account API".into());
+
+    Frame {
+        title: "Command Code".into(),
+        plan: (!s.sub.plan_id.is_empty()).then(|| plan_name(&s.sub.plan_id).to_string()),
+        period_end: s
+            .sub
+            .current_period_end
+            .as_deref()
+            .map(|end| end[..10.min(end.len())].to_string()),
+        windows,
+        summary,
+        table,
+        footnotes,
+        error: s.err.as_ref().map(|why| format!("usage API: {why}")),
+    }
+}
+
+/// Join summary cells as whole phrases within `width`. With no width every cell
+/// prints; with one, an optional cell is dropped rather than letting the frame
+/// wrap the line mid-phrase (`21.2% of credits` alone on a row). Required cells
+/// are never dropped: if they alone overflow, the frame's word wrapper handles
+/// them.
+fn fit_cells(cells: &[(bool, String)], width: Option<usize>) -> String {
+    let join = |keep: &[bool]| {
+        cells
+            .iter()
+            .zip(keep)
+            .filter(|(_, kept)| **kept)
+            .map(|((_, cell), _)| cell.clone())
+            .collect::<Vec<_>>()
+            .join(" · ")
+    };
+    let mut keep = vec![true; cells.len()];
+    let Some(width) = width.filter(|w| *w > 0) else {
+        return join(&keep);
+    };
+    while join(&keep).chars().count() > width {
+        // Drop the last optional cell; a required one is never dropped.
+        match keep
+            .iter()
+            .enumerate()
+            .rev()
+            .find(|(i, kept)| **kept && !cells[*i].0)
+        {
+            Some((i, _)) => keep[i] = false,
+            None => break,
+        }
+    }
+    join(&keep)
+}
+
+/// The per-model panel from this machine's stores: the columns `cmduse model`
+/// prints, capped, plus the period total. The account API has no per-model
+/// dimension, so the title says these rows are local; a row that rounds to
+/// $0.00 is not data, and a fully empty panel is no table at all. Returns the
+/// table and how many rows the cap hid.
+fn local_model_table(s: &Snapshot) -> (Option<ModelTable>, usize) {
     let rows: Vec<&ModelRow> = s
         .model_rows
         .iter()
         .filter(|row| (row.spend * 100.0).round() >= 1.0)
         .collect();
-    if !rows.is_empty() {
-        out.push('\n');
-        out.push_str("MODEL SPEND (local sessions)\n");
-        for row in rows.iter().take(MODEL_ROWS) {
-            out.push_str(&format!(
-                "{} {}\n",
-                row.id,
-                paint(money(row.spend), colour, CYAN)
-            ));
-        }
-        // The only gap this source can have is account-wide versus this
-        // machine: another harness or another machine spent the rest. There
-        // are no per-model limits here that could move, so no limit-change
-        // cause belongs on this line.
-        let local: f64 = rows.iter().map(|row| row.spend).sum();
-        if let Some(account) = s.summary.total_cost.filter(|cost| *cost > 0.0) {
-            if (account - local).abs() > 0.01 {
-                out.push_str(&paint(
-                    format!(
-                        "account {} vs {} from this store's sessions — usage outside this store (another harness or machine)",
-                        money(account),
-                        money(local)
-                    ),
-                    colour,
-                    DIM,
-                ));
-                out.push('\n');
-            }
-        }
+    if rows.is_empty() {
+        return (None, 0);
     }
-    out
+    let mut table_rows: Vec<FrameModelRow> = rows
+        .iter()
+        .take(MODEL_ROWS)
+        .map(|row| FrameModelRow {
+            name: row.id.clone(),
+            cells: vec![compact(row.requests), compact(row.tokens), money(row.spend)],
+        })
+        .collect();
+    // The period total over every row, not only the ones the cap shows.
+    table_rows.push(FrameModelRow {
+        name: "TOTAL".into(),
+        cells: vec![
+            compact(rows.iter().map(|row| row.requests).sum()),
+            compact(rows.iter().map(|row| row.tokens).sum()),
+            money(rows.iter().map(|row| row.spend).sum()),
+        ],
+    });
+    (
+        Some(ModelTable {
+            title: "By model (local sessions)".into(),
+            columns: vec![
+                "MODEL".into(),
+                "REQS".into(),
+                "TOKENS".into(),
+                "COST".into(),
+            ],
+            rows: table_rows,
+        }),
+        rows.len().saturating_sub(MODEL_ROWS),
+    )
 }
 
-fn paint(text: impl Into<String>, colour: bool, code: &str) -> String {
-    let text = text.into();
-    if colour {
-        format!("{code}{text}{RESET}")
-    } else {
-        text
-    }
+/// The frame width: the shared CLI's `--width` first, then the terminal, then
+/// `COLUMNS`, then 100. The CLI parses `--width` once and stores it on the
+/// ocuse renderer, so reading it there keeps all five binaries on one decision
+/// instead of each re-parsing argv.
+fn dashboard_width() -> Option<usize> {
+    Some(crate::ocuse::render::resolved_width())
+}
+
+/// The frame at a known width. Split from [`render_dashboard`] so a test can
+/// exercise the gauge and the table's width rules without a terminal.
+pub fn render_dashboard_at(
+    s: &Snapshot,
+    colour: bool,
+    width: Option<usize>,
+    bar_width: usize,
+) -> String {
+    frame::render(
+        &dashboard_frame(s, width, colour),
+        &RenderOptions {
+            width: width.unwrap_or(0),
+            colour,
+            ascii: false,
+            bar_width,
+        },
+    )
+}
+
+/// The default dashboard: the account's own figure leads, this machine's model
+/// spend follows under a title that names it.
+pub fn render_dashboard(s: &Snapshot, colour: bool, bar_width: usize) -> String {
+    render_dashboard_at(s, colour, dashboard_width(), bar_width)
 }
 
 /// Rows shown in the compact per-model panel. `cmduse model` prints all; the
@@ -452,7 +579,7 @@ pub fn render(s: &Snapshot, bar_width: usize) -> String {
     if VERBOSE.load(Ordering::Relaxed) {
         render_verbose(s, bar_width)
     } else {
-        render_dashboard(s, true)
+        render_dashboard(s, true, bar_width)
     }
 }
 
@@ -462,7 +589,9 @@ pub fn render_plain(s: &Snapshot) -> String {
     if VERBOSE.load(Ordering::Relaxed) {
         render_plain_verbose(s)
     } else {
-        render_dashboard(s, false)
+        // Colour off: the frame draws no gauge (the bar is colour-gated), so
+        // the bar width is unused; the width still fits the summary's cells.
+        render_dashboard(s, false, 0)
     }
 }
 

@@ -134,6 +134,13 @@ pub fn snapshot(spinner: bool, colors: bool) -> Snapshot {
                 .filter(|(_, totals)| totals.usage.cost_usd > 0.0)
                 .map(|(id, totals)| ModelRow {
                     id: id.clone(),
+                    requests: totals.requests,
+                    // Every token class, the same total the reports print: the
+                    // displayed token count must not silently drop cache spend.
+                    tokens: totals.usage.input_tokens
+                        + totals.usage.output_tokens
+                        + totals.usage.cache_read_tokens
+                        + totals.usage.cache_write_tokens,
                     spend: totals.usage.cost_usd,
                 })
                 .collect();
@@ -143,7 +150,8 @@ pub fn snapshot(spinner: bool, colors: bool) -> Snapshot {
                     .unwrap_or(std::cmp::Ordering::Equal)
                     .then_with(|| a.id.cmp(&b.id))
             });
-            rows.truncate(MODEL_ROWS);
+            // Uncapped on purpose: the renderer shows MODEL_ROWS rows and needs
+            // every row to print its TOTAL line.
             s.model_rows = rows;
         }
     }

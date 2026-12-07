@@ -1,24 +1,23 @@
 // The frame's rules: the eight non-negotiables that are visible to a human.
 // The three money rules live in `tests/money.rs`; this file keeps the structure.
 use super::fixtures::{meter, report, view, RESET_MS, START_MS};
+use crate::quse::render::dash::dashboard_at;
 use crate::quse::render::*;
 use crate::quse::status::{Source, Unavailable};
 
-/// Rule 1: the headline is the server's own number, verbatim — and every money
-/// figure on it derives from that percentage, not from this store's tokens.
+/// Rule 1: the headline is the server's own number, verbatim — and the credit
+/// count beside it derives from that percentage, not from this store's tokens.
 #[test]
 fn the_headline_is_the_servers_own_percentage() {
     let source = Source::Cli(meter());
     let report = report();
     let frame = dashboard(&view(&source, &report));
     let headline = frame.lines().nth(1).expect("a meter line");
-    assert!(
-        headline.contains("3.0% of 45,000 credits used"),
-        "{headline}"
-    );
+    assert!(headline.contains("3% of 45,000 credits used"), "{headline}");
     assert!(headline.contains("server"), "{headline}");
     // It is the server's figure, not a token-derived one: 3.0 is the server's
-    // 3.0218 rounded to one decimal, and no other percentage appears on the line.
+    // 3.0218 at the one decimal the frame shows, and no other percentage
+    // appears on the line.
     assert_eq!(headline.matches('%').count(), 1, "{headline}");
 }
 
@@ -31,8 +30,10 @@ fn an_unavailable_meter_prints_the_reason_and_no_percentage() {
     let report = report();
     let frame = dashboard(&view(&source, &report));
     assert!(frame.contains("not logged in"), "{frame}");
-    // The fix, printed rather than described.
-    assert!(frame.contains("qwencloud auth login"), "{frame}");
+    // The fix, printed rather than described. The frame wraps prose between
+    // words, so a command may straddle two rows: join the wraps before comparing.
+    let flat = frame.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(flat.contains("qwencloud auth login"), "{frame}");
     // No share anywhere: an absent meter has no percentage to show.
     let meter_section: String = frame.lines().take(3).collect::<Vec<_>>().join("\n");
     assert!(
@@ -67,11 +68,11 @@ fn the_frame_reads_header_meter_attribution_table() {
     let report = report();
     let frame = dashboard(&view(&source, &report));
     let lines: Vec<&str> = frame.lines().collect();
-    assert_eq!(lines[0], "QwenCloud · Essential · month ends 2027-01-01");
-    // The headline now carries the server's credits and its usage value too; the
-    // pinned prefix is the share, the quota and the credit count derived from it.
+    assert_eq!(lines[0], "Qwen Cloud · Essential · ends 2027-01-01");
+    // The headline is the share, the quota, the credit count derived from it,
+    // and the plan-dollar value of the same allowance.
     assert!(
-        lines[1].starts_with("3.0% of 45,000 credits used (1,360) · $3.40 of $112.50 used"),
+        lines[1].starts_with("3% of 45,000 credits used (1,360) · $3.40 of $112.50 used"),
         "{}",
         lines[1]
     );
@@ -91,12 +92,40 @@ fn the_frame_reads_header_meter_attribution_table() {
     // The table's heaviest model leads, and its header is the literal one.
     let table = lines
         .iter()
-        .position(|l| *l == "MODEL TOKENS")
+        .position(|l| l.contains("MODEL") && l.contains("TOKENS"))
         .expect("a table");
-    assert!(lines[table + 1].starts_with("MODEL"));
-    assert!(lines[table + 2].starts_with("deepseek-v4.1-flash-1017"));
+    assert!(lines[table + 1]
+        .trim_start()
+        .starts_with("deepseek-v4.1-flash-1017"));
     // The period the server gave is not labelled as an inference.
     assert!(!frame.contains("calendar (inferred)"), "{frame}");
+}
+
+/// A narrow frame keeps every headline cell whole: the countdown is one phrase
+/// and the source rides with it. Width-less wrapping happens in the outer word
+/// wrapper, which would put `26d` and `2h` on different rows.
+#[test]
+fn a_narrow_frame_never_splits_a_headline_cell() {
+    let source = Source::Cli(meter());
+    let report = report();
+    let full = dashboard_at(&view(&source, &report), None);
+    let reset = full
+        .lines()
+        .find_map(|l| l.split(" · ").find(|cell| cell.starts_with("resets in ")))
+        .expect("a reset cell");
+    let frame = dashboard_at(&view(&source, &report), Some(60));
+    assert!(
+        frame
+            .lines()
+            .any(|l| l.contains(reset) && l.contains("server")),
+        "the reset cell {reset:?} stays whole with its source: {frame}"
+    );
+    for line in frame.lines() {
+        assert!(
+            crate::visible_columns(line) <= 60,
+            "over 60 columns: {line}"
+        );
+    }
 }
 
 /// An inferred period is named on the header, never passed off as the plan's own.
@@ -125,7 +154,7 @@ fn an_empty_store_says_so_instead_of_printing_zero() {
     let frame = dashboard(&view(&source, &empty));
     assert!(frame.contains("no local usage recorded"), "{frame}");
     assert!(!frame.contains("$0.00"), "no fabricated zero: {frame}");
-    assert!(!frame.contains("MODEL TOKENS"), "no empty table: {frame}");
+    assert!(!frame.contains("MODEL"), "no empty table: {frame}");
 }
 
 /// A model with no published rate is counted, never priced at a default.
@@ -139,11 +168,11 @@ fn an_unpriced_model_is_named_not_priced() {
     });
     let source = Source::Cli(meter());
     let frame = dashboard(&view(&source, &report));
-    assert!(frame.contains("unpriced model: qwen-unknown"), "{frame}");
-    // The table row exists but its spend cell is blank, never `$0.00`.
+    assert!(frame.contains("unpriced: qwen-unknown"), "{frame}");
+    // The table row exists, under a table with no money column at all.
     let row = frame
         .lines()
-        .find(|l| l.starts_with("qwen-unknown"))
+        .find(|l| l.trim_start().starts_with("qwen-unknown"))
         .expect("the row");
     assert!(
         !row.contains('$'),

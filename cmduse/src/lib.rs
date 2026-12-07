@@ -21,6 +21,9 @@ pub mod quse;
 mod render;
 mod report_render;
 mod reports;
+// The one dashboard frame all five binaries draw through: a neutral model
+// (`Frame`) plus one renderer, so a layout or percentage rule is fixed once.
+pub mod frame;
 // An interrupt (Ctrl-C / SIGTERM) is the documented way out of a live
 // dashboard, so it is a clean stop: exit 0, terminal restored.
 pub mod signals;
@@ -417,8 +420,9 @@ pub fn term_size() -> Option<(usize, usize)> {
 }
 
 /// Visible columns of a rendered line: SGR escapes and control chars are zero
-/// width. Shared by the clip guard and the word wrapper so the two cannot
-/// disagree on what "fits" means.
+/// width, every other char one column. Shared by the clip guard and the word
+/// wrapper so the two cannot disagree on what "fits" means, and correct for
+/// the frame's glyph set (`·`, `━`, `╱`, `—`, `…` are all single-column).
 fn visible_columns(s: &str) -> usize {
     let mut vis = 0usize;
     let mut cs = s.chars().peekable();
@@ -485,35 +489,6 @@ pub fn clip_to_width(line: &str, cols: Option<usize>) -> String {
     } else {
         out + "\x1b[0m"
     }
-}
-
-/// UTF-8 byte length of the visible chars in a line. Wrapping budgets bytes,
-/// not just display columns: `awk length` and other byte-counting tools then
-/// agree with `--width`, and a line that fits in bytes also fits on screen.
-/// A line with multibyte glyphs is therefore a little narrower on screen.
-fn visible_bytes(s: &str) -> usize {
-    let mut vis = 0usize;
-    let mut cs = s.chars().peekable();
-    while let Some(&c) = cs.peek() {
-        match c {
-            '\x1b' => {
-                cs.next();
-                for e in cs.by_ref() {
-                    if e.is_ascii_alphabetic() {
-                        break;
-                    }
-                }
-            }
-            c if (c as u32) < 0x20 => {
-                cs.next();
-            }
-            _ => {
-                vis += c.len_utf8();
-                cs.next();
-            }
-        }
-    }
-    vis
 }
 
 /// `COLUMNS` as a positive integer: the fallback when there is no tty.
@@ -616,13 +591,15 @@ pub fn wrap_text(text: &str, width: Option<usize>) -> String {
 /// repeat the original left margin and the colour still active at the break, so
 /// a wrapped explanation reads as one indented block. Words are never split and
 /// no ellipsis is added: a line that does not fit keeps every glyph, just on
-/// more rows. A line that already fits is returned byte-identical; `None` means
-/// "no width known" and leaves the line unchanged, as before.
+/// more rows. A line that already fits is returned byte-identical, which is
+/// what keeps a frame's deliberately whole cells (a reset, a money pair, a
+/// gauge) intact under the one-shot re-wrap; `None` means "no width known" and
+/// leaves the line unchanged.
 pub fn wrap_line(line: &str, width: Option<usize>) -> Vec<String> {
     let Some(width) = width.filter(|&w| w > 0) else {
         return vec![line.into()];
     };
-    if visible_bytes(line) <= width {
+    if visible_columns(line) <= width {
         return vec![line.into()];
     }
 
@@ -688,7 +665,7 @@ pub fn wrap_line(line: &str, width: Option<usize>) -> Vec<String> {
             _ => break,
         }
     }
-    let margin_cols = margin.len();
+    let margin_cols = margin.chars().count();
 
     let mut lines: Vec<String> = Vec::new();
     let mut cur = String::new();
@@ -702,7 +679,7 @@ pub fn wrap_line(line: &str, width: Option<usize>) -> Vec<String> {
             Tok::Space(s) => pending.push_str(&s),
             Tok::Escape(e) => {
                 cur.push_str(&pending);
-                cur_cols += pending.len();
+                cur_cols += pending.chars().count();
                 pending.clear();
                 let sgr = e.starts_with("\x1b[") && e.ends_with('m');
                 cur.push_str(&e);
@@ -716,19 +693,19 @@ pub fn wrap_line(line: &str, width: Option<usize>) -> Vec<String> {
             }
             Tok::Cr => {
                 cur.push_str(&pending);
-                cur_cols += pending.len();
+                cur_cols += pending.chars().count();
                 pending.clear();
                 cur.push('\r');
             }
             Tok::Control(c) => {
                 cur.push_str(&pending);
-                cur_cols += pending.len();
+                cur_cols += pending.chars().count();
                 pending.clear();
                 cur.push(c);
             }
             Tok::Word(w) => {
-                let wc = w.len();
-                let pc = pending.len();
+                let wc = w.chars().count();
+                let pc = pending.chars().count();
                 if has_content && cur_cols + pc + wc > width {
                     // Break at the separator, never inside the word. Close the
                     // colour on the old row and reopen it on the continuation.

@@ -196,10 +196,11 @@ fn a_server_meter_beats_the_local_estimate_and_the_two_are_named() {
     assert!(text.contains("5h 52.5%"), "{text}");
     assert!(text.contains("(reset 21m)"), "{text}");
     assert!(text.contains("wk 73.5%"), "{text}");
-    assert!(text.contains("monthly credits used"), "{text}");
+    assert!(text.contains("$120.00 used"), "{text}");
     // The line names the route that answered, and never calls a server figure
     // an estimate.
-    assert!(text.contains("(Flash caps · vela)"), "{text}");
+    assert!(text.contains("windows: vela"), "{text}");
+    assert!(text.contains("Flash caps"), "{text}");
     assert!(!text.contains("local estimate"), "{text}");
     let json: serde_json::Value =
         serde_json::from_str(&crate::oduse::render::render_json(&r, &go)).expect("json");

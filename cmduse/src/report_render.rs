@@ -139,6 +139,71 @@ fn pct_of(w: &Option<(f64, f64)>) -> f64 {
     }
 }
 
+// ---- frame primitives (shared by the five dashboards through `frame`) ----
+
+/// A server-supplied percentage, verbatim: `53`, never `53.0`. The server's
+/// own precision is the contract, so nothing is rounded, padded or re-scaled
+/// here; a fractional value keeps its fraction (`53.5`).
+pub fn pct_verbatim(pct: f64) -> String {
+    format!("{pct}")
+}
+
+/// A locally computed percentage: one decimal, multiply-rounded before
+/// formatting. `{:.1}` alone is half-to-even and drifts from the JS port at
+/// exact `.x5` ties (`2.25` prints `2.2` where `Math.round` gives `2.3`).
+pub fn pct_local(pct: f64) -> String {
+    format!("{:.1}", (pct * 10.0).round() / 10.0)
+}
+
+/// Thousands-grouped count: `45,000`, and one decimal only when the value has
+/// one (`13,053.5`). Tokens, credits, AFP and request counts all print through
+/// this so a unit never switches formats between the cap and the used half.
+pub fn grouped(v: f64) -> String {
+    let tenths = (v.abs() * 10.0).round() as u64;
+    let sign = if v < 0.0 && tenths > 0 { "-" } else { "" };
+    let whole = (tenths / 10).to_string();
+    let mut digits = String::with_capacity(whole.len() + whole.len() / 3);
+    for (i, c) in whole.chars().enumerate() {
+        if i > 0 && (whole.len() - i).is_multiple_of(3) {
+            digits.push(',');
+        }
+        digits.push(c);
+    }
+    match tenths % 10 {
+        0 => format!("{sign}{digits}"),
+        frac => format!("{sign}{digits}.{frac}"),
+    }
+}
+
+/// Gauge glyph count for a frame `width` columns wide: the brief's
+/// `min(bar_width, 30, (width-2)/3)`, or `None` below 8 glyphs. A shorter bar
+/// says nothing a percentage does not already say, so it is dropped instead of
+/// drawn as a stub.
+pub fn gauge_width(width: usize, bar_width: usize) -> Option<usize> {
+    let w = bar_width.min(30).min(width.saturating_sub(2) / 3);
+    (w >= 8).then_some(w)
+}
+
+/// Gauge glyphs for an already-formatted percentage: `width` glyphs, filled
+/// proportionally. ASCII mode uses `#`/`-`; colour paints the filled run with
+/// `color_for` and leaves the remainder dim, closed with a reset so a gauge
+/// never leaks its style into the next row.
+pub fn pct_gauge(pct: f64, width: usize, ascii: bool, colors: bool) -> String {
+    let filled = ((pct / 100.0).clamp(0.0, 1.0) * width as f64).round() as usize;
+    let (full, empty) = if ascii { ("#", "-") } else { ("━", "╱") };
+    if !colors {
+        return format!("{}{}", full.repeat(filled), empty.repeat(width - filled));
+    }
+    format!(
+        "{}{}{}{}{}",
+        color_for(pct),
+        full.repeat(filled),
+        DIM,
+        empty.repeat(width - filled),
+        RESET
+    )
+}
+
 /// What a statusline can show. Fields map 1:1 to template placeholders.
 pub struct StatusData<'a> {
     pub plan: &'a str,
