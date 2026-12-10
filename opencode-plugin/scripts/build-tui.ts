@@ -12,7 +12,7 @@
 // a single bundle, because the rewrite only covers the entry's imports.
 import { createSolidTransformPlugin } from "@opentui/solid/bun-plugin";
 
-const out = await Bun.build({
+const tuiOut = await Bun.build({
 	entrypoints: [new URL("../src/tui.tsx", import.meta.url).pathname],
 	target: "bun",
 	outdir: new URL("../dist", import.meta.url).pathname,
@@ -30,7 +30,24 @@ const out = await Bun.build({
 	minify: false,
 });
 
-if (!out.success) {
-	for (const log of out.logs) console.error(log);
+if (!tuiOut.success) {
+	for (const log of tuiOut.logs) console.error(log);
+	process.exit(1);
+}
+
+// The SQLite worker must ship alongside tui.js: the host (dist/tui.js) spawns
+// it by relative URL, and packaging that drops it leaves the host with no DB
+// thread at all.
+const workerOut = await Bun.build({
+	entrypoints: [new URL("../src/sidebar/usageDbWorker.ts", import.meta.url).pathname],
+	target: "bun",
+	outdir: new URL("../dist", import.meta.url).pathname,
+	naming: "[name].js",
+	external: ["bun:sqlite"],
+	minify: false,
+});
+
+if (!workerOut.success) {
+	for (const log of workerOut.logs) console.error(log);
 	process.exit(1);
 }

@@ -33,8 +33,8 @@ const USAGE = JSON.stringify({
 	summary: { requests: 6296, cost: 46.31, tokensIn: 1, tokensOut: 2 },
 });
 
-describe("parseUsageJson", () => {
-	test("lifts the fields the sidebar needs", () => {
+describe("parseUsageJson", async () => {
+	test("lifts the fields the sidebar needs", async () => {
 		const usage = parseUsageJson(USAGE);
 		expect(usage.plan).toBe("GOAT");
 		expect(usage.monthlyCap).toBe(70);
@@ -44,7 +44,7 @@ describe("parseUsageJson", () => {
 		expect(usage.requests).toBe(6296);
 		expect(usage.cost).toBe(46.31);
 	});
-	test("tolerates a partial payload", () => {
+	test("tolerates a partial payload", async () => {
 		expect(parseUsageJson("{}")).toEqual({
 			plan: undefined,
 			monthlyCap: undefined,
@@ -59,11 +59,11 @@ describe("parseUsageJson", () => {
 	});
 });
 
-describe("requireSnapshot", () => {
+describe("requireSnapshot", async () => {
 	// cmduse -1 --json exits 0 when the account API is unreachable and publishes
 	// the defaults (plan "Free", no windows) beside `error`. Painting that over a
 	// good snapshot is what made the Monthly row flash during an outage.
-	test("rejects the errored defaults so the panel keeps its last snapshot", () => {
+	test("rejects the errored defaults so the panel keeps its last snapshot", async () => {
 		const usage = parseUsageJson(
 			JSON.stringify({ error: "credits: transport error", plan: "Free" }),
 		);
@@ -71,15 +71,15 @@ describe("requireSnapshot", () => {
 		expect(() => requireSnapshot(usage)).toThrow("transport error");
 	});
 
-	test("passes a healthy snapshot through", () => {
+	test("passes a healthy snapshot through", async () => {
 		expect(requireSnapshot(parseUsageJson(USAGE)).plan).toBe("GOAT");
 	});
 
-	test("a null error is not an error", () => {
+	test("a null error is not an error", async () => {
 		expect(requireSnapshot(parseUsageJson(USAGE)).error).toBeUndefined();
 	});
 
-	test("a fixable reason passes through so the builder can name it", () => {
+	test("a fixable reason passes through so the builder can name it", async () => {
 		const usage = parseUsageJson(
 			JSON.stringify({ error: "HTTP 401 api_key_expired", plan: "Free" }),
 		);
@@ -88,7 +88,7 @@ describe("requireSnapshot", () => {
 	});
 });
 
-describe("cmduse model --json", () => {
+describe("cmduse model --json", async () => {
 	// The real shape: models keyed by id, spend under `costUsd` (not `cost`).
 	const MODEL_JSON = JSON.stringify({
 		source: "local",
@@ -113,7 +113,7 @@ describe("cmduse model --json", () => {
 		},
 	});
 
-	test("lifts the per-model map from the documented contract", () => {
+	test("lifts the per-model map from the documented contract", async () => {
 		const models = parseCmdModelsJson(MODEL_JSON);
 		expect(models.size).toBe(2);
 		expect(models.get("zai-org/GLM-5.2")).toEqual({
@@ -124,24 +124,24 @@ describe("cmduse model --json", () => {
 		expect(models.get("deepseek/deepseek-v4.1-flash")?.cost).toBe(0.0044);
 	});
 
-	test("an empty window yields an empty map — the builder then adds no table", () => {
+	test("an empty window yields an empty map — the builder then adds no table", async () => {
 		// Verified on this machine: `--days 1` and `--days 7` both return `{}`.
 		expect(parseCmdModelsJson(JSON.stringify({ source: "local", models: {} })).size).toBe(0);
 		expect(cmdModelRows(parseCmdModelsJson(JSON.stringify({ models: {} })))).toEqual([]);
 	});
 
-	test("a malformed body reads as an empty map, never a fabricated table", () => {
+	test("a malformed body reads as an empty map, never a fabricated table", async () => {
 		expect(parseCmdModelsJson("not json").size).toBe(0);
 		expect(parseCmdModelsJson("{}").size).toBe(0);
 	});
 
-	test("keeps the documented args and never adds a window flag", () => {
+	test("keeps the documented args and never adds a window flag", async () => {
 		// The CLI's own period window is the one the account snapshot describes;
 		// `--shape off` belongs to mpc, not here.
 		expect(cmdModelsArgs()).toEqual(["model", "--json", "--plain"]);
 	});
 
-	test("a failed poll keeps the last good rows; a real answer wins", () => {
+	test("a failed poll keeps the last good rows; a real answer wins", async () => {
 		const last = parseCmdModelsJson(MODEL_JSON);
 		const kept = keepCmdModels(undefined, last);
 		expect(kept).toBe(last);
@@ -201,8 +201,8 @@ const MPC = JSON.stringify({
 	],
 });
 
-describe("parseMpcJson", () => {
-	test("maps the CommandCode side and the OpenCode side of the same row", () => {
+describe("parseMpcJson", async () => {
+	test("maps the CommandCode side and the OpenCode side of the same row", async () => {
 		const meta = parseMpcJson(MPC);
 		const entry = meta.get("deepseekv41flash");
 		expect(entry?.allowance).toBe(60);
@@ -224,7 +224,7 @@ describe("parseMpcJson", () => {
 			tps: 120,
 		});
 	});
-	test("keeps a row with only an OpenCode side, drops one with neither", () => {
+	test("keeps a row with only an OpenCode side, drops one with neither", async () => {
 		const meta = parseMpcJson(MPC);
 		const names = [...meta.values()].map((m) => m.name);
 		expect(names).toContain("Some OC Model");
@@ -233,7 +233,7 @@ describe("parseMpcJson", () => {
 		expect(names).not.toContain("Neither Side");
 	});
 
-	test("keeps the `free` flag on both sides so a zero allowance is read as unbounded", () => {
+	test("keeps the `free` flag on both sides so a zero allowance is read as unbounded", async () => {
 		// mpc marks a free/unbounded row free and gives it allowance 0; without
 		// the flag the panel cannot tell that from an empty $0 budget.
 		const meta = parseMpcJson(
@@ -261,13 +261,13 @@ describe("parseMpcJson", () => {
 	});
 });
 
-describe("CLI args", () => {
-	test("ocuse is asked for the selected Go plan", () => {
+describe("CLI args", async () => {
+	test("ocuse is asked for the selected Go plan", async () => {
 		expect(zenArgs("go")).toEqual(["-1", "--json", "--plan", "go"]);
 		expect(zenArgs("go-plus")).toEqual(["-1", "--json", "--plan", "go-plus"]);
 	});
 
-	test("mpc keeps `--shape off` and takes the plan", () => {
+	test("mpc keeps `--shape off` and takes the plan", async () => {
 		// `--shape off` is the recursion break (mpc -> reqshape -> mpc); it must
 		// survive alongside the plan flag.
 		expect(metaArgs("go")).toEqual(["--json", "--shape", "off", "--oc-plan", "go"]);
@@ -275,7 +275,7 @@ describe("CLI args", () => {
 	});
 });
 
-test("parseMpcJson keeps the mpc key and a local key for lookup", () => {
+test("parseMpcJson keeps the mpc key and a local key for lookup", async () => {
 	const meta = parseMpcJson(
 		JSON.stringify({
 			rows: [
@@ -302,7 +302,7 @@ test("parseMpcJson keeps the mpc key and a local key for lookup", () => {
 // Regression: cmduse's snapshot() writes a "fetching usage…" spinner directly
 // to /dev/tty, so without `detached` (no controlling terminal) it overpaints
 // the opencode TUI prompt on every poll.
-test("spawns cmduse with no controlling terminal", () => {
+test("spawns cmduse with no controlling terminal", async () => {
 	expect(SPAWN_OPTIONS.detached).toBe(true);
 });
 
@@ -361,34 +361,36 @@ function dbV2With(): string {
 	return path;
 }
 
-describe("loadModelUsage", () => {
-	test("sums the window for one model only", () => {
+describe("loadModelUsage", async () => {
+	test("sums the window for one model only", async () => {
 		const path = fixtureDb();
 		const week = Date.now() - 7 * 86_400_000;
-		expect(loadModelUsage("deepseek/deepseek-v4.1-flash", week, path)).toEqual({
+		expect(await loadModelUsage("deepseek/deepseek-v4.1-flash", week, path)).toEqual({
 			requests: 2,
 			cost: 1.75,
 		});
 		// the vendored id and the bare one share a canonical key
-		expect(loadModelUsage("deepseek-v4.1-flash", week, path)?.requests).toBe(2);
+		expect((await loadModelUsage("deepseek-v4.1-flash", week, path))?.requests).toBe(2);
 	});
-	test("returns null without a store", () => {
-		expect(loadModelUsage("deepseek/deepseek-v4.1-flash", 0, "/nope/missing.db")).toBeNull();
+	test("returns null without a store", async () => {
+		expect(
+			await loadModelUsage("deepseek/deepseek-v4.1-flash", 0, "/nope/missing.db"),
+		).toBeNull();
 	});
 
-	test("sums the window for one model only (v2 store)", () => {
+	test("sums the window for one model only (v2 store)", async () => {
 		const path = dbV2With();
 		const week = Date.now() - 7 * 86_400_000;
-		expect(loadModelUsage("deepseek/deepseek-v4.1-flash", week, path)).toEqual({
+		expect(await loadModelUsage("deepseek/deepseek-v4.1-flash", week, path)).toEqual({
 			requests: 2,
 			cost: 1.75,
 		});
-		expect(loadModelUsage("deepseek-v4.1-flash", week, path)?.requests).toBe(2);
+		expect((await loadModelUsage("deepseek-v4.1-flash", week, path))?.requests).toBe(2);
 	});
 });
 
-describe("loadSessionUsage", () => {
-	test("counts one session, once per message id", () => {
+describe("loadSessionUsage", async () => {
+	test("counts one session, once per message id", async () => {
 		const dir = mkdtempSync(join(tmpdir(), "cc-session-"));
 		const path = join(dir, "opencode.db");
 		const db = new Database(path);
@@ -429,18 +431,18 @@ describe("loadSessionUsage", () => {
 		row("m4", "ses_a", { role: "user", tokens: { input: 1 }, cost: 3 });
 		db.close();
 
-		expect(loadSessionUsage("ses_a", path)).toEqual({
+		expect(await loadSessionUsage("ses_a", path)).toEqual({
 			requests: 2,
 			cost: 1.75,
 		});
-		expect(loadSessionUsage("ses_b", path)).toEqual({
+		expect(await loadSessionUsage("ses_b", path)).toEqual({
 			requests: 1,
 			cost: 9,
 		});
 	});
 
-	test("returns null without a store", () => {
-		expect(loadSessionUsage("ses_a", "/nope/missing.db")).toBeNull();
+	test("returns null without a store", async () => {
+		expect(await loadSessionUsage("ses_a", "/nope/missing.db")).toBeNull();
 	});
 });
 
@@ -488,43 +490,45 @@ function v2Db(): string {
 	return path;
 }
 
-describe("v2 store (session_message + session_v2)", () => {
-	test("session totals come from session_v2, requests from assistant turns", () => {
+describe("v2 store (session_message + session_v2)", async () => {
+	test("session totals come from session_v2, requests from assistant turns", async () => {
 		// Every assistant turn of the conversation counts, however old: the row
 		// describes the session, not the billing period.
-		expect(loadSessionUsage("ses_a", v2Db())).toEqual({
+		expect(await loadSessionUsage("ses_a", v2Db())).toEqual({
 			requests: 4,
 			cost: 3.5,
 		});
-		expect(loadSessionUsage("ses_b", v2Db())).toEqual({
+		expect(await loadSessionUsage("ses_b", v2Db())).toEqual({
 			requests: 1,
 			cost: 0,
 		});
 	});
 
-	test("per-model requests match on the canonical key, period-wide", () => {
+	test("per-model requests match on the canonical key, period-wide", async () => {
 		const day = Date.now() - 86_400_000;
 		// m1 + m4 (same model, two sessions) + m2 through its bare spelling.
-		expect(loadModelUsage("deepseek-v4.1-flash", day, v2Db())).toEqual({
+		expect(await loadModelUsage("deepseek-v4.1-flash", day, v2Db())).toEqual({
 			requests: 3,
 			cost: 0,
 		});
 		// The 40-day-old turn is outside the window.
-		expect(loadModelUsage("deepseek/deepseek-v4.1-flash", day, v2Db())?.requests).toBe(3);
-		expect(loadModelUsage("kimi-k2.7", day, v2Db())?.requests).toBe(1);
+		expect((await loadModelUsage("deepseek/deepseek-v4.1-flash", day, v2Db()))?.requests).toBe(
+			3,
+		);
+		expect((await loadModelUsage("kimi-k2.7", day, v2Db()))?.requests).toBe(1);
 	});
 
-	test("scoped to a session, the window is that conversation", () => {
+	test("scoped to a session, the window is that conversation", async () => {
 		// What the panel shows beside the session's own row: this model's share of
 		// this conversation, so the two figures are comparable. A session scope
 		// ignores the period, including the 40-day-old turn.
 		const path = v2Db();
-		expect(loadModelUsage("deepseek-v4.1-flash", 0, path, "ses_a")).toEqual({
+		expect(await loadModelUsage("deepseek-v4.1-flash", 0, path, "ses_a")).toEqual({
 			requests: 3,
 			cost: 0,
 		});
-		expect(loadModelUsage("kimi-k2.7", 0, path, "ses_a")?.requests).toBe(1);
-		expect(loadModelUsage("deepseek-v4.1-flash", 0, path, "ses_b")?.requests).toBe(1);
+		expect((await loadModelUsage("kimi-k2.7", 0, path, "ses_a"))?.requests).toBe(1);
+		expect((await loadModelUsage("deepseek-v4.1-flash", 0, path, "ses_b"))?.requests).toBe(1);
 	});
 });
 
@@ -572,8 +576,8 @@ function windowV2Db(rows: Array<{ model: string; at: number; type?: string }>): 
 	return path;
 }
 
-describe("loadModelWindowStart", () => {
-	test("returns the oldest in-window turn for one model", () => {
+describe("loadModelWindowStart", async () => {
+	test("returns the oldest in-window turn for one model", async () => {
 		const now = Date.now();
 		const path = windowDb([
 			{ modelID: "deepseek/deepseek-v4.1-flash", at: now - 3_600_000 },
@@ -584,34 +588,34 @@ describe("loadModelWindowStart", () => {
 			{ modelID: "deepseek-v4.1-flash", at: now - 40 * 86_400_000 },
 		]);
 		// The two spellings share a canonical key, so both turns count.
-		expect(loadModelWindowStart("deepseek-v4.1-flash", now - 5 * 3_600_000, path)).toBe(
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", now - 5 * 3_600_000, path)).toBe(
 			now - 3_600_000,
 		);
-		expect(loadModelWindowStart("deepseek-v4.1-flash", now - 7 * 86_400_000, path)).toBe(
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", now - 7 * 86_400_000, path)).toBe(
 			now - 6 * 3_600_000,
 		);
 	});
 
-	test("null when the model has no turn in the window", () => {
+	test("null when the model has no turn in the window", async () => {
 		const now = Date.now();
 		const path = windowDb([{ modelID: "deepseek-v4.1-flash", at: now - 3_600_000 }]);
-		expect(loadModelWindowStart("kimi-k2.7", now - 7 * 86_400_000, path)).toBeNull();
+		expect(await loadModelWindowStart("kimi-k2.7", now - 7 * 86_400_000, path)).toBeNull();
 		// A bound at `now` excludes the turn one hour old.
-		expect(loadModelWindowStart("deepseek-v4.1-flash", now, path)).toBeNull();
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", now, path)).toBeNull();
 	});
 
-	test("ignores non-assistant turns", () => {
+	test("ignores non-assistant turns", async () => {
 		const now = Date.now();
 		const path = windowDb([
 			{ modelID: "deepseek-v4.1-flash", at: now - 2_000, role: "user" },
 			{ modelID: "deepseek-v4.1-flash", at: now - 3_600_000 },
 		]);
-		expect(loadModelWindowStart("deepseek-v4.1-flash", now - 5 * 3_600_000, path)).toBe(
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", now - 5 * 3_600_000, path)).toBe(
 			now - 3_600_000,
 		);
 	});
 
-	test("reads the v2 store, grouping by model key", () => {
+	test("reads the v2 store, grouping by model key", async () => {
 		const now = Date.now();
 		const path = windowV2Db([
 			{ model: "deepseek/deepseek-v4.1-flash", at: now - 3_600_000 },
@@ -620,32 +624,32 @@ describe("loadModelWindowStart", () => {
 			{ model: "deepseek-v4.1-flash", at: now - 40 * 86_400_000 },
 			{ model: "deepseek-v4.1-flash", at: now - 500, type: "user" },
 		]);
-		expect(loadModelWindowStart("deepseek-v4.1-flash", now - 5 * 3_600_000, path)).toBe(
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", now - 5 * 3_600_000, path)).toBe(
 			now - 3_600_000,
 		);
-		expect(loadModelWindowStart("deepseek-v4.1-flash", now - 7 * 86_400_000, path)).toBe(
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", now - 7 * 86_400_000, path)).toBe(
 			now - 6 * 3_600_000,
 		);
-		expect(loadModelWindowStart("missing/model", now - 7 * 86_400_000, path)).toBeNull();
+		expect(await loadModelWindowStart("missing/model", now - 7 * 86_400_000, path)).toBeNull();
 	});
 
-	test("returns null without a store", () => {
-		expect(loadModelWindowStart("deepseek-v4.1-flash", 0, "/nope/missing.db")).toBeNull();
+	test("returns null without a store", async () => {
+		expect(await loadModelWindowStart("deepseek-v4.1-flash", 0, "/nope/missing.db")).toBeNull();
 	});
 });
 
-describe("periodStart", () => {
+describe("periodStart", async () => {
 	const now = Date.UTC(2026, 8, 24);
-	test("uses the published period start when cmduse sends one", () => {
+	test("uses the published period start when cmduse sends one", async () => {
 		const startAt = Date.UTC(2026, 7, 27, 12, 23);
 		expect(periodStart({ periodStartAt: startAt, periodEnd: "2026-09-27" }, now)).toBe(startAt);
 	});
-	test("takes the period end one calendar month back without one", () => {
+	test("takes the period end one calendar month back without one", async () => {
 		expect(
 			new Date(periodStart({ periodEnd: "2026-09-27" }, now)).toISOString().slice(0, 10),
 		).toBe("2026-08-27");
 	});
-	test("falls back to 30 days", () => {
+	test("falls back to 30 days", async () => {
 		expect(periodStart({}, now)).toBe(now - 30 * 86_400_000);
 	});
 });

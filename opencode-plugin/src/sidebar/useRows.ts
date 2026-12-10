@@ -325,7 +325,6 @@ export function useRows(
 			})
 			.catch(() => {});
 	};
-	refreshMeta();
 	/**
 	 * Re-read the OpenDesign snapshot, independently of the family poll: it is a
 	 * separate local store, so its failure (no `oduse`, no store yet) must not
@@ -368,19 +367,28 @@ export function useRows(
 	 * Both go through `local-cost`, which memoises per `prefs.costMs` and opens
 	 * no database at all while the cost rows are off.
 	 */
-	const refreshModelUsage = (id: string | undefined, session: string | undefined) => {
+	const refreshModelUsage = async (id: string | undefined, session: string | undefined) => {
 		const now = Date.now();
-		setSessionUsage(sessionCost(session, now));
-		// Without a session the scan is period-wide across *every* conversation;
-		// dividing that by this session's own total read over 100%.
-		if (!id || !session) return;
-		const fresh = modelCost(id, session, now);
-		if (fresh) rememberModelUsage(id, fresh, session);
-		setModelUsage(lastModelUsage);
+		try {
+			setSessionUsage(await sessionCost(session, now));
+			// Without a session the scan is period-wide across *every* conversation;
+			// dividing that by this session's own total read over 100%. Render
+			// nothing rather than scanning.
+			if (!id || !session) return;
+			const fresh = await modelCost(id, session, now);
+			if (fresh) rememberModelUsage(id, fresh, session);
+			setModelUsage(lastModelUsage);
+		} catch {
+			// keep the last good value
+		}
 	};
 	/** Rolling-window starts: same module, `window` mode only, one read per tick. */
-	const refreshModelWindows = (id: string | undefined) => {
-		setModelWindows(readModelWindows(id));
+	const refreshModelWindows = async (id: string | undefined) => {
+		try {
+			setModelWindows(await readModelWindows(id));
+		} catch {
+			// keep the last good value
+		}
 	};
 
 	// One poll in flight at a time. During an outage a single cmduse invocation
@@ -408,7 +416,7 @@ export function useRows(
 				const snapshot = keepAccount(await loadZen(loadPrefs().ocPlan), lastZen);
 				rememberZen(snapshot);
 				setZen(snapshot);
-				refreshModelWindows(activeModelId());
+				await refreshModelWindows(activeModelId());
 			} else if (kind === "ark") {
 				const snapshot = keepAccount(await loadArk(), lastArk);
 				rememberArk(snapshot);
@@ -423,7 +431,7 @@ export function useRows(
 			// The store-backed rows are provider-agnostic and need no network, so
 			// every covered section gets them — and pays for them only when the
 			// cost mode is on.
-			refreshModelUsage(activeModelId(), session);
+			await refreshModelUsage(activeModelId(), session);
 		} catch {
 			// the CLI is missing, offline, or returned its errored defaults: keep
 			// the last snapshot rather than painting "Free" with no windows.
@@ -438,9 +446,9 @@ export function useRows(
 		const kind = sessionKind(providerID());
 		if (!shows(kind)) return;
 		setWasOurs(true);
-		void refresh();
 		// Re-read the cadence on every tick, so a settings change lands without a
-		// restart; `loadPrefs` is cached, not a file read per render.
+		// restart; `loadPrefs` is cached, not a file read per render. The first
+		// refresh is deferred so setup returns and the first frame paints first.
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let stopped = false;
 		const tick = () => {
@@ -448,9 +456,13 @@ export function useRows(
 			void refresh();
 			timer = setTimeout(tick, loadPrefs().pollMs);
 		};
-		timer = setTimeout(tick, loadPrefs().pollMs);
+		const initial = setTimeout(() => {
+			if (stopped) return;
+			tick();
+		}, 0);
 		onCleanup(() => {
 			stopped = true;
+			clearTimeout(initial);
 			if (timer) clearTimeout(timer);
 		});
 	});
@@ -464,10 +476,13 @@ export function useRows(
 		const session = sessionID();
 		const kind = sessionKind(providerID());
 		if (!shows(kind)) return;
-		// Window starts are account-wide and need no session, so they refresh on a
-		// model switch even before the host resolves the conversation.
-		if (kind === "go" || kind === "zen") refreshModelWindows(id);
-		refreshModelUsage(id, session);
+		const t = setTimeout(() => {
+			// Window starts are account-wide and need no session, so they refresh on a
+			// model switch even before the host resolves the conversation.
+			if (kind === "go" || kind === "zen") void refreshModelWindows(id);
+			void refreshModelUsage(id, session);
+		}, 0);
+		onCleanup(() => clearTimeout(t));
 	});
 
 	/** Only a figure measured for the current model *and* conversation counts;
