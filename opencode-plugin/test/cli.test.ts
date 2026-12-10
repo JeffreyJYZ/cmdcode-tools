@@ -74,10 +74,14 @@ describe("runCmduse", () => {
 		}
 	})();
 
-	test.skipIf(!hasCmduse)("real binary on PATH (smoke)", async () => {
-		const out = await runCmduse("--version");
-		expect(out.trim()).toMatch(/\d+\.\d+\.\d+/);
-	});
+	test.skipIf(!hasCmduse)(
+		"real binary on PATH (smoke)",
+		async () => {
+			const out = await runCmduse("--version");
+			expect(out.trim()).toMatch(/\d+\.\d+\.\d+/);
+		},
+		20000,
+	);
 
 	test("hermetic: a fake cmduse shim on PATH runs through candidate resolution", async () => {
 		const dir = mkdtempSync(join(tmpdir(), "cmduse-shim-"));
