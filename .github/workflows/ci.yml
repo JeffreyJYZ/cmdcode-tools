@@ -49,14 +49,14 @@ jobs:
             - uses: actions/checkout@v7
             - uses: oven-sh/setup-bun@v2
             - run: bun install --frozen-lockfile
+            - if: matrix.build
+              run: bun run build
             - run: bun test
             - run: bun check
             # Both read-only: `bun fmt` and `bun lint` are the writing pass, so a
             # formatting or lint deviation has to fail here rather than be repaired.
             - run: bun fmt --check
             - run: bunx biome lint
-            - if: matrix.build
-              run: bun run build
 
     website:
         runs-on: ubuntu-latest

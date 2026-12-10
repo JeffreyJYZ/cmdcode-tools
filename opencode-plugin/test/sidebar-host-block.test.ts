@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -7,7 +7,22 @@ const DIST = join(ROOT, "dist");
 
 type TuiPlugin = { setup?: (ctx: unknown) => void };
 
+let buildOk = false;
+let buildErr = "";
+
+beforeAll(async () => {
+	const proc = Bun.spawnSync(["bun", "run", "build"], {
+		cwd: ROOT,
+		stdout: "pipe",
+		stderr: "pipe",
+	});
+	buildOk = proc.exitCode === 0;
+	if (!buildOk)
+		buildErr = new TextDecoder().decode(proc.stderr) || new TextDecoder().decode(proc.stdout);
+});
+
 async function loadHost(): Promise<TuiPlugin> {
+	if (!buildOk) throw new Error(`build failed: ${buildErr}`);
 	const mod = (await import(join(DIST, "tui.js"))) as { default?: TuiPlugin } & TuiPlugin;
 	return mod.default ?? mod;
 }
@@ -23,19 +38,20 @@ function makeCtx(claims: { append?: string; render?: (input: unknown) => unknown
 
 describe("host block regression (sidebar TUI)", () => {
 	test("host: dist/tui.js is emitted by the build", () => {
+		expect(buildOk).toBe(true);
 		const p = join(DIST, "tui.js");
 		expect(existsSync(p)).toBe(true);
 		expect(statSync(p).size).toBeGreaterThan(0);
 	});
 
 	test("host: setup returns without blocking on database I/O", async () => {
+		expect(buildOk).toBe(true);
 		const tuiPlugin = await loadHost();
 		const claims: { append?: string; render?: (input: unknown) => unknown }[] = [];
 		const ctx = makeCtx(claims);
 		const t0 = performance.now();
 		tuiPlugin.setup?.(ctx as never);
 		const setupMs = performance.now() - t0;
-		// First frame must complete well inside opencode's 1000 ms host ping.
 		expect(setupMs).toBeLessThan(1000);
 		if (setupMs >= 500) {
 			throw new Error(`host block: setup took ${setupMs.toFixed(2)} ms (>= 500 ms)`);
@@ -43,6 +59,7 @@ describe("host block regression (sidebar TUI)", () => {
 	});
 
 	test("host: measured first-frame duration is reported on failure", async () => {
+		expect(buildOk).toBe(true);
 		const tuiPlugin = await loadHost();
 		const claims: { append?: string; render?: (input: unknown) => unknown }[] = [];
 		const ctx = makeCtx(claims);
@@ -60,7 +77,6 @@ describe("host block regression (sidebar TUI)", () => {
 			renderMs = performance.now() - r0;
 		}
 		const totalMs = performance.now() - t0;
-		// Record the measured duration on success too.
 		console.log(
 			`host first-frame: ${totalMs.toFixed(2)} ms (render ${renderMs.toFixed(2)} ms)`,
 		);
@@ -73,6 +89,7 @@ describe("host block regression (sidebar TUI)", () => {
 	});
 
 	test("host: worker bundle is emitted by the build", () => {
+		expect(buildOk).toBe(true);
 		const candidates = [
 			join(DIST, "usageDbWorker.js"),
 			join(DIST, "sidebar", "usageDb.worker.js"),
