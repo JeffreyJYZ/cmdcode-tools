@@ -147,6 +147,11 @@ function Row(props: { row: SidebarRow; colors: PanelColors }) {
  * "crashed in slot sidebar.content" toast. A zero-height box paints nothing,
  * which is what "no rows" is supposed to look like.
  */
+/** A separator row: a run of rule glyphs with no value. The panel draws it as a
+ *  host-sized top border so it spans the real column width instead of wrapping. */
+const isSeparator = (row: SidebarRow): boolean =>
+	row[1] === "" && row[0].length > 0 && /^─+$/.test(row[0]);
+
 export function Panel(props: {
 	title: () => string;
 	rows: () => SidebarRow[];
@@ -158,7 +163,15 @@ export function Panel(props: {
 				<text fg={props.colors().base}>
 					<b>{props.title()}</b>
 				</text>
-				<For each={props.rows()}>{(row) => <Row row={row} colors={props.colors()} />}</For>
+				<For each={props.rows()}>
+					{(row) =>
+						isSeparator(row) ? (
+							<box border={["top"]} borderColor={props.colors().muted} width="100%" />
+						) : (
+							<Row row={row} colors={props.colors()} />
+						)
+					}
+				</For>
 			</box>
 		</Show>
 	);

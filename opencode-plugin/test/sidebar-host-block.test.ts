@@ -11,15 +11,36 @@ let buildOk = false;
 let buildErr = "";
 
 beforeAll(async () => {
+	const distPath = join(DIST, "tui.js");
+	const needsBuild = (() => {
+		if (!existsSync(distPath)) return true;
+		const distMtime = statSync(distPath).mtimeMs;
+		// Walk src/ recursively for the newest source mtime; a warm tree skips.
+		let newest = 0;
+		const walk = (dir: string) => {
+			for (const entry of readdirSync(dir, { withFileTypes: true })) {
+				const p = join(dir, entry.name);
+				if (entry.isDirectory()) walk(p);
+				else if (entry.isFile()) newest = Math.max(newest, statSync(p).mtimeMs);
+			}
+		};
+		walk(join(ROOT, "src"));
+		return distMtime < newest;
+	})();
+	if (!needsBuild) {
+		buildOk = true;
+		return;
+	}
 	const proc = Bun.spawnSync(["bun", "run", "build"], {
 		cwd: ROOT,
 		stdout: "pipe",
 		stderr: "pipe",
+		timeout: 30000,
 	});
 	buildOk = proc.exitCode === 0;
 	if (!buildOk)
 		buildErr = new TextDecoder().decode(proc.stderr) || new TextDecoder().decode(proc.stdout);
-});
+}, 30000);
 
 async function loadHost(): Promise<TuiPlugin> {
 	if (!buildOk) throw new Error(`build failed: ${buildErr}`);
