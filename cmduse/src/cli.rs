@@ -554,7 +554,8 @@ Config: ~/.config/cmd-usage/config.json
     \"check_updates\": true, \"dismissed_update\": null }
 
 daily/model/session read ~/.commandcode/projects offline (no API calls), plus
-the pi and dsh session logs where they ran on a command-code* provider.
+the pi and dsh session logs and opencode's store for turns on a Command Code
+provider.
 Dashboard needs: logged-in Command Code CLI (~/.commandcode/auth.json)";
 
 /// The `ocuse` help text: the shared block plus its own extras and the

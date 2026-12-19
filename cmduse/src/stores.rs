@@ -78,6 +78,45 @@ pub fn read(dirs: &Dirs, since_ms: i64) -> Vec<Turn> {
     turns
 }
 
+/// Command Code traffic that ran through opencode: rows in `opencode.db` whose
+/// provider is one of the Command Code providers. Read through the shared
+/// `ocuse::db` reader so both layouts (v1 `message`, v2 `session_message`) are
+/// handled the same way every other binary handles them.
+///
+/// A missing or unreadable store contributes nothing, never an error.
+pub fn read_opencode_cc(since_ms: i64) -> Vec<Turn> {
+    let path = crate::ocuse::db::default_path();
+    let Ok(rows) = crate::ocuse::db::read_with_payload(
+        &path,
+        since_ms,
+        Some("%\"providerID\":\"command%"),
+        is_cc_provider,
+    ) else {
+        return Vec::new();
+    };
+    rows.into_iter()
+        .map(|row| Turn {
+            client: OPENCODE,
+            at_ms: row.at_ms,
+            session: row.session.clone(),
+            project: row.session.clone(),
+            provider: row.provider,
+            model: row.model,
+            input: row.input,
+            output: row.output,
+            reasoning: row.reasoning,
+            cache_read: row.cache_read,
+            cache_write: row.cache_write,
+            cost_usd: row.cost_usd,
+        })
+        .collect()
+}
+
+/// Does this provider id belong to the Command Code plan?
+pub fn is_cc_provider(provider: &str) -> bool {
+    provider.starts_with("commandcode") || provider.starts_with("command-code")
+}
+
 /// `pi`: one JSON object per line; a `message` row whose `message.role` is
 /// `assistant` carries `provider`, `model` and `usage`.
 fn read_pi(root: &Path, since_ms: i64) -> Vec<Turn> {

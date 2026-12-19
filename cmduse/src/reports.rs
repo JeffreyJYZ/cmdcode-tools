@@ -136,6 +136,8 @@ pub fn load_local_since(tz: i64, since_ms: Option<f64>) -> LocalData {
     let files = session_files();
     let mut records = usage_records(&files);
     records.extend(external_records(&crate::stores::Dirs::from_env()));
+    let since = since_ms.unwrap_or(0.0);
+    records.extend(opencode_cc_records(since));
     let kept: Vec<UsageRecord> = match since_ms {
         None => records,
         Some(since) => records
@@ -144,6 +146,28 @@ pub fn load_local_since(tz: i64, since_ms: Option<f64>) -> LocalData {
             .collect(),
     };
     bucket_records(&kept, tz)
+}
+
+/// Command Code traffic that ran through opencode, as `UsageRecord`s in the same
+/// shape the local reports already aggregate. Cost is carried through rather than
+/// re-priced, exactly as the pi/dsh path does.
+fn opencode_cc_records(since_ms: f64) -> Vec<UsageRecord> {
+    crate::stores::read_opencode_cc(since_ms as i64)
+        .into_iter()
+        .map(|turn| UsageRecord {
+            project: turn.project.clone(),
+            timestamp: cmduse_core::dates::iso_instant((turn.at_ms / 1000).max(0) as u64),
+            model: (!turn.model.is_empty()).then(|| turn.model.clone()),
+            usage: Usage {
+                input_tokens: turn.input,
+                output_tokens: turn.output,
+                cache_read_tokens: turn.cache_read,
+                cache_write_tokens: turn.cache_write,
+                cost_usd: turn.cost_usd,
+            },
+            is_session: true,
+        })
+        .collect()
 }
 
 // ---- Account-wide daily usage (API, all harnesses) ----
@@ -223,6 +247,7 @@ pub fn load_local_hourly(hours: usize, tz: i64) -> Vec<(String, Totals)> {
     let files = session_files();
     let mut records = usage_records(&files);
     records.extend(external_records(&crate::stores::Dirs::from_env()));
+    records.extend(opencode_cc_records(0.0));
 
     // local hour buckets, same math as the account path but from record stamps
     let now = now_secs();

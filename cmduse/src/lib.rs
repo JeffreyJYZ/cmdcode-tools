@@ -1005,11 +1005,11 @@ pub(crate) fn daily_output(
             // include a `pi`/`dsh` session on a `command-code*` provider.
             let subtitle = if tz != 0 {
                 format!(
-                    "offline, ~/.commandcode/projects + pi, dsh, UTC{}",
+                    "offline, ~/.commandcode/projects + pi, dsh, opencode, UTC{}",
                     tz_suffix(tz)
                 )
             } else {
-                "offline, ~/.commandcode/projects + pi, dsh".to_string()
+                "offline, ~/.commandcode/projects + pi, dsh + opencode".to_string()
             };
             Ok(report_render::table(
                 "local", &subtitle, &d.by_day, &d.total, days, rows, fmt, false,

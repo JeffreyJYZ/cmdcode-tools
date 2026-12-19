@@ -113,9 +113,10 @@ cumulative summary at each UTC midnight and differencing adjacent
 boundaries; requests are pooled 8 at a time in parallel.  With
 \fB\-\-local\fR it instead reads only this machine's CLI sessions from
 .IR ~/.commandcode/projects ,
-plus the \fBpi\fR (\fI~/.pi/agent/sessions\fR) and \fBdsh\fR
-(\fI~/.dsh/sessions\fR) session logs, of which only their
-\fIcommand\-code*\fR calls count
+the \fBpi\fR (\fI~/.pi/agent/sessions\fR) and \fBdsh\fR
+(\fI~/.dsh/sessions\fR) session logs, keeping only their
+\fIcommand\-code*\fR calls, and opencode's store for turns on a Command
+Code provider
 (offline, no API key required, misses other harnesses).  Days are bucketed
 in UTC unless \fB\-\-tz\fR is given, which applies to both the API and the
 local path.  \fB\-\-json\fR emits one object
@@ -135,8 +136,9 @@ and honors \fB\-\-tz\fR.  \fB\-\-json\fR emits one object
 .B model
 Local usage grouped by model, read from
 .IR ~/.commandcode/projects
-plus the \fBpi\fR and \fBdsh\fR session logs (only their
-\fIcommand\-code*\fR calls)
+the \fBpi\fR and \fBdsh\fR session logs, keeping only their
+\fIcommand\-code*\fR calls, and opencode's store for turns on a Command
+Code provider
 (offline; the usage API exposes no per\-model split).  All\-time by default:
 \fB\-\-days\fR \fIn\fR or \fB\-\-since\fR \fIISO\fR bounds the window, and
 \fB\-\-json\fR reports \fIsource\fR + \fIsince\fR alongside \fImodels\fR.
