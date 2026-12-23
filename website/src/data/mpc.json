@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-12-23T01:43:26.677Z",
+	"generatedAt": "2026-12-23T07:55:24.224Z",
 	"plans": [
 		{
 			"key": "go",
@@ -80,7 +80,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 81,
 							"valueIndex": 100,
 							"free": false
@@ -102,7 +102,7 @@
 							"payPerRequest": 0.0000226,
 							"multiplier": 10,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 59,
 							"valueIndex": 89,
 							"free": false
@@ -128,7 +128,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 81,
 							"valueIndex": 96,
 							"free": false
@@ -155,7 +155,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 53,
 							"valueIndex": 84,
 							"free": false
@@ -177,7 +177,7 @@
 							"payPerRequest": 0.0001044,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 41,
 							"valueIndex": 77,
 							"free": false
@@ -204,7 +204,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 53,
 							"valueIndex": 82,
 							"free": false
@@ -257,39 +257,12 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 51,
 							"valueIndex": 73,
 							"free": false
 						},
 						"cc": null
-					},
-					{
-						"key": "subqsavant15",
-						"name": "SubQ Savant 1.5",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 14705.882352941175,
-							"requestsPerFiveHour": 4411.764705882352,
-							"requestsPerWeek": 8823.529411764704,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.000068,
-							"multiplier": 10,
-							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
-							"index": 46,
-							"valueIndex": 70,
-							"free": false
-						}
 					},
 					{
 						"key": "museember",
@@ -319,6 +292,33 @@
 						}
 					},
 					{
+						"key": "subqsavant15",
+						"name": "SubQ Savant 1.5",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 14705.882352941175,
+							"requestsPerFiveHour": 4411.764705882352,
+							"requestsPerWeek": 8823.529411764704,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.000068,
+							"multiplier": 10,
+							"ability": 37.4212601659118,
+							"tps": 169.263569491251,
+							"index": 46,
+							"valueIndex": 69,
+							"free": false
+						}
+					},
+					{
 						"key": "minimaxm4",
 						"name": "MiniMax M4",
 						"oc": {
@@ -338,7 +338,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 30,
 							"valueIndex": 66,
 							"free": false
@@ -360,7 +360,7 @@
 							"payPerRequest": 0.000376,
 							"multiplier": 10,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 25,
 							"valueIndex": 63,
 							"free": false
@@ -386,7 +386,7 @@
 							"payPerRequest": 0.000026219999999999996,
 							"multiplier": 10,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 86,
 							"valueIndex": 65,
 							"free": false
@@ -408,7 +408,7 @@
 							"payPerRequest": 0.000026219999999999996,
 							"multiplier": 10,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 58,
 							"valueIndex": 50,
 							"free": false
@@ -435,7 +435,7 @@
 							"payPerRequest": 0.0000769,
 							"multiplier": 10,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 44,
 							"valueIndex": 65,
 							"free": false
@@ -461,7 +461,7 @@
 							"payPerRequest": 0.00005133333333333334,
 							"multiplier": 6,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 77,
 							"valueIndex": 60,
 							"free": false
@@ -483,7 +483,7 @@
 							"payPerRequest": 0.0000308,
 							"multiplier": 10,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 56,
 							"valueIndex": 49,
 							"free": false
@@ -510,7 +510,7 @@
 							"payPerRequest": 0.0001538,
 							"multiplier": 10,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 36,
 							"valueIndex": 59,
 							"free": false
@@ -536,7 +536,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 11,
 							"valueIndex": 58,
 							"free": false
@@ -563,7 +563,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 49,
 							"valueIndex": 56,
 							"free": false
@@ -585,7 +585,7 @@
 							"payPerRequest": 0.00032673999999999995,
 							"multiplier": 10,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 27,
 							"valueIndex": 45,
 							"free": false
@@ -611,7 +611,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 31,
 							"valueIndex": 55,
 							"free": false
@@ -633,7 +633,7 @@
 							"payPerRequest": 0.0013599999999999999,
 							"multiplier": 10,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 9,
 							"valueIndex": 44,
 							"free": false
@@ -659,7 +659,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 25,
 							"valueIndex": 55,
 							"free": false
@@ -681,7 +681,7 @@
 							"payPerRequest": 0.000585,
 							"multiplier": 10,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 20,
 							"valueIndex": 52,
 							"free": false
@@ -707,7 +707,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 24,
 							"valueIndex": 55,
 							"free": false
@@ -734,7 +734,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 51,
 							"valueIndex": 54,
 							"free": false
@@ -756,7 +756,7 @@
 							"payPerRequest": 0.000068,
 							"multiplier": 10,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 46,
 							"valueIndex": 52,
 							"free": false
@@ -782,7 +782,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 50,
 							"valueIndex": 54,
 							"free": false
@@ -804,7 +804,7 @@
 							"payPerRequest": 0.000099,
 							"multiplier": 10,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 41,
 							"valueIndex": 50,
 							"free": false
@@ -857,7 +857,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 50,
 							"valueIndex": 51,
 							"free": false
@@ -879,7 +879,7 @@
 							"payPerRequest": 0.0000702,
 							"multiplier": 10,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 46,
 							"valueIndex": 48,
 							"free": false
@@ -905,7 +905,7 @@
 							"payPerRequest": 0.0002866666666666667,
 							"multiplier": 6,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 56,
 							"valueIndex": 49,
 							"free": false
@@ -927,9 +927,36 @@
 							"payPerRequest": 0.000172,
 							"multiplier": 10,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 35,
 							"valueIndex": 38,
+							"free": false
+						}
+					},
+					{
+						"key": "inkling2small",
+						"name": "Inkling 2 Small",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.3,
+								"output": 1,
+								"cacheRead": 0.03,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 5154.639175257732,
+							"requestsPerFiveHour": 1546.3917525773195,
+							"requestsPerWeek": 3092.783505154639,
+							"costPerRequest": 0.00194,
+							"payPerRequest": 0.000194,
+							"multiplier": 10,
+							"ability": 30.7,
+							"tps": 143.656916364165,
+							"index": 33,
+							"valueIndex": 47,
 							"free": false
 						}
 					},
@@ -955,7 +982,7 @@
 							"ability": 31.6,
 							"tps": null,
 							"index": 45,
-							"valueIndex": 47,
+							"valueIndex": 46,
 							"free": false
 						},
 						"cc": {
@@ -982,33 +1009,6 @@
 						}
 					},
 					{
-						"key": "inkling2small",
-						"name": "Inkling 2 Small",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.3,
-								"output": 1,
-								"cacheRead": 0.03,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 5154.639175257732,
-							"requestsPerFiveHour": 1546.3917525773195,
-							"requestsPerWeek": 3092.783505154639,
-							"costPerRequest": 0.00194,
-							"payPerRequest": 0.000194,
-							"multiplier": 10,
-							"ability": 30.7,
-							"tps": 145.298982562427,
-							"index": 33,
-							"valueIndex": 47,
-							"free": false
-						}
-					},
-					{
 						"key": "glm54",
 						"name": "GLM-5.4",
 						"oc": {
@@ -1028,7 +1028,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 13,
 							"valueIndex": 46,
 							"free": false
@@ -1055,7 +1055,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 9,
 							"valueIndex": 46,
 							"free": false
@@ -1165,6 +1165,33 @@
 						}
 					},
 					{
+						"key": "inkling2mini",
+						"name": "Inkling 2 Mini",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.075,
+								"output": 0.3,
+								"cacheRead": 0.015,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 11494.252873563219,
+							"requestsPerFiveHour": 3448.2758620689656,
+							"requestsPerWeek": 6896.551724137931,
+							"costPerRequest": 0.00087,
+							"payPerRequest": 0.000087,
+							"multiplier": 10,
+							"ability": 20.1,
+							"tps": 89.7648240655921,
+							"index": 43,
+							"valueIndex": 34,
+							"free": false
+						}
+					},
+					{
 						"key": "glm53flashx",
 						"name": "GLM-5.3 FlashX",
 						"oc": null,
@@ -1185,57 +1212,9 @@
 							"payPerRequest": 0.00042960000000000003,
 							"multiplier": 10,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 23,
 							"valueIndex": 34,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv4pro",
-						"name": "DeepSeek V4 Pro",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.66,
-								"output": 1.98,
-								"cacheRead": 0.022,
-								"cacheWrite": null
-							},
-							"allowance": 15,
-							"requestsPerMonth": 7411.067193675889,
-							"requestsPerFiveHour": 1482.213438735178,
-							"requestsPerWeek": 3705.5335968379445,
-							"costPerRequest": 0.002024,
-							"payPerRequest": 0.0013493333333333335,
-							"multiplier": 1.5,
-							"ability": 23.1,
-							"tps": 92.5287322678852,
-							"index": 38,
-							"valueIndex": 33,
-							"free": false
-						},
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.66,
-								"output": 1.98,
-								"cacheRead": 0.022,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 4940.711462450592,
-							"requestsPerFiveHour": 1482.2134387351775,
-							"requestsPerWeek": 2964.426877470355,
-							"costPerRequest": 0.002024,
-							"payPerRequest": 0.00020240000000000001,
-							"multiplier": 10,
-							"ability": 23.1,
-							"tps": 92.5287322678852,
-							"index": 33,
-							"valueIndex": 30,
 							"free": false
 						}
 					},
@@ -1288,29 +1267,50 @@
 						}
 					},
 					{
-						"key": "inkling2mini",
-						"name": "Inkling 2 Mini",
-						"oc": null,
+						"key": "deepseekv4pro",
+						"name": "DeepSeek V4 Pro",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.66,
+								"output": 1.98,
+								"cacheRead": 0.022,
+								"cacheWrite": null
+							},
+							"allowance": 15,
+							"requestsPerMonth": 7411.067193675889,
+							"requestsPerFiveHour": 1482.213438735178,
+							"requestsPerWeek": 3705.5335968379445,
+							"costPerRequest": 0.002024,
+							"payPerRequest": 0.0013493333333333335,
+							"multiplier": 1.5,
+							"ability": 23.1,
+							"tps": 92.3523966909603,
+							"index": 38,
+							"valueIndex": 32,
+							"free": false
+						},
 						"cc": {
 							"provider": "cc",
 							"plan": "Go",
 							"pricing": {
-								"input": 0.075,
-								"output": 0.3,
-								"cacheRead": 0.015,
+								"input": 0.66,
+								"output": 1.98,
+								"cacheRead": 0.022,
 								"cacheWrite": null
 							},
 							"allowance": 10,
-							"requestsPerMonth": 11494.252873563219,
-							"requestsPerFiveHour": 3448.2758620689656,
-							"requestsPerWeek": 6896.551724137931,
-							"costPerRequest": 0.00087,
-							"payPerRequest": 0.000087,
+							"requestsPerMonth": 4940.711462450592,
+							"requestsPerFiveHour": 1482.2134387351775,
+							"requestsPerWeek": 2964.426877470355,
+							"costPerRequest": 0.002024,
+							"payPerRequest": 0.00020240000000000001,
 							"multiplier": 10,
-							"ability": 20.1,
-							"tps": 87.1476372332633,
-							"index": 43,
-							"valueIndex": 33,
+							"ability": 23.1,
+							"tps": 92.3523966909603,
+							"index": 33,
+							"valueIndex": 30,
 							"free": false
 						}
 					},
@@ -1358,7 +1358,7 @@
 							"ability": 19,
 							"tps": null,
 							"index": 26,
-							"valueIndex": 21,
+							"valueIndex": 20,
 							"free": false,
 							"deal": {
 								"badge": "-50%"
@@ -1412,7 +1412,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 6,
 							"valueIndex": 27,
 							"free": false
@@ -1467,7 +1467,7 @@
 							"payPerRequest": 0.000226,
 							"multiplier": 10,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 31,
 							"valueIndex": 25,
 							"free": false
@@ -1494,7 +1494,7 @@
 							"payPerRequest": 0.0009350000000000001,
 							"multiplier": 10,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 14,
 							"valueIndex": 24,
 							"free": false
@@ -1548,7 +1548,7 @@
 							"payPerRequest": 0.0008924,
 							"multiplier": 10,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 15,
 							"valueIndex": 22,
 							"free": false
@@ -1602,7 +1602,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 10,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 18,
 							"valueIndex": 3,
 							"free": false
@@ -1629,7 +1629,7 @@
 							"payPerRequest": 0.001011,
 							"multiplier": 10,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 13,
 							"valueIndex": 0,
 							"free": false
@@ -1703,7 +1703,7 @@
 							"payPerRequest": 0.000338,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 54,
 							"valueIndex": null,
 							"free": false
@@ -1725,7 +1725,7 @@
 							"payPerRequest": 0.00010219999999999999,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 41,
 							"valueIndex": null,
 							"free": false
@@ -1751,7 +1751,7 @@
 							"payPerRequest": 0.00044,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 51,
 							"valueIndex": null,
 							"free": false
@@ -1773,7 +1773,7 @@
 							"payPerRequest": 0.000464,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 23,
 							"valueIndex": null,
 							"free": false
@@ -2346,7 +2346,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 44,
 							"valueIndex": null,
 							"free": false
@@ -2400,7 +2400,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 53,
 							"valueIndex": null,
 							"free": false
@@ -2589,7 +2589,7 @@
 							"payPerRequest": 0.002212,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 3,
 							"valueIndex": null,
 							"free": false
@@ -2616,7 +2616,7 @@
 							"payPerRequest": 0.001106,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 12,
 							"valueIndex": null,
 							"free": false
@@ -2953,7 +2953,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 84,
 							"valueIndex": 100,
 							"free": false
@@ -2975,7 +2975,7 @@
 							"payPerRequest": 0.0000226,
 							"multiplier": 10,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 51,
 							"valueIndex": 83,
 							"free": false
@@ -3001,7 +3001,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 76,
 							"valueIndex": 93,
 							"free": false
@@ -3028,7 +3028,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 60,
 							"valueIndex": 87,
 							"free": false
@@ -3050,7 +3050,7 @@
 							"payPerRequest": 0.0001044,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 35,
 							"valueIndex": 74,
 							"free": false
@@ -3104,7 +3104,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 45,
 							"valueIndex": 77,
 							"free": false
@@ -3130,7 +3130,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 58,
 							"valueIndex": 76,
 							"free": false
@@ -3157,7 +3157,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 40,
 							"valueIndex": 70,
 							"free": false
@@ -3179,7 +3179,7 @@
 							"payPerRequest": 0.000376,
 							"multiplier": 10,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 21,
 							"valueIndex": 61,
 							"free": false
@@ -3206,9 +3206,9 @@
 							"payPerRequest": 0.000068,
 							"multiplier": 10,
 							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
+							"tps": 169.263569491251,
 							"index": 39,
-							"valueIndex": 66,
+							"valueIndex": 65,
 							"free": false
 						}
 					},
@@ -3259,60 +3259,12 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 24,
 							"valueIndex": 64,
 							"free": false
 						},
 						"cc": null
-					},
-					{
-						"key": "hy4flash",
-						"name": "Tencent Hy4 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go Plus",
-							"pricing": {
-								"input": 0.07,
-								"output": 0.281,
-								"cacheRead": 0.003,
-								"cacheWrite": null
-							},
-							"allowance": 200,
-							"requestsPerMonth": 762776.5064836004,
-							"requestsPerFiveHour": 152555.30129672008,
-							"requestsPerWeek": 381388.2532418002,
-							"costPerRequest": 0.0002622,
-							"payPerRequest": 0.00005243999999999999,
-							"multiplier": 5,
-							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
-							"index": 80,
-							"valueIndex": 62,
-							"free": false
-						},
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.07,
-								"output": 0.281,
-								"cacheRead": 0.003,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 38138.82532418002,
-							"requestsPerFiveHour": 11441.647597254005,
-							"requestsPerWeek": 22883.29519450801,
-							"costPerRequest": 0.0002622,
-							"payPerRequest": 0.000026219999999999996,
-							"multiplier": 10,
-							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
-							"index": 49,
-							"valueIndex": 46,
-							"free": false
-						}
 					},
 					{
 						"key": "mistral5nano",
@@ -3335,9 +3287,57 @@
 							"payPerRequest": 0.0000769,
 							"multiplier": 10,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 38,
 							"valueIndex": 62,
+							"free": false
+						}
+					},
+					{
+						"key": "hy4flash",
+						"name": "Tencent Hy4 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0.07,
+								"output": 0.281,
+								"cacheRead": 0.003,
+								"cacheWrite": null
+							},
+							"allowance": 200,
+							"requestsPerMonth": 762776.5064836004,
+							"requestsPerFiveHour": 152555.30129672008,
+							"requestsPerWeek": 381388.2532418002,
+							"costPerRequest": 0.0002622,
+							"payPerRequest": 0.00005243999999999999,
+							"multiplier": 5,
+							"ability": 22.2505986690725,
+							"tps": 123.812059204503,
+							"index": 80,
+							"valueIndex": 61,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.07,
+								"output": 0.281,
+								"cacheRead": 0.003,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 38138.82532418002,
+							"requestsPerFiveHour": 11441.647597254005,
+							"requestsPerWeek": 22883.29519450801,
+							"costPerRequest": 0.0002622,
+							"payPerRequest": 0.000026219999999999996,
+							"multiplier": 10,
+							"ability": 22.2505986690725,
+							"tps": 123.812059204503,
+							"index": 49,
+							"valueIndex": 46,
 							"free": false
 						}
 					},
@@ -3361,7 +3361,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 56,
 							"valueIndex": 60,
 							"free": false
@@ -3383,7 +3383,7 @@
 							"payPerRequest": 0.00032673999999999995,
 							"multiplier": 10,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 23,
 							"valueIndex": 43,
 							"free": false
@@ -3409,7 +3409,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 36,
 							"valueIndex": 60,
 							"free": false
@@ -3431,7 +3431,7 @@
 							"payPerRequest": 0.000585,
 							"multiplier": 10,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 17,
 							"valueIndex": 51,
 							"free": false
@@ -3457,7 +3457,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 35,
 							"valueIndex": 60,
 							"free": false
@@ -3484,7 +3484,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 58,
 							"valueIndex": 57,
 							"free": false
@@ -3506,7 +3506,7 @@
 							"payPerRequest": 0.000068,
 							"multiplier": 10,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 39,
 							"valueIndex": 48,
 							"free": false
@@ -3532,7 +3532,7 @@
 							"payPerRequest": 0.00010266666666666668,
 							"multiplier": 3,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 73,
 							"valueIndex": 57,
 							"free": false
@@ -3554,9 +3554,9 @@
 							"payPerRequest": 0.0000308,
 							"multiplier": 10,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 48,
-							"valueIndex": 45,
+							"valueIndex": 44,
 							"free": false
 						}
 					},
@@ -3580,7 +3580,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 57,
 							"valueIndex": 57,
 							"free": false
@@ -3602,7 +3602,7 @@
 							"payPerRequest": 0.000099,
 							"multiplier": 10,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 35,
 							"valueIndex": 46,
 							"free": false
@@ -3628,7 +3628,7 @@
 							"payPerRequest": 0.004533333333333333,
 							"multiplier": 3,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 34,
 							"valueIndex": 56,
 							"free": false
@@ -3650,7 +3650,7 @@
 							"payPerRequest": 0.0013599999999999999,
 							"multiplier": 10,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 8,
 							"valueIndex": 43,
 							"free": false
@@ -3677,7 +3677,7 @@
 							"payPerRequest": 0.0001538,
 							"multiplier": 10,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 31,
 							"valueIndex": 56,
 							"free": false
@@ -3703,7 +3703,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 58,
 							"valueIndex": 54,
 							"free": false
@@ -3725,7 +3725,7 @@
 							"payPerRequest": 0.0000702,
 							"multiplier": 10,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 39,
 							"valueIndex": 45,
 							"free": false
@@ -3751,7 +3751,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 22,
 							"valueIndex": 53,
 							"free": false
@@ -3778,7 +3778,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 26,
 							"valueIndex": 52,
 							"free": false
@@ -3832,7 +3832,7 @@
 							"payPerRequest": 0.0003822222222222222,
 							"multiplier": 4.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 60,
 							"valueIndex": 50,
 							"free": false
@@ -3854,7 +3854,7 @@
 							"payPerRequest": 0.000172,
 							"multiplier": 10,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 30,
 							"valueIndex": 35,
 							"free": false
@@ -3904,7 +3904,7 @@
 							"ability": 31.6,
 							"tps": null,
 							"index": 7,
-							"valueIndex": 28,
+							"valueIndex": 27,
 							"free": false
 						}
 					},
@@ -3929,7 +3929,7 @@
 							"payPerRequest": 0.000194,
 							"multiplier": 10,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 28,
 							"valueIndex": 44,
 							"free": false
@@ -4027,7 +4027,7 @@
 							"ability": 33.7,
 							"tps": null,
 							"index": 7,
-							"valueIndex": 31,
+							"valueIndex": 30,
 							"free": false
 						}
 					},
@@ -4051,7 +4051,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 47,
 							"valueIndex": 37,
 							"free": false
@@ -4073,7 +4073,7 @@
 							"payPerRequest": 0.00020240000000000001,
 							"multiplier": 10,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 28,
 							"valueIndex": 28,
 							"free": false
@@ -4153,7 +4153,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 19,
 							"valueIndex": 34,
 							"free": false
@@ -4259,9 +4259,36 @@
 							"payPerRequest": 0.00042960000000000003,
 							"multiplier": 10,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 20,
 							"valueIndex": 32,
+							"free": false
+						}
+					},
+					{
+						"key": "inkling2mini",
+						"name": "Inkling 2 Mini",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.075,
+								"output": 0.3,
+								"cacheRead": 0.015,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 11494.252873563219,
+							"requestsPerFiveHour": 3448.2758620689656,
+							"requestsPerWeek": 6896.551724137931,
+							"costPerRequest": 0.00087,
+							"payPerRequest": 0.000087,
+							"multiplier": 10,
+							"ability": 20.1,
+							"tps": 89.7648240655921,
+							"index": 37,
+							"valueIndex": 31,
 							"free": false
 						}
 					},
@@ -4288,33 +4315,6 @@
 							"ability": 33.7,
 							"tps": null,
 							"index": 7,
-							"valueIndex": 31,
-							"free": false
-						}
-					},
-					{
-						"key": "inkling2mini",
-						"name": "Inkling 2 Mini",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.075,
-								"output": 0.3,
-								"cacheRead": 0.015,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 11494.252873563219,
-							"requestsPerFiveHour": 3448.2758620689656,
-							"requestsPerWeek": 6896.551724137931,
-							"costPerRequest": 0.00087,
-							"payPerRequest": 0.000087,
-							"multiplier": 10,
-							"ability": 20.1,
-							"tps": 87.1476372332633,
-							"index": 37,
 							"valueIndex": 30,
 							"free": false
 						}
@@ -4340,7 +4340,7 @@
 							"payPerRequest": 0.0009350000000000001,
 							"multiplier": 10,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 12,
 							"valueIndex": 24,
 							"free": false
@@ -4367,7 +4367,7 @@
 							"payPerRequest": 0.000226,
 							"multiplier": 10,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 27,
 							"valueIndex": 23,
 							"free": false
@@ -4394,7 +4394,7 @@
 							"payPerRequest": 0.0008924,
 							"multiplier": 10,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 12,
 							"valueIndex": 22,
 							"free": false
@@ -4475,7 +4475,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 10,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 15,
 							"valueIndex": 3,
 							"free": false
@@ -4502,7 +4502,7 @@
 							"payPerRequest": 0.001011,
 							"multiplier": 10,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 11,
 							"valueIndex": 0,
 							"free": false
@@ -4576,7 +4576,7 @@
 							"payPerRequest": 0.00045066666666666665,
 							"multiplier": 2.25,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 58,
 							"valueIndex": null,
 							"free": false
@@ -4598,7 +4598,7 @@
 							"payPerRequest": 0.00010219999999999999,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 35,
 							"valueIndex": null,
 							"free": false
@@ -4624,7 +4624,7 @@
 							"payPerRequest": 0.0005866666666666667,
 							"multiplier": 4.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 55,
 							"valueIndex": null,
 							"free": false
@@ -4646,7 +4646,7 @@
 							"payPerRequest": 0.000464,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 19,
 							"valueIndex": null,
 							"free": false
@@ -5219,7 +5219,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 38,
 							"valueIndex": null,
 							"free": false
@@ -5273,7 +5273,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 45,
 							"valueIndex": null,
 							"free": false
@@ -5462,7 +5462,7 @@
 							"payPerRequest": 0.002212,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 3,
 							"valueIndex": null,
 							"free": false
@@ -5489,7 +5489,7 @@
 							"payPerRequest": 0.001106,
 							"multiplier": 10,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 10,
 							"valueIndex": null,
 							"free": false
@@ -5828,7 +5828,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 80,
 							"valueIndex": 100,
 							"free": false
@@ -5850,7 +5850,7 @@
 							"payPerRequest": 0.000113,
 							"multiplier": 2,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 66,
 							"valueIndex": 92,
 							"free": false
@@ -5876,7 +5876,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 80,
 							"valueIndex": 96,
 							"free": false
@@ -5904,7 +5904,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 80,
 							"valueIndex": 96,
 							"free": false
@@ -5930,7 +5930,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 50,
 							"valueIndex": 80,
 							"free": false
@@ -5952,7 +5952,7 @@
 							"payPerRequest": 0.000232,
 							"multiplier": 4.5,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 57,
 							"valueIndex": 83,
 							"free": false
@@ -6008,7 +6008,7 @@
 							"ability": 36.1,
 							"tps": null,
 							"index": 59,
-							"valueIndex": 76,
+							"valueIndex": 75,
 							"free": false
 						}
 					},
@@ -6033,7 +6033,7 @@
 							"payPerRequest": 0.00022666666666666668,
 							"multiplier": 3,
 							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
+							"tps": 169.263569491251,
 							"index": 57,
 							"valueIndex": 74,
 							"free": false
@@ -6059,7 +6059,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 48,
 							"valueIndex": 70,
 							"free": false
@@ -6081,7 +6081,7 @@
 							"payPerRequest": 0.00034,
 							"multiplier": 2,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 52,
 							"valueIndex": 72,
 							"free": false
@@ -6108,7 +6108,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1.5,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 19,
 							"valueIndex": 72,
 							"free": false
@@ -6135,7 +6135,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 10,
 							"valueIndex": 70,
 							"free": false
@@ -6161,7 +6161,7 @@
 							"payPerRequest": 0.000026219999999999996,
 							"multiplier": 10,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 85,
 							"valueIndex": 68,
 							"free": false
@@ -6183,9 +6183,9 @@
 							"payPerRequest": 0.0001748,
 							"multiplier": 1.5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 60,
-							"valueIndex": 54,
+							"valueIndex": 53,
 							"free": false
 						}
 					},
@@ -6210,7 +6210,7 @@
 							"payPerRequest": 0.0005126666666666667,
 							"multiplier": 1.5,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 46,
 							"valueIndex": 65,
 							"free": false
@@ -6290,7 +6290,7 @@
 							"payPerRequest": 0.00005133333333333334,
 							"multiplier": 6,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 76,
 							"valueIndex": 63,
 							"free": false
@@ -6312,9 +6312,9 @@
 							"payPerRequest": 0.000154,
 							"multiplier": 2,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 62,
-							"valueIndex": 55,
+							"valueIndex": 54,
 							"free": false
 						}
 					},
@@ -6338,7 +6338,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 26,
 							"valueIndex": 60,
 							"free": false
@@ -6360,7 +6360,7 @@
 							"payPerRequest": 0.0018800000000000002,
 							"multiplier": 2,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 30,
 							"valueIndex": 62,
 							"free": false
@@ -6387,7 +6387,7 @@
 							"payPerRequest": 0.0010253333333333334,
 							"multiplier": 1.5,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 37,
 							"valueIndex": 58,
 							"free": false
@@ -6440,7 +6440,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 48,
 							"valueIndex": 52,
 							"free": false
@@ -6462,7 +6462,7 @@
 							"payPerRequest": 0.00034,
 							"multiplier": 2,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 52,
 							"valueIndex": 55,
 							"free": false
@@ -6542,7 +6542,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 46,
 							"valueIndex": 53,
 							"free": false
@@ -6564,7 +6564,7 @@
 							"payPerRequest": 0.0016336999999999996,
 							"multiplier": 2,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 31,
 							"valueIndex": 45,
 							"free": false
@@ -6590,7 +6590,7 @@
 							"payPerRequest": 0.0002866666666666667,
 							"multiplier": 6,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 54,
 							"valueIndex": 48,
 							"free": false
@@ -6612,7 +6612,7 @@
 							"payPerRequest": 0.000172,
 							"multiplier": 10,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 60,
 							"valueIndex": 52,
 							"free": false
@@ -6638,7 +6638,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 47,
 							"valueIndex": 50,
 							"free": false
@@ -6660,7 +6660,7 @@
 							"payPerRequest": 0.000351,
 							"multiplier": 2,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 51,
 							"valueIndex": 52,
 							"free": false
@@ -6686,7 +6686,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 47,
 							"valueIndex": 52,
 							"free": false
@@ -6708,7 +6708,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 47,
 							"valueIndex": 52,
 							"free": false
@@ -6734,7 +6734,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 19,
 							"valueIndex": 48,
 							"free": false
@@ -6756,7 +6756,7 @@
 							"payPerRequest": 0.00317,
 							"multiplier": 2,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 23,
 							"valueIndex": 50,
 							"free": false
@@ -6782,7 +6782,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 27,
 							"valueIndex": 49,
 							"free": false
@@ -6804,7 +6804,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 27,
 							"valueIndex": 49,
 							"free": false
@@ -6830,7 +6830,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 6,
 							"valueIndex": 48,
 							"free": false
@@ -6857,7 +6857,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 20,
 							"valueIndex": 48,
 							"free": false
@@ -6879,7 +6879,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 20,
 							"valueIndex": 48,
 							"free": false
@@ -6906,9 +6906,9 @@
 							"payPerRequest": 0.00097,
 							"multiplier": 2,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 38,
-							"valueIndex": 48,
+							"valueIndex": 47,
 							"free": false
 						}
 					},
@@ -7055,7 +7055,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 8,
 							"valueIndex": 38,
 							"free": false
@@ -7077,7 +7077,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 8,
 							"valueIndex": 38,
 							"free": false
@@ -7103,7 +7103,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 4,
 							"valueIndex": 37,
 							"free": false
@@ -7158,7 +7158,7 @@
 							"payPerRequest": 0.00058,
 							"multiplier": 1.5,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 45,
 							"valueIndex": 35,
 							"free": false
@@ -7185,7 +7185,7 @@
 							"payPerRequest": 0.002148,
 							"multiplier": 2,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 28,
 							"valueIndex": 34,
 							"free": false
@@ -7262,7 +7262,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 34,
 							"valueIndex": 30,
 							"free": false
@@ -7284,7 +7284,7 @@
 							"payPerRequest": 0.001012,
 							"multiplier": 2,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 38,
 							"valueIndex": 32,
 							"free": false
@@ -7386,7 +7386,7 @@
 							"payPerRequest": 0.00113,
 							"multiplier": 2,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 36,
 							"valueIndex": 26,
 							"free": false
@@ -7440,7 +7440,7 @@
 							"payPerRequest": 0.00702,
 							"multiplier": 1,
 							"ability": 29.9,
-							"tps": 99.1934383402992,
+							"tps": 97.9190922057204,
 							"index": 13,
 							"valueIndex": 25,
 							"free": false
@@ -7467,7 +7467,7 @@
 							"payPerRequest": 0.004675,
 							"multiplier": 2,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 18,
 							"valueIndex": 23,
 							"free": false
@@ -7493,7 +7493,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 0,
 							"valueIndex": 18,
 							"free": false
@@ -7515,7 +7515,7 @@
 							"payPerRequest": 0.0139,
 							"multiplier": 2,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 4,
 							"valueIndex": 21,
 							"free": false
@@ -7542,7 +7542,7 @@
 							"payPerRequest": 0.004462,
 							"multiplier": 2,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 18,
 							"valueIndex": 21,
 							"free": false
@@ -7623,7 +7623,7 @@
 							"payPerRequest": 0.0034799999999999996,
 							"multiplier": 2,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 22,
 							"valueIndex": 4,
 							"free": false
@@ -7650,7 +7650,7 @@
 							"payPerRequest": 0.005055,
 							"multiplier": 2,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 17,
 							"valueIndex": 0,
 							"free": false
@@ -7724,7 +7724,7 @@
 							"payPerRequest": 0.000338,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 52,
 							"valueIndex": null,
 							"free": false
@@ -7746,7 +7746,7 @@
 							"payPerRequest": 0.000511,
 							"multiplier": 2,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 46,
 							"valueIndex": null,
 							"free": false
@@ -7772,7 +7772,7 @@
 							"payPerRequest": 0.00044,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 48,
 							"valueIndex": null,
 							"free": false
@@ -7794,7 +7794,7 @@
 							"payPerRequest": 0.001406060606060606,
 							"multiplier": 3.3,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 33,
 							"valueIndex": null,
 							"free": false
@@ -8247,7 +8247,7 @@
 							"payPerRequest": 0.0018433333333333333,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 30,
 							"valueIndex": null,
 							"free": false
@@ -8274,7 +8274,7 @@
 							"payPerRequest": 0.000156,
 							"multiplier": 5,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 62,
 							"valueIndex": null,
 							"free": false
@@ -8490,7 +8490,7 @@
 							"payPerRequest": 0.000195,
 							"multiplier": 2,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 59,
 							"valueIndex": null,
 							"free": false
@@ -8571,7 +8571,7 @@
 							"payPerRequest": 0.01106,
 							"multiplier": 2,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 7,
 							"valueIndex": null,
 							"free": false
@@ -9163,7 +9163,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 83,
 							"valueIndex": 100,
 							"free": false
@@ -9185,7 +9185,7 @@
 							"payPerRequest": 0.000113,
 							"multiplier": 2,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 56,
 							"valueIndex": 85,
 							"free": false
@@ -9211,7 +9211,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 75,
 							"valueIndex": 92,
 							"free": false
@@ -9239,7 +9239,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 67,
 							"valueIndex": 88,
 							"free": false
@@ -9265,9 +9265,9 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 57,
-							"valueIndex": 84,
+							"valueIndex": 83,
 							"free": false
 						},
 						"cc": {
@@ -9287,7 +9287,7 @@
 							"payPerRequest": 0.000232,
 							"multiplier": 4.5,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 48,
 							"valueIndex": 77,
 							"free": false
@@ -9340,7 +9340,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 56,
 							"valueIndex": 73,
 							"free": false
@@ -9362,9 +9362,9 @@
 							"payPerRequest": 0.00034,
 							"multiplier": 2,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 43,
-							"valueIndex": 67,
+							"valueIndex": 66,
 							"free": false
 						}
 					},
@@ -9389,7 +9389,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1.5,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 15,
 							"valueIndex": 69,
 							"free": false
@@ -9443,7 +9443,7 @@
 							"payPerRequest": 0.00022666666666666668,
 							"multiplier": 3,
 							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
+							"tps": 169.263569491251,
 							"index": 48,
 							"valueIndex": 68,
 							"free": false
@@ -9470,7 +9470,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 8,
 							"valueIndex": 68,
 							"free": false
@@ -9496,7 +9496,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 37,
 							"valueIndex": 65,
 							"free": false
@@ -9518,7 +9518,7 @@
 							"payPerRequest": 0.0018800000000000002,
 							"multiplier": 2,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 25,
 							"valueIndex": 59,
 							"free": false
@@ -9544,7 +9544,7 @@
 							"payPerRequest": 0.00005243999999999999,
 							"multiplier": 5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 79,
 							"valueIndex": 64,
 							"free": false
@@ -9566,7 +9566,7 @@
 							"payPerRequest": 0.0001748,
 							"multiplier": 1.5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 51,
 							"valueIndex": 48,
 							"free": false
@@ -9646,7 +9646,7 @@
 							"payPerRequest": 0.00010266666666666668,
 							"multiplier": 3,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 72,
 							"valueIndex": 60,
 							"free": false
@@ -9668,7 +9668,7 @@
 							"payPerRequest": 0.000154,
 							"multiplier": 2,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 52,
 							"valueIndex": 49,
 							"free": false
@@ -9695,7 +9695,7 @@
 							"payPerRequest": 0.0005126666666666667,
 							"multiplier": 1.5,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 39,
 							"valueIndex": 60,
 							"free": false
@@ -9721,7 +9721,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 54,
 							"valueIndex": 58,
 							"free": false
@@ -9743,7 +9743,7 @@
 							"payPerRequest": 0.0016336999999999996,
 							"multiplier": 2,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 26,
 							"valueIndex": 42,
 							"free": false
@@ -9769,7 +9769,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 56,
 							"valueIndex": 57,
 							"free": false
@@ -9791,7 +9791,7 @@
 							"payPerRequest": 0.00034,
 							"multiplier": 2,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 43,
 							"valueIndex": 50,
 							"free": false
@@ -9817,7 +9817,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 55,
 							"valueIndex": 56,
 							"free": false
@@ -9839,7 +9839,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 39,
 							"valueIndex": 48,
 							"free": false
@@ -9865,7 +9865,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 20,
 							"valueIndex": 56,
 							"free": false
@@ -9892,7 +9892,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 32,
 							"valueIndex": 55,
 							"free": false
@@ -9914,7 +9914,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 17,
 							"valueIndex": 46,
 							"free": false
@@ -9940,7 +9940,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 31,
 							"valueIndex": 55,
 							"free": false
@@ -9962,7 +9962,7 @@
 							"payPerRequest": 0.00317,
 							"multiplier": 2,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 19,
 							"valueIndex": 48,
 							"free": false
@@ -9988,7 +9988,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 55,
 							"valueIndex": 54,
 							"free": false
@@ -10010,9 +10010,9 @@
 							"payPerRequest": 0.000351,
 							"multiplier": 2,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 43,
-							"valueIndex": 48,
+							"valueIndex": 47,
 							"free": false
 						}
 					},
@@ -10037,7 +10037,7 @@
 							"payPerRequest": 0.0010253333333333334,
 							"multiplier": 1.5,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 31,
 							"valueIndex": 54,
 							"free": false
@@ -10090,7 +10090,7 @@
 							"payPerRequest": 0.004533333333333333,
 							"multiplier": 3,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 30,
 							"valueIndex": 51,
 							"free": false
@@ -10112,7 +10112,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 23,
 							"valueIndex": 46,
 							"free": false
@@ -10138,7 +10138,7 @@
 							"payPerRequest": 0.0003822222222222222,
 							"multiplier": 4.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 57,
 							"valueIndex": 50,
 							"free": false
@@ -10160,7 +10160,7 @@
 							"payPerRequest": 0.000172,
 							"multiplier": 10,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 51,
 							"valueIndex": 47,
 							"free": false
@@ -10288,7 +10288,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 21,
 							"valueIndex": 46,
 							"free": false
@@ -10310,7 +10310,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 6,
 							"valueIndex": 37,
 							"free": false
@@ -10384,7 +10384,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 18,
 							"valueIndex": 45,
 							"free": false
@@ -10412,7 +10412,7 @@
 							"payPerRequest": 0.00097,
 							"multiplier": 2,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 32,
 							"valueIndex": 44,
 							"free": false
@@ -10513,7 +10513,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 44,
 							"valueIndex": 36,
 							"free": false
@@ -10535,7 +10535,7 @@
 							"payPerRequest": 0.001012,
 							"multiplier": 2,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 31,
 							"valueIndex": 29,
 							"free": false
@@ -10640,7 +10640,7 @@
 							"payPerRequest": 0.00058,
 							"multiplier": 1.5,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 38,
 							"valueIndex": 32,
 							"free": false
@@ -10667,7 +10667,7 @@
 							"payPerRequest": 0.002148,
 							"multiplier": 2,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 23,
 							"valueIndex": 32,
 							"free": false
@@ -10747,7 +10747,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 15,
 							"valueIndex": 28,
 							"free": false
@@ -10769,7 +10769,7 @@
 							"payPerRequest": 0.0139,
 							"multiplier": 2,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 3,
 							"valueIndex": 21,
 							"free": false
@@ -10796,7 +10796,7 @@
 							"payPerRequest": 0.00702,
 							"multiplier": 1,
 							"ability": 29.9,
-							"tps": 99.1934383402992,
+							"tps": 97.9190922057204,
 							"index": 10,
 							"valueIndex": 24,
 							"free": false
@@ -10823,7 +10823,7 @@
 							"payPerRequest": 0.00113,
 							"multiplier": 2,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 30,
 							"valueIndex": 24,
 							"free": false
@@ -10877,7 +10877,7 @@
 							"payPerRequest": 0.004675,
 							"multiplier": 2,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 15,
 							"valueIndex": 22,
 							"free": false
@@ -10904,9 +10904,9 @@
 							"payPerRequest": 0.004462,
 							"multiplier": 2,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 15,
-							"valueIndex": 21,
+							"valueIndex": 20,
 							"free": false
 						}
 					},
@@ -10958,7 +10958,7 @@
 							"payPerRequest": 0.0034799999999999996,
 							"multiplier": 2,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 18,
 							"valueIndex": 3,
 							"free": false
@@ -10985,7 +10985,7 @@
 							"payPerRequest": 0.005055,
 							"multiplier": 2,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 14,
 							"valueIndex": 0,
 							"free": false
@@ -11059,7 +11059,7 @@
 							"payPerRequest": 0.00045066666666666665,
 							"multiplier": 2.25,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 56,
 							"valueIndex": null,
 							"free": false
@@ -11081,7 +11081,7 @@
 							"payPerRequest": 0.000511,
 							"multiplier": 2,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 39,
 							"valueIndex": null,
 							"free": false
@@ -11107,7 +11107,7 @@
 							"payPerRequest": 0.0005866666666666667,
 							"multiplier": 4.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 53,
 							"valueIndex": null,
 							"free": false
@@ -11129,7 +11129,7 @@
 							"payPerRequest": 0.001406060606060606,
 							"multiplier": 3.3,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 28,
 							"valueIndex": null,
 							"free": false
@@ -11582,7 +11582,7 @@
 							"payPerRequest": 0.0018433333333333333,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 25,
 							"valueIndex": null,
 							"free": false
@@ -11609,7 +11609,7 @@
 							"payPerRequest": 0.000156,
 							"multiplier": 5,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 52,
 							"valueIndex": null,
 							"free": false
@@ -11825,7 +11825,7 @@
 							"payPerRequest": 0.000195,
 							"multiplier": 2,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 50,
 							"valueIndex": null,
 							"free": false
@@ -11906,7 +11906,7 @@
 							"payPerRequest": 0.01106,
 							"multiplier": 2,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 5,
 							"valueIndex": null,
 							"free": false
@@ -12500,7 +12500,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 80,
 							"valueIndex": 100,
 							"free": false
@@ -12522,36 +12522,9 @@
 							"payPerRequest": 0.00015066666666666665,
 							"multiplier": 1.5,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 71,
 							"valueIndex": 94,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flash1214",
-						"name": "DeepSeek V4.1 Flash 1214",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 0.15,
-								"output": 0.6,
-								"cacheRead": 0.003,
-								"cacheWrite": null
-							},
-							"allowance": 110,
-							"requestsPerMonth": 282051.28205128206,
-							"requestsPerFiveHour": 56410.256410256414,
-							"requestsPerWeek": 141025.64102564103,
-							"costPerRequest": 0.00039,
-							"payPerRequest": 0.0000709090909090909,
-							"multiplier": 5.5,
-							"ability": 40.6,
-							"tps": 223.19820584077,
-							"index": 81,
-							"valueIndex": 97,
 							"free": false
 						}
 					},
@@ -12575,12 +12548,39 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 80,
 							"valueIndex": 96,
 							"free": false
 						},
 						"cc": null
+					},
+					{
+						"key": "deepseekv41flash1214",
+						"name": "DeepSeek V4.1 Flash 1214",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.15,
+								"output": 0.6,
+								"cacheRead": 0.003,
+								"cacheWrite": null
+							},
+							"allowance": 110,
+							"requestsPerMonth": 282051.28205128206,
+							"requestsPerFiveHour": 56410.256410256414,
+							"requestsPerWeek": 141025.64102564103,
+							"costPerRequest": 0.00039,
+							"payPerRequest": 0.0000709090909090909,
+							"multiplier": 5.5,
+							"ability": 40.6,
+							"tps": 222.764972747618,
+							"index": 81,
+							"valueIndex": 96,
+							"free": false
+						}
 					},
 					{
 						"key": "deepseekv41flashfast",
@@ -12602,7 +12602,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 50,
 							"valueIndex": 78,
 							"free": false
@@ -12624,7 +12624,7 @@
 							"payPerRequest": 0.0003796363636363636,
 							"multiplier": 2.75,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 59,
 							"valueIndex": 83,
 							"free": false
@@ -12653,7 +12653,7 @@
 							"ability": 36.1,
 							"tps": null,
 							"index": 64,
-							"valueIndex": 78,
+							"valueIndex": 77,
 							"free": false
 						}
 					},
@@ -12678,9 +12678,9 @@
 							"payPerRequest": 0.00034,
 							"multiplier": 2,
 							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
+							"tps": 169.263569491251,
 							"index": 61,
-							"valueIndex": 75,
+							"valueIndex": 74,
 							"free": false
 						}
 					},
@@ -12704,7 +12704,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 48,
 							"valueIndex": 68,
 							"free": false
@@ -12726,7 +12726,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 57,
 							"valueIndex": 73,
 							"free": false
@@ -12780,7 +12780,7 @@
 							"payPerRequest": 0.0051600000000000005,
 							"multiplier": 1.25,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 25,
 							"valueIndex": 70,
 							"free": false
@@ -12806,7 +12806,7 @@
 							"payPerRequest": 0.000026219999999999996,
 							"multiplier": 10,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 85,
 							"valueIndex": 69,
 							"free": false
@@ -12828,7 +12828,7 @@
 							"payPerRequest": 0.00020975999999999997,
 							"multiplier": 1.25,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 67,
 							"valueIndex": 58,
 							"free": false
@@ -12855,7 +12855,7 @@
 							"payPerRequest": 0.0057333333333333325,
 							"multiplier": 1.5,
 							"ability": 60.1,
-							"tps": 93.2090021641622,
+							"tps": 94.0127578602712,
 							"index": 24,
 							"valueIndex": 69,
 							"free": false
@@ -12882,7 +12882,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 19,
 							"valueIndex": 68,
 							"free": false
@@ -12909,7 +12909,7 @@
 							"payPerRequest": 0.0006152000000000001,
 							"multiplier": 1.25,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 53,
 							"valueIndex": 67,
 							"free": false
@@ -12963,7 +12963,7 @@
 							"payPerRequest": 0.0129,
 							"multiplier": 1,
 							"ability": 61.5,
-							"tps": 132.772981883375,
+							"tps": 132.001489966887,
 							"index": 14,
 							"valueIndex": 65,
 							"free": false
@@ -12989,7 +12989,7 @@
 							"payPerRequest": 0.00005133333333333334,
 							"multiplier": 6,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 76,
 							"valueIndex": 62,
 							"free": false
@@ -13011,7 +13011,7 @@
 							"payPerRequest": 0.00020533333333333336,
 							"multiplier": 1.5,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 67,
 							"valueIndex": 57,
 							"free": false
@@ -13064,7 +13064,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 26,
 							"valueIndex": 54,
 							"free": false
@@ -13086,7 +13086,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 35,
 							"valueIndex": 60,
 							"free": false
@@ -13113,7 +13113,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 57.3,
-							"tps": 66.183650585353,
+							"tps": 65.7276106864079,
 							"index": 19,
 							"valueIndex": 59,
 							"free": false
@@ -13140,7 +13140,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1,
 							"ability": 51.4,
-							"tps": 64.1198092141967,
+							"tps": 64.0274629479874,
 							"index": 28,
 							"valueIndex": 59,
 							"free": false
@@ -13167,9 +13167,9 @@
 							"payPerRequest": 0.0012304000000000002,
 							"multiplier": 1.25,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 44,
-							"valueIndex": 58,
+							"valueIndex": 59,
 							"free": false
 						}
 					},
@@ -13193,7 +13193,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 48,
 							"valueIndex": 51,
 							"free": false
@@ -13215,7 +13215,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 57,
 							"valueIndex": 56,
 							"free": false
@@ -13268,9 +13268,9 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 47,
-							"valueIndex": 48,
+							"valueIndex": 47,
 							"free": false
 						},
 						"cc": {
@@ -13290,7 +13290,7 @@
 							"payPerRequest": 0.000468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 56,
 							"valueIndex": 53,
 							"free": false
@@ -13316,7 +13316,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 47,
 							"valueIndex": 50,
 							"free": false
@@ -13338,7 +13338,7 @@
 							"payPerRequest": 0.0006599999999999999,
 							"multiplier": 1.5,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 52,
 							"valueIndex": 53,
 							"free": false
@@ -13418,7 +13418,7 @@
 							"payPerRequest": 0.0002866666666666667,
 							"multiplier": 6,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 54,
 							"valueIndex": 46,
 							"free": false
@@ -13440,7 +13440,7 @@
 							"payPerRequest": 0.00031272727272727273,
 							"multiplier": 5.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 62,
 							"valueIndex": 51,
 							"free": false
@@ -13466,7 +13466,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 6,
 							"valueIndex": 40,
 							"free": false
@@ -13488,7 +13488,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 19,
 							"valueIndex": 51,
 							"free": false
@@ -13514,7 +13514,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 46,
 							"valueIndex": 50,
 							"free": false
@@ -13536,7 +13536,7 @@
 							"payPerRequest": 0.002178266666666666,
 							"multiplier": 1.5,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 37,
 							"valueIndex": 44,
 							"free": false
@@ -13562,7 +13562,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 19,
 							"valueIndex": 43,
 							"free": false
@@ -13584,7 +13584,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 28,
 							"valueIndex": 49,
 							"free": false
@@ -13611,7 +13611,7 @@
 							"payPerRequest": 0.0012933333333333334,
 							"multiplier": 1.5,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 43,
 							"valueIndex": 48,
 							"free": false
@@ -13637,7 +13637,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 20,
 							"valueIndex": 42,
 							"free": false
@@ -13659,7 +13659,7 @@
 							"payPerRequest": 0.00468,
 							"multiplier": 1.25,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 27,
 							"valueIndex": 46,
 							"free": false
@@ -13733,7 +13733,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 27,
 							"valueIndex": 42,
 							"free": false
@@ -13755,7 +13755,7 @@
 							"payPerRequest": 0.0038857142857142853,
 							"multiplier": 3.5,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 29,
 							"valueIndex": 43,
 							"free": false
@@ -13884,7 +13884,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 1.25,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 51,
 							"valueIndex": 38,
 							"free": false
@@ -13910,7 +13910,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 8,
 							"valueIndex": 31,
 							"free": false
@@ -13932,7 +13932,7 @@
 							"payPerRequest": 0.012,
 							"multiplier": 1.25,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 15,
 							"valueIndex": 35,
 							"free": false
@@ -13958,7 +13958,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 34,
 							"valueIndex": 27,
 							"free": false
@@ -13980,7 +13980,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 43,
 							"valueIndex": 33,
 							"free": false
@@ -14007,7 +14007,7 @@
 							"payPerRequest": 0.0028640000000000002,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 33,
 							"valueIndex": 33,
 							"free": false
@@ -14111,7 +14111,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 4,
 							"valueIndex": 29,
 							"free": false
@@ -14139,7 +14139,7 @@
 							"payPerRequest": 0.0015066666666666666,
 							"multiplier": 1.5,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 41,
 							"valueIndex": 29,
 							"free": false
@@ -14167,7 +14167,7 @@
 							"ability": 33.7,
 							"tps": null,
 							"index": 8,
-							"valueIndex": 23,
+							"valueIndex": 22,
 							"free": false
 						},
 						"cc": {
@@ -14268,9 +14268,9 @@
 							"payPerRequest": 0.00702,
 							"multiplier": 1,
 							"ability": 29.9,
-							"tps": 99.1934383402992,
+							"tps": 97.9190922057204,
 							"index": 21,
-							"valueIndex": 26,
+							"valueIndex": 25,
 							"free": false
 						}
 					},
@@ -14322,7 +14322,7 @@
 							"payPerRequest": 0.006233333333333333,
 							"multiplier": 1.5,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 23,
 							"valueIndex": 22,
 							"free": false
@@ -14349,7 +14349,7 @@
 							"payPerRequest": 0.005949333333333333,
 							"multiplier": 1.5,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 24,
 							"valueIndex": 20,
 							"free": false
@@ -14376,7 +14376,7 @@
 							"payPerRequest": 0.00224,
 							"multiplier": 1,
 							"ability": 11.7,
-							"tps": 330.633194353167,
+							"tps": 331.336336672678,
 							"index": 36,
 							"valueIndex": 19,
 							"free": false
@@ -14402,7 +14402,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 0,
 							"valueIndex": 11,
 							"free": false
@@ -14424,7 +14424,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 9,
 							"valueIndex": 17,
 							"free": false
@@ -14532,7 +14532,7 @@
 							"payPerRequest": 0.00464,
 							"multiplier": 1.5,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 27,
 							"valueIndex": 4,
 							"free": false
@@ -14559,7 +14559,7 @@
 							"payPerRequest": 0.0067399999999999995,
 							"multiplier": 1.5,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 22,
 							"valueIndex": 0,
 							"free": false
@@ -14633,7 +14633,7 @@
 							"payPerRequest": 0.000338,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 52,
 							"valueIndex": null,
 							"free": false
@@ -14655,7 +14655,7 @@
 							"payPerRequest": 0.0006813333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 52,
 							"valueIndex": null,
 							"free": false
@@ -14681,7 +14681,7 @@
 							"payPerRequest": 0.00044,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 48,
 							"valueIndex": null,
 							"free": false
@@ -14703,7 +14703,7 @@
 							"payPerRequest": 0.002158139534883721,
 							"multiplier": 2.15,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 37,
 							"valueIndex": null,
 							"free": false
@@ -15156,7 +15156,7 @@
 							"payPerRequest": 0.00316,
 							"multiplier": 3.5,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 32,
 							"valueIndex": null,
 							"free": false
@@ -15183,7 +15183,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 64,
 							"valueIndex": null,
 							"free": false
@@ -15453,7 +15453,7 @@
 							"payPerRequest": 0.028199999999999996,
 							"multiplier": 1,
 							"ability": null,
-							"tps": 98.6800114380655,
+							"tps": 98.5637565262834,
 							"index": 4,
 							"valueIndex": null,
 							"free": false
@@ -15669,7 +15669,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 64,
 							"valueIndex": null,
 							"free": false
@@ -15750,7 +15750,7 @@
 							"payPerRequest": 0.014746666666666667,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 12,
 							"valueIndex": null,
 							"free": false
@@ -16342,7 +16342,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 83,
 							"valueIndex": 100,
 							"free": false
@@ -16364,7 +16364,7 @@
 							"payPerRequest": 0.00015066666666666665,
 							"multiplier": 1.5,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 60,
 							"valueIndex": 86,
 							"free": false
@@ -16390,7 +16390,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 75,
 							"valueIndex": 91,
 							"free": false
@@ -16418,7 +16418,7 @@
 							"payPerRequest": 0.0000709090909090909,
 							"multiplier": 5.5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 68,
 							"valueIndex": 87,
 							"free": false
@@ -16444,7 +16444,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 57,
 							"valueIndex": 82,
 							"free": false
@@ -16466,7 +16466,7 @@
 							"payPerRequest": 0.0003796363636363636,
 							"multiplier": 2.75,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 50,
 							"valueIndex": 76,
 							"free": false
@@ -16519,7 +16519,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 56,
 							"valueIndex": 72,
 							"free": false
@@ -16541,7 +16541,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 48,
 							"valueIndex": 67,
 							"free": false
@@ -16595,7 +16595,7 @@
 							"payPerRequest": 0.00034,
 							"multiplier": 2,
 							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
+							"tps": 169.263569491251,
 							"index": 51,
 							"valueIndex": 68,
 							"free": false
@@ -16622,7 +16622,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 15,
 							"valueIndex": 66,
 							"free": false
@@ -16649,7 +16649,7 @@
 							"payPerRequest": 0.0057333333333333325,
 							"multiplier": 1.5,
 							"ability": 60.1,
-							"tps": 93.2090021641622,
+							"tps": 94.0127578602712,
 							"index": 20,
 							"valueIndex": 66,
 							"free": false
@@ -16676,7 +16676,7 @@
 							"payPerRequest": 0.0051600000000000005,
 							"multiplier": 1.25,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 21,
 							"valueIndex": 66,
 							"free": false
@@ -16702,7 +16702,7 @@
 							"payPerRequest": 0.00005243999999999999,
 							"multiplier": 5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 79,
 							"valueIndex": 65,
 							"free": false
@@ -16724,7 +16724,7 @@
 							"payPerRequest": 0.00020975999999999997,
 							"multiplier": 1.25,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 56,
 							"valueIndex": 51,
 							"free": false
@@ -16751,7 +16751,7 @@
 							"payPerRequest": 0.0129,
 							"multiplier": 1,
 							"ability": 61.5,
-							"tps": 132.772981883375,
+							"tps": 132.001489966887,
 							"index": 11,
 							"valueIndex": 63,
 							"free": false
@@ -16805,7 +16805,7 @@
 							"payPerRequest": 0.0006152000000000001,
 							"multiplier": 1.25,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 45,
 							"valueIndex": 62,
 							"free": false
@@ -16831,7 +16831,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 37,
 							"valueIndex": 61,
 							"free": false
@@ -16853,7 +16853,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 29,
 							"valueIndex": 56,
 							"free": false
@@ -16879,7 +16879,7 @@
 							"payPerRequest": 0.00010266666666666668,
 							"multiplier": 3,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 72,
 							"valueIndex": 60,
 							"free": false
@@ -16901,7 +16901,7 @@
 							"payPerRequest": 0.00020533333333333336,
 							"multiplier": 1.5,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 57,
 							"valueIndex": 50,
 							"free": false
@@ -16955,7 +16955,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 57.3,
-							"tps": 66.183650585353,
+							"tps": 65.7276106864079,
 							"index": 15,
 							"valueIndex": 57,
 							"free": false
@@ -16981,7 +16981,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 56,
 							"valueIndex": 56,
 							"free": false
@@ -17003,7 +17003,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 48,
 							"valueIndex": 51,
 							"free": false
@@ -17030,7 +17030,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1,
 							"ability": 51.4,
-							"tps": 64.1198092141967,
+							"tps": 64.0274629479874,
 							"index": 23,
 							"valueIndex": 56,
 							"free": false
@@ -17056,7 +17056,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 55,
 							"valueIndex": 55,
 							"free": false
@@ -17078,7 +17078,7 @@
 							"payPerRequest": 0.0006599999999999999,
 							"multiplier": 1.5,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 44,
 							"valueIndex": 48,
 							"free": false
@@ -17104,7 +17104,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 54,
 							"valueIndex": 55,
 							"free": false
@@ -17126,7 +17126,7 @@
 							"payPerRequest": 0.002178266666666666,
 							"multiplier": 1.5,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 31,
 							"valueIndex": 41,
 							"free": false
@@ -17153,7 +17153,7 @@
 							"payPerRequest": 0.0012304000000000002,
 							"multiplier": 1.25,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 37,
 							"valueIndex": 54,
 							"free": false
@@ -17179,7 +17179,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 55,
 							"valueIndex": 53,
 							"free": false
@@ -17201,7 +17201,7 @@
 							"payPerRequest": 0.000468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 48,
 							"valueIndex": 48,
 							"free": false
@@ -17227,7 +17227,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 31,
 							"valueIndex": 51,
 							"free": false
@@ -17249,7 +17249,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 23,
 							"valueIndex": 46,
 							"free": false
@@ -17302,7 +17302,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 20,
 							"valueIndex": 49,
 							"free": false
@@ -17324,7 +17324,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 15,
 							"valueIndex": 50,
 							"free": false
@@ -17350,7 +17350,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 32,
 							"valueIndex": 50,
 							"free": false
@@ -17372,7 +17372,7 @@
 							"payPerRequest": 0.00468,
 							"multiplier": 1.25,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 22,
 							"valueIndex": 44,
 							"free": false
@@ -17398,7 +17398,7 @@
 							"payPerRequest": 0.0003822222222222222,
 							"multiplier": 4.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 57,
 							"valueIndex": 49,
 							"free": false
@@ -17420,7 +17420,7 @@
 							"payPerRequest": 0.00031272727272727273,
 							"multiplier": 5.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 52,
 							"valueIndex": 45,
 							"free": false
@@ -17500,7 +17500,7 @@
 							"payPerRequest": 0.004533333333333333,
 							"multiplier": 3,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 30,
 							"valueIndex": 45,
 							"free": false
@@ -17522,7 +17522,7 @@
 							"payPerRequest": 0.0038857142857142853,
 							"multiplier": 3.5,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 24,
 							"valueIndex": 41,
 							"free": false
@@ -17549,7 +17549,7 @@
 							"payPerRequest": 0.0012933333333333334,
 							"multiplier": 1.5,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 36,
 							"valueIndex": 44,
 							"free": false
@@ -17671,7 +17671,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 21,
 							"valueIndex": 40,
 							"free": false
@@ -17693,7 +17693,7 @@
 							"payPerRequest": 0.012,
 							"multiplier": 1.25,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 12,
 							"valueIndex": 34,
 							"free": false
@@ -17746,7 +17746,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 18,
 							"valueIndex": 39,
 							"free": false
@@ -17851,7 +17851,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 44,
 							"valueIndex": 34,
 							"free": false
@@ -17873,7 +17873,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 36,
 							"valueIndex": 29,
 							"free": false
@@ -17900,7 +17900,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 1.25,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 43,
 							"valueIndex": 34,
 							"free": false
@@ -17975,7 +17975,7 @@
 							"payPerRequest": 0.0028640000000000002,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 28,
 							"valueIndex": 31,
 							"free": false
@@ -18056,36 +18056,9 @@
 							"payPerRequest": 0.0015066666666666666,
 							"multiplier": 1.5,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 35,
 							"valueIndex": 26,
-							"free": false
-						}
-					},
-					{
-						"key": "mimov26proultraspeed",
-						"name": "MiMo V2.6 Pro UltraSpeed",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 4.35,
-								"output": 8.7,
-								"cacheRead": 0.036,
-								"cacheWrite": null
-							},
-							"allowance": 20,
-							"requestsPerMonth": 2849.0028490028494,
-							"requestsPerFiveHour": 569.8005698005699,
-							"requestsPerWeek": 1424.5014245014247,
-							"costPerRequest": 0.007019999999999999,
-							"payPerRequest": 0.00702,
-							"multiplier": 1,
-							"ability": 29.9,
-							"tps": 99.1934383402992,
-							"index": 18,
-							"valueIndex": 25,
 							"free": false
 						}
 					},
@@ -18144,6 +18117,33 @@
 						}
 					},
 					{
+						"key": "mimov26proultraspeed",
+						"name": "MiMo V2.6 Pro UltraSpeed",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 4.35,
+								"output": 8.7,
+								"cacheRead": 0.036,
+								"cacheWrite": null
+							},
+							"allowance": 20,
+							"requestsPerMonth": 2849.0028490028494,
+							"requestsPerFiveHour": 569.8005698005699,
+							"requestsPerWeek": 1424.5014245014247,
+							"costPerRequest": 0.007019999999999999,
+							"payPerRequest": 0.00702,
+							"multiplier": 1,
+							"ability": 29.9,
+							"tps": 97.9190922057204,
+							"index": 18,
+							"valueIndex": 24,
+							"free": false
+						}
+					},
+					{
 						"key": "gpt56terra",
 						"name": "GPT-5.6 Terra",
 						"oc": null,
@@ -18190,7 +18190,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 15,
 							"valueIndex": 22,
 							"free": false
@@ -18212,7 +18212,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 7,
 							"valueIndex": 18,
 							"free": false
@@ -18239,7 +18239,7 @@
 							"payPerRequest": 0.006233333333333333,
 							"multiplier": 1.5,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 19,
 							"valueIndex": 21,
 							"free": false
@@ -18266,7 +18266,7 @@
 							"payPerRequest": 0.005949333333333333,
 							"multiplier": 1.5,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 20,
 							"valueIndex": 19,
 							"free": false
@@ -18293,7 +18293,7 @@
 							"payPerRequest": 0.00224,
 							"multiplier": 1,
 							"ability": 11.7,
-							"tps": 330.633194353167,
+							"tps": 331.336336672678,
 							"index": 30,
 							"valueIndex": 17,
 							"free": false
@@ -18374,7 +18374,7 @@
 							"payPerRequest": 0.00464,
 							"multiplier": 1.5,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 22,
 							"valueIndex": 4,
 							"free": false
@@ -18401,7 +18401,7 @@
 							"payPerRequest": 0.0067399999999999995,
 							"multiplier": 1.5,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 18,
 							"valueIndex": 0,
 							"free": false
@@ -18475,7 +18475,7 @@
 							"payPerRequest": 0.00045066666666666665,
 							"multiplier": 2.25,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 56,
 							"valueIndex": null,
 							"free": false
@@ -18497,7 +18497,7 @@
 							"payPerRequest": 0.0006813333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 43,
 							"valueIndex": null,
 							"free": false
@@ -18523,7 +18523,7 @@
 							"payPerRequest": 0.0005866666666666667,
 							"multiplier": 4.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 53,
 							"valueIndex": null,
 							"free": false
@@ -18545,7 +18545,7 @@
 							"payPerRequest": 0.002158139534883721,
 							"multiplier": 2.15,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 31,
 							"valueIndex": null,
 							"free": false
@@ -18998,7 +18998,7 @@
 							"payPerRequest": 0.00316,
 							"multiplier": 3.5,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 26,
 							"valueIndex": null,
 							"free": false
@@ -19025,7 +19025,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 54,
 							"valueIndex": null,
 							"free": false
@@ -19295,7 +19295,7 @@
 							"payPerRequest": 0.028199999999999996,
 							"multiplier": 1,
 							"ability": null,
-							"tps": 98.6800114380655,
+							"tps": 98.5637565262834,
 							"index": 2,
 							"valueIndex": null,
 							"free": false
@@ -19511,7 +19511,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 54,
 							"valueIndex": null,
 							"free": false
@@ -19592,7 +19592,7 @@
 							"payPerRequest": 0.014746666666666667,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 10,
 							"valueIndex": null,
 							"free": false
@@ -20186,7 +20186,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 69,
 							"valueIndex": 92,
 							"free": false
@@ -20208,7 +20208,7 @@
 							"payPerRequest": 0.00015066666666666665,
 							"multiplier": 1.5,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 79,
 							"valueIndex": 100,
 							"free": false
@@ -20235,7 +20235,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 73,
 							"valueIndex": 91,
 							"free": false
@@ -20261,7 +20261,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 68,
 							"valueIndex": 88,
 							"free": false
@@ -20288,7 +20288,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 43,
 							"valueIndex": 71,
 							"free": false
@@ -20310,7 +20310,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 62,
 							"valueIndex": 84,
 							"free": false
@@ -20363,7 +20363,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 41,
 							"valueIndex": 59,
 							"free": false
@@ -20385,7 +20385,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 67,
 							"valueIndex": 78,
 							"free": false
@@ -20412,7 +20412,7 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 39,
 							"valueIndex": 78,
 							"free": false
@@ -20439,35 +20439,8 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1.5,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 42,
-							"valueIndex": 77,
-							"free": false
-						}
-					},
-					{
-						"key": "subqsavant15",
-						"name": "SubQ Savant 1.5",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 220588.23529411762,
-							"requestsPerFiveHour": 66176.47058823529,
-							"requestsPerWeek": 132352.94117647057,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
-							"index": 67,
 							"valueIndex": 77,
 							"free": false
 						}
@@ -20500,6 +20473,33 @@
 						}
 					},
 					{
+						"key": "subqsavant15",
+						"name": "SubQ Savant 1.5",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 220588.23529411762,
+							"requestsPerFiveHour": 66176.47058823529,
+							"requestsPerWeek": 132352.94117647057,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": 37.4212601659118,
+							"tps": 169.263569491251,
+							"index": 67,
+							"valueIndex": 76,
+							"free": false
+						}
+					},
+					{
 						"key": "gemini4carbon",
 						"name": "Gemini 4 Carbon",
 						"oc": null,
@@ -20520,36 +20520,9 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 60.1,
-							"tps": 93.2090021641622,
+							"tps": 94.0127578602712,
 							"index": 39,
 							"valueIndex": 75,
-							"free": false
-						}
-					},
-					{
-						"key": "claudeopus56",
-						"name": "Claude Opus 5.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 4,
-								"output": 20,
-								"cacheRead": 0.2,
-								"cacheWrite": 5
-							},
-							"allowance": 100,
-							"requestsPerMonth": 5813.953488372093,
-							"requestsPerFiveHour": 1744.1860465116276,
-							"requestsPerWeek": 3488.3720930232553,
-							"costPerRequest": 0.0172,
-							"payPerRequest": 0.0172,
-							"multiplier": 1,
-							"ability": 64.8220829086377,
-							"tps": 129.302733191507,
-							"index": 26,
-							"valueIndex": 73,
 							"free": false
 						}
 					},
@@ -20574,9 +20547,36 @@
 							"payPerRequest": 0.0005126666666666667,
 							"multiplier": 1.5,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 65,
 							"valueIndex": 73,
+							"free": false
+						}
+					},
+					{
+						"key": "claudeopus56",
+						"name": "Claude Opus 5.6",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 4,
+								"output": 20,
+								"cacheRead": 0.2,
+								"cacheWrite": 5
+							},
+							"allowance": 100,
+							"requestsPerMonth": 5813.953488372093,
+							"requestsPerFiveHour": 1744.1860465116276,
+							"requestsPerWeek": 3488.3720930232553,
+							"costPerRequest": 0.0172,
+							"payPerRequest": 0.0172,
+							"multiplier": 1,
+							"ability": 64.8220829086377,
+							"tps": 127.639002025956,
+							"index": 26,
+							"valueIndex": 72,
 							"free": false
 						}
 					},
@@ -20628,7 +20628,7 @@
 							"payPerRequest": 0.0129,
 							"multiplier": 1,
 							"ability": 61.5,
-							"tps": 132.772981883375,
+							"tps": 132.001489966887,
 							"index": 30,
 							"valueIndex": 71,
 							"free": false
@@ -20682,7 +20682,7 @@
 							"payPerRequest": 0.024399999999999998,
 							"multiplier": 1,
 							"ability": 64.8,
-							"tps": 108.866780101007,
+							"tps": 108.956000704244,
 							"index": 22,
 							"valueIndex": 67,
 							"free": false
@@ -20762,7 +20762,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 22,
 							"valueIndex": 45,
 							"free": false
@@ -20784,7 +20784,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 48,
 							"valueIndex": 64,
 							"free": false
@@ -20811,7 +20811,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 57.3,
-							"tps": 66.183650585353,
+							"tps": 65.7276106864079,
 							"index": 34,
 							"valueIndex": 64,
 							"free": false
@@ -20838,7 +20838,7 @@
 							"payPerRequest": 0.0010253333333333334,
 							"multiplier": 1.5,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 58,
 							"valueIndex": 64,
 							"free": false
@@ -20865,57 +20865,9 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1,
 							"ability": 51.4,
-							"tps": 64.1198092141967,
+							"tps": 64.0274629479874,
 							"index": 42,
 							"valueIndex": 63,
-							"free": false
-						}
-					},
-					{
-						"key": "hy4flash",
-						"name": "Tencent Hy4 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.07,
-								"output": 0.281,
-								"cacheRead": 0.003,
-								"cacheWrite": null
-							},
-							"allowance": 100,
-							"requestsPerMonth": 381388.2532418002,
-							"requestsPerFiveHour": 76277.65064836004,
-							"requestsPerWeek": 190694.1266209001,
-							"costPerRequest": 0.0002622,
-							"payPerRequest": 0.000026219999999999996,
-							"multiplier": 10,
-							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
-							"index": 73,
-							"valueIndex": 58,
-							"free": false
-						},
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.07,
-								"output": 0.281,
-								"cacheRead": 0.003,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 572082.3798627002,
-							"requestsPerFiveHour": 171624.71395881005,
-							"requestsPerWeek": 343249.4279176201,
-							"costPerRequest": 0.0002622,
-							"payPerRequest": 0.00017479999999999997,
-							"multiplier": 1.5,
-							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
-							"index": 77,
-							"valueIndex": 62,
 							"free": false
 						}
 					},
@@ -20947,6 +20899,54 @@
 						}
 					},
 					{
+						"key": "hy4flash",
+						"name": "Tencent Hy4 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.07,
+								"output": 0.281,
+								"cacheRead": 0.003,
+								"cacheWrite": null
+							},
+							"allowance": 100,
+							"requestsPerMonth": 381388.2532418002,
+							"requestsPerFiveHour": 76277.65064836004,
+							"requestsPerWeek": 190694.1266209001,
+							"costPerRequest": 0.0002622,
+							"payPerRequest": 0.000026219999999999996,
+							"multiplier": 10,
+							"ability": 22.2505986690725,
+							"tps": 123.812059204503,
+							"index": 73,
+							"valueIndex": 58,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.07,
+								"output": 0.281,
+								"cacheRead": 0.003,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 572082.3798627002,
+							"requestsPerFiveHour": 171624.71395881005,
+							"requestsPerWeek": 343249.4279176201,
+							"costPerRequest": 0.0002622,
+							"payPerRequest": 0.00017479999999999997,
+							"multiplier": 1.5,
+							"ability": 22.2505986690725,
+							"tps": 123.812059204503,
+							"index": 77,
+							"valueIndex": 61,
+							"free": false
+						}
+					},
+					{
 						"key": "gpt6luna",
 						"name": "GPT-6 Luna",
 						"oc": {
@@ -20966,7 +20966,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 41,
 							"valueIndex": 40,
 							"free": false
@@ -20988,7 +20988,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 67,
 							"valueIndex": 59,
 							"free": false
@@ -21041,7 +21041,7 @@
 							"payPerRequest": 0.00005133333333333334,
 							"multiplier": 6,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 65,
 							"valueIndex": 51,
 							"free": false
@@ -21063,57 +21063,9 @@
 							"payPerRequest": 0.00020533333333333333,
 							"multiplier": 1.5,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 75,
 							"valueIndex": 58,
-							"free": false
-						}
-					},
-					{
-						"key": "mimov26pro",
-						"name": "MiMo V2.6 Pro",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.435,
-								"output": 0.87,
-								"cacheRead": 0.003625,
-								"cacheWrite": null
-							},
-							"allowance": 15,
-							"requestsPerMonth": 21329.54141485958,
-							"requestsPerFiveHour": 4265.908282971916,
-							"requestsPerWeek": 10664.77070742979,
-							"costPerRequest": 0.00070325,
-							"payPerRequest": 0.0004688333333333333,
-							"multiplier": 1.5,
-							"ability": 29.9,
-							"tps": 49.5967191701496,
-							"index": 41,
-							"valueIndex": 37,
-							"free": false
-						},
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.435,
-								"output": 0.87,
-								"cacheRead": 0.0036,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 213675.21367521366,
-							"requestsPerFiveHour": 64102.564102564094,
-							"requestsPerWeek": 128205.12820512819,
-							"costPerRequest": 0.000702,
-							"payPerRequest": 0.000468,
-							"multiplier": 1.5,
-							"ability": 29.9,
-							"tps": 49.5967191701496,
-							"index": 66,
-							"valueIndex": 56,
 							"free": false
 						}
 					},
@@ -21137,7 +21089,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 40,
 							"valueIndex": 39,
 							"free": false
@@ -21159,7 +21111,7 @@
 							"payPerRequest": 0.00066,
 							"multiplier": 1.5,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 62,
 							"valueIndex": 56,
 							"free": false
@@ -21185,7 +21137,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 5,
 							"valueIndex": 31,
 							"free": false
@@ -21207,9 +21159,57 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 34,
 							"valueIndex": 56,
+							"free": false
+						}
+					},
+					{
+						"key": "mimov26pro",
+						"name": "MiMo V2.6 Pro",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.435,
+								"output": 0.87,
+								"cacheRead": 0.003625,
+								"cacheWrite": null
+							},
+							"allowance": 15,
+							"requestsPerMonth": 21329.54141485958,
+							"requestsPerFiveHour": 4265.908282971916,
+							"requestsPerWeek": 10664.77070742979,
+							"costPerRequest": 0.00070325,
+							"payPerRequest": 0.0004688333333333333,
+							"multiplier": 1.5,
+							"ability": 29.9,
+							"tps": 48.9595461028602,
+							"index": 41,
+							"valueIndex": 36,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.435,
+								"output": 0.87,
+								"cacheRead": 0.0036,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 213675.21367521366,
+							"requestsPerFiveHour": 64102.564102564094,
+							"requestsPerWeek": 128205.12820512819,
+							"costPerRequest": 0.000702,
+							"payPerRequest": 0.000468,
+							"multiplier": 1.5,
+							"ability": 29.9,
+							"tps": 48.9595461028602,
+							"index": 66,
+							"valueIndex": 55,
 							"free": false
 						}
 					},
@@ -21234,7 +21234,7 @@
 							"payPerRequest": 0.0344,
 							"multiplier": 1,
 							"ability": 64,
-							"tps": 53.4863888766296,
+							"tps": 53.0251118361437,
 							"index": 19,
 							"valueIndex": 55,
 							"free": false
@@ -21260,9 +21260,9 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 16,
-							"valueIndex": 34,
+							"valueIndex": 33,
 							"free": false
 						},
 						"cc": {
@@ -21282,7 +21282,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 42,
 							"valueIndex": 53,
 							"free": false
@@ -21308,7 +21308,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 17,
 							"valueIndex": 33,
 							"free": false
@@ -21330,7 +21330,7 @@
 							"payPerRequest": 0.0039,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 43,
 							"valueIndex": 52,
 							"free": false
@@ -21357,7 +21357,7 @@
 							"payPerRequest": 0.0012933333333333334,
 							"multiplier": 1.5,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 55,
 							"valueIndex": 51,
 							"free": false
@@ -21383,7 +21383,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 39,
 							"valueIndex": 39,
 							"free": false
@@ -21405,7 +21405,7 @@
 							"payPerRequest": 0.0021782666666666666,
 							"multiplier": 1.5,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 49,
 							"valueIndex": 47,
 							"free": false
@@ -21614,9 +21614,9 @@
 							"payPerRequest": 0.0002866666666666667,
 							"multiplier": 6,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 46,
-							"valueIndex": 35,
+							"valueIndex": 34,
 							"free": false
 						},
 						"cc": {
@@ -21636,7 +21636,7 @@
 							"payPerRequest": 0.0011466666666666665,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 56,
 							"valueIndex": 42,
 							"free": false
@@ -21690,7 +21690,7 @@
 							"payPerRequest": 0.00058,
 							"multiplier": 1.5,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 64,
 							"valueIndex": 41,
 							"free": false
@@ -21716,7 +21716,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 7,
 							"valueIndex": 21,
 							"free": false
@@ -21738,7 +21738,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 32,
 							"valueIndex": 40,
 							"free": false
@@ -21764,7 +21764,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 23,
 							"valueIndex": 31,
 							"free": false
@@ -21786,7 +21786,7 @@
 							"payPerRequest": 0.009066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 33,
 							"valueIndex": 39,
 							"free": false
@@ -21813,7 +21813,7 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 43.7,
-							"tps": 102.656667538846,
+							"tps": 103.209203807602,
 							"index": 26,
 							"valueIndex": 37,
 							"free": false
@@ -21840,7 +21840,7 @@
 							"payPerRequest": 0.0028640000000000002,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 46,
 							"valueIndex": 36,
 							"free": false
@@ -21866,7 +21866,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 29,
 							"valueIndex": 15,
 							"free": false
@@ -21888,7 +21888,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 55,
 							"valueIndex": 34,
 							"free": false
@@ -21965,7 +21965,7 @@
 							"ability": 31.6,
 							"tps": null,
 							"index": 32,
-							"valueIndex": 29,
+							"valueIndex": 28,
 							"free": false
 						}
 					},
@@ -22065,7 +22065,7 @@
 							"payPerRequest": 0.00468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 99.1934383402992,
+							"tps": 97.9190922057204,
 							"index": 41,
 							"valueIndex": 31,
 							"free": false
@@ -22092,7 +22092,7 @@
 							"payPerRequest": 0.0015066666666666666,
 							"multiplier": 1.5,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 53,
 							"valueIndex": 31,
 							"free": false
@@ -22248,7 +22248,7 @@
 							"payPerRequest": 0.006233333333333334,
 							"multiplier": 1.5,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 38,
 							"valueIndex": 24,
 							"free": false
@@ -22275,7 +22275,7 @@
 							"payPerRequest": 0.005949333333333333,
 							"multiplier": 1.5,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 38,
 							"valueIndex": 22,
 							"free": false
@@ -22302,7 +22302,7 @@
 							"payPerRequest": 0.00224,
 							"multiplier": 1,
 							"ability": 11.7,
-							"tps": 330.633194353167,
+							"tps": 331.336336672678,
 							"index": 49,
 							"valueIndex": 20,
 							"free": false
@@ -22328,7 +22328,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 0,
 							"valueIndex": 0,
 							"free": false
@@ -22350,7 +22350,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 26,
 							"valueIndex": 19,
 							"free": false
@@ -22376,7 +22376,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 3,
 							"valueIndex": 19,
 							"free": false
@@ -22458,9 +22458,9 @@
 							"payPerRequest": 0.00464,
 							"multiplier": 1.5,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 41,
-							"valueIndex": 4,
+							"valueIndex": 5,
 							"free": false
 						}
 					},
@@ -22512,7 +22512,7 @@
 							"payPerRequest": 0.0067399999999999995,
 							"multiplier": 1.5,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 37,
 							"valueIndex": 0,
 							"free": false
@@ -22586,7 +22586,7 @@
 							"payPerRequest": 0.000338,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 44,
 							"valueIndex": null,
 							"free": false
@@ -22608,7 +22608,7 @@
 							"payPerRequest": 0.0006813333333333333,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 62,
 							"valueIndex": null,
 							"free": false
@@ -22634,7 +22634,7 @@
 							"payPerRequest": 0.00044,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 41,
 							"valueIndex": null,
 							"free": false
@@ -22656,7 +22656,7 @@
 							"payPerRequest": 0.0030933333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 45,
 							"valueIndex": null,
 							"free": false
@@ -23190,7 +23190,7 @@
 							"payPerRequest": 0.007373333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 36,
 							"valueIndex": null,
 							"free": false
@@ -23217,7 +23217,7 @@
 							"payPerRequest": 0.014746666666666668,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 28,
 							"valueIndex": null,
 							"free": false
@@ -23514,7 +23514,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 73,
 							"valueIndex": null,
 							"free": false
@@ -23730,7 +23730,7 @@
 							"payPerRequest": 0.00052,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 65,
 							"valueIndex": null,
 							"free": false
@@ -24081,7 +24081,7 @@
 							"payPerRequest": 0.0282,
 							"multiplier": 1,
 							"ability": null,
-							"tps": 98.6800114380655,
+							"tps": 98.5637565262834,
 							"index": 21,
 							"valueIndex": null,
 							"free": false
@@ -24391,7 +24391,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 81,
 							"valueIndex": 100,
 							"free": false
@@ -24413,7 +24413,7 @@
 							"payPerRequest": 0.00015066666666666665,
 							"multiplier": 1.5,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 75,
 							"valueIndex": 96,
 							"free": false
@@ -24439,7 +24439,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 72,
 							"valueIndex": 90,
 							"free": false
@@ -24467,7 +24467,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 68,
 							"valueIndex": 87,
 							"free": false
@@ -24493,7 +24493,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 52,
 							"valueIndex": 78,
 							"free": false
@@ -24515,7 +24515,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 56,
 							"valueIndex": 80,
 							"free": false
@@ -24568,7 +24568,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 50,
 							"valueIndex": 67,
 							"free": false
@@ -24590,7 +24590,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 62,
 							"valueIndex": 75,
 							"free": false
@@ -24617,9 +24617,9 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
+							"tps": 169.263569491251,
 							"index": 62,
-							"valueIndex": 74,
+							"valueIndex": 73,
 							"free": false
 						}
 					},
@@ -24671,7 +24671,7 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 30,
 							"valueIndex": 72,
 							"free": false
@@ -24698,7 +24698,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1.5,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 34,
 							"valueIndex": 72,
 							"free": false
@@ -24752,7 +24752,7 @@
 							"payPerRequest": 0.0005126666666666667,
 							"multiplier": 1.5,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 60,
 							"valueIndex": 70,
 							"free": false
@@ -24779,7 +24779,7 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 60.1,
-							"tps": 93.2090021641622,
+							"tps": 94.0127578602712,
 							"index": 30,
 							"valueIndex": 69,
 							"free": false
@@ -24806,9 +24806,9 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 64.8220829086377,
-							"tps": 129.302733191507,
+							"tps": 127.639002025956,
 							"index": 17,
-							"valueIndex": 67,
+							"valueIndex": 66,
 							"free": false
 						}
 					},
@@ -24860,7 +24860,7 @@
 							"payPerRequest": 0.0129,
 							"multiplier": 1,
 							"ability": 61.5,
-							"tps": 132.772981883375,
+							"tps": 132.001489966887,
 							"index": 20,
 							"valueIndex": 65,
 							"free": false
@@ -24886,7 +24886,7 @@
 							"payPerRequest": 0.00005243999999999999,
 							"multiplier": 5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 77,
 							"valueIndex": 63,
 							"free": false
@@ -24908,7 +24908,7 @@
 							"payPerRequest": 0.00017479999999999997,
 							"multiplier": 1.5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 73,
 							"valueIndex": 60,
 							"free": false
@@ -24962,9 +24962,84 @@
 							"payPerRequest": 0.024399999999999998,
 							"multiplier": 1,
 							"ability": 64.8,
-							"tps": 108.866780101007,
+							"tps": 108.956000704244,
 							"index": 13,
 							"valueIndex": 61,
+							"free": false
+						}
+					},
+					{
+						"key": "mistral5flash",
+						"name": "Mistral 5 Flash",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.21,
+								"output": 0.6,
+								"cacheRead": 0.025,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 97529.25877763328,
+							"requestsPerFiveHour": 29258.777633289985,
+							"requestsPerWeek": 58517.55526657997,
+							"costPerRequest": 0.001538,
+							"payPerRequest": 0.0010253333333333334,
+							"multiplier": 1.5,
+							"ability": 36.6653457101621,
+							"tps": 141.902988690442,
+							"index": 52,
+							"valueIndex": 61,
+							"free": false
+						}
+					},
+					{
+						"key": "minimaxm4",
+						"name": "MiniMax M4",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0.8,
+								"output": 3.1,
+								"cacheRead": 0.05,
+								"cacheWrite": null
+							},
+							"allowance": 60,
+							"requestsPerMonth": 15957.446808510638,
+							"requestsPerFiveHour": 3191.489361702128,
+							"requestsPerWeek": 7978.723404255319,
+							"costPerRequest": 0.00376,
+							"payPerRequest": 0.0025066666666666666,
+							"multiplier": 1.5,
+							"ability": 46.7,
+							"tps": 90.975228153625,
+							"index": 29,
+							"valueIndex": 52,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.8,
+								"output": 3.1,
+								"cacheRead": 0.05,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 39893.617021276594,
+							"requestsPerFiveHour": 11968.085106382978,
+							"requestsPerWeek": 23936.170212765956,
+							"costPerRequest": 0.00376,
+							"payPerRequest": 0.0025066666666666666,
+							"multiplier": 1.5,
+							"ability": 46.7,
+							"tps": 90.975228153625,
+							"index": 41,
+							"valueIndex": 60,
 							"free": false
 						}
 					},
@@ -24991,81 +25066,6 @@
 							"ability": 59.1,
 							"tps": null,
 							"index": 17,
-							"valueIndex": 61,
-							"free": false
-						}
-					},
-					{
-						"key": "mistral5flash",
-						"name": "Mistral 5 Flash",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.21,
-								"output": 0.6,
-								"cacheRead": 0.025,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 97529.25877763328,
-							"requestsPerFiveHour": 29258.777633289985,
-							"requestsPerWeek": 58517.55526657997,
-							"costPerRequest": 0.001538,
-							"payPerRequest": 0.0010253333333333334,
-							"multiplier": 1.5,
-							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
-							"index": 52,
-							"valueIndex": 61,
-							"free": false
-						}
-					},
-					{
-						"key": "minimaxm4",
-						"name": "MiniMax M4",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go Plus",
-							"pricing": {
-								"input": 0.8,
-								"output": 3.1,
-								"cacheRead": 0.05,
-								"cacheWrite": null
-							},
-							"allowance": 60,
-							"requestsPerMonth": 15957.446808510638,
-							"requestsPerFiveHour": 3191.489361702128,
-							"requestsPerWeek": 7978.723404255319,
-							"costPerRequest": 0.00376,
-							"payPerRequest": 0.0025066666666666666,
-							"multiplier": 1.5,
-							"ability": 46.7,
-							"tps": 90.3733722134406,
-							"index": 29,
-							"valueIndex": 52,
-							"free": false
-						},
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.8,
-								"output": 3.1,
-								"cacheRead": 0.05,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 39893.617021276594,
-							"requestsPerFiveHour": 11968.085106382978,
-							"requestsPerWeek": 23936.170212765956,
-							"costPerRequest": 0.00376,
-							"payPerRequest": 0.0025066666666666666,
-							"multiplier": 1.5,
-							"ability": 46.7,
-							"tps": 90.3733722134406,
-							"index": 41,
 							"valueIndex": 60,
 							"free": false
 						}
@@ -25091,7 +25091,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 57.3,
-							"tps": 66.183650585353,
+							"tps": 65.7276106864079,
 							"index": 25,
 							"valueIndex": 59,
 							"free": false
@@ -25118,7 +25118,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1,
 							"ability": 51.4,
-							"tps": 64.1198092141967,
+							"tps": 64.0274629479874,
 							"index": 34,
 							"valueIndex": 59,
 							"free": false
@@ -25144,7 +25144,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 50,
 							"valueIndex": 50,
 							"free": false
@@ -25166,7 +25166,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 62,
 							"valueIndex": 57,
 							"free": false
@@ -25192,7 +25192,7 @@
 							"payPerRequest": 0.00010266666666666668,
 							"multiplier": 3,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 69,
 							"valueIndex": 55,
 							"free": false
@@ -25214,7 +25214,7 @@
 							"payPerRequest": 0.00020533333333333333,
 							"multiplier": 1.5,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 71,
 							"valueIndex": 57,
 							"free": false
@@ -25294,7 +25294,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 50,
 							"valueIndex": 46,
 							"free": false
@@ -25316,7 +25316,7 @@
 							"payPerRequest": 0.000468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 61,
 							"valueIndex": 54,
 							"free": false
@@ -25342,7 +25342,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 49,
 							"valueIndex": 49,
 							"free": false
@@ -25364,7 +25364,7 @@
 							"payPerRequest": 0.00066,
 							"multiplier": 1.5,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 57,
 							"valueIndex": 54,
 							"free": false
@@ -25390,7 +25390,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 11,
 							"valueIndex": 38,
 							"free": false
@@ -25412,7 +25412,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 25,
 							"valueIndex": 52,
 							"free": false
@@ -25439,7 +25439,7 @@
 							"payPerRequest": 0.0344,
 							"multiplier": 1,
 							"ability": 64,
-							"tps": 53.4863888766296,
+							"tps": 53.0251118361437,
 							"index": 8,
 							"valueIndex": 50,
 							"free": false
@@ -25465,7 +25465,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 48,
 							"valueIndex": 49,
 							"free": false
@@ -25487,7 +25487,7 @@
 							"payPerRequest": 0.0021782666666666666,
 							"multiplier": 1.5,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 42,
 							"valueIndex": 45,
 							"free": false
@@ -25513,7 +25513,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 23,
 							"valueIndex": 41,
 							"free": false
@@ -25535,7 +25535,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 34,
 							"valueIndex": 49,
 							"free": false
@@ -25562,7 +25562,7 @@
 							"payPerRequest": 0.0012933333333333334,
 							"multiplier": 1.5,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 49,
 							"valueIndex": 49,
 							"free": false
@@ -25588,9 +25588,9 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 24,
-							"valueIndex": 41,
+							"valueIndex": 40,
 							"free": false
 						},
 						"cc": {
@@ -25610,7 +25610,7 @@
 							"payPerRequest": 0.0039,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 35,
 							"valueIndex": 48,
 							"free": false
@@ -25660,7 +25660,7 @@
 							"ability": 23.8,
 							"tps": null,
 							"index": 53,
-							"valueIndex": 44,
+							"valueIndex": 43,
 							"free": false
 						}
 					},
@@ -25738,7 +25738,7 @@
 							"payPerRequest": 0.0003822222222222222,
 							"multiplier": 4.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 52,
 							"valueIndex": 42,
 							"free": false
@@ -25760,9 +25760,9 @@
 							"payPerRequest": 0.0011466666666666665,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 50,
-							"valueIndex": 41,
+							"valueIndex": 40,
 							"free": false
 						}
 					},
@@ -25841,7 +25841,7 @@
 							"payPerRequest": 0.00058,
 							"multiplier": 1.5,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 59,
 							"valueIndex": 40,
 							"free": false
@@ -25921,7 +25921,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 12,
 							"valueIndex": 29,
 							"free": false
@@ -25943,7 +25943,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 24,
 							"valueIndex": 37,
 							"free": false
@@ -25969,7 +25969,7 @@
 							"payPerRequest": 0.004533333333333333,
 							"multiplier": 3,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 22,
 							"valueIndex": 34,
 							"free": false
@@ -25991,7 +25991,7 @@
 							"payPerRequest": 0.009066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 25,
 							"valueIndex": 36,
 							"free": false
@@ -26019,7 +26019,7 @@
 							"ability": 31.6,
 							"tps": null,
 							"index": 36,
-							"valueIndex": 35,
+							"valueIndex": 34,
 							"free": false
 						},
 						"cc": {
@@ -26066,7 +26066,7 @@
 							"payPerRequest": 0.0028640000000000002,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 39,
 							"valueIndex": 34,
 							"free": false
@@ -26092,7 +26092,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 37,
 							"valueIndex": 25,
 							"free": false
@@ -26114,7 +26114,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 48,
 							"valueIndex": 33,
 							"free": false
@@ -26141,7 +26141,7 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 43.7,
-							"tps": 102.656667538846,
+							"tps": 103.209203807602,
 							"index": 17,
 							"valueIndex": 33,
 							"free": false
@@ -26168,7 +26168,7 @@
 							"payPerRequest": 0.0015066666666666666,
 							"multiplier": 1.5,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 47,
 							"valueIndex": 30,
 							"free": false
@@ -26297,7 +26297,7 @@
 							"payPerRequest": 0.00468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 99.1934383402992,
+							"tps": 97.9190922057204,
 							"index": 33,
 							"valueIndex": 29,
 							"free": false
@@ -26425,7 +26425,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 9,
 							"valueIndex": 27,
 							"free": false
@@ -26480,7 +26480,7 @@
 							"payPerRequest": 0.006233333333333334,
 							"multiplier": 1.5,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 29,
 							"valueIndex": 22,
 							"free": false
@@ -26507,7 +26507,7 @@
 							"payPerRequest": 0.00224,
 							"multiplier": 1,
 							"ability": 11.7,
-							"tps": 330.633194353167,
+							"tps": 331.336336672678,
 							"index": 42,
 							"valueIndex": 20,
 							"free": false
@@ -26534,7 +26534,7 @@
 							"payPerRequest": 0.005949333333333333,
 							"multiplier": 1.5,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 30,
 							"valueIndex": 20,
 							"free": false
@@ -26560,7 +26560,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 5,
 							"valueIndex": 9,
 							"free": false
@@ -26582,7 +26582,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 16,
 							"valueIndex": 17,
 							"free": false
@@ -26690,7 +26690,7 @@
 							"payPerRequest": 0.00464,
 							"multiplier": 1.5,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 33,
 							"valueIndex": 4,
 							"free": false
@@ -26717,7 +26717,7 @@
 							"payPerRequest": 0.0067399999999999995,
 							"multiplier": 1.5,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 28,
 							"valueIndex": 0,
 							"free": false
@@ -26791,7 +26791,7 @@
 							"payPerRequest": 0.00045066666666666665,
 							"multiplier": 2.25,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 50,
 							"valueIndex": null,
 							"free": false
@@ -26813,7 +26813,7 @@
 							"payPerRequest": 0.0006813333333333333,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 57,
 							"valueIndex": null,
 							"free": false
@@ -26839,7 +26839,7 @@
 							"payPerRequest": 0.0005866666666666667,
 							"multiplier": 4.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 47,
 							"valueIndex": null,
 							"free": false
@@ -26861,7 +26861,7 @@
 							"payPerRequest": 0.0030933333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 38,
 							"valueIndex": null,
 							"free": false
@@ -27395,7 +27395,7 @@
 							"payPerRequest": 0.007373333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 27,
 							"valueIndex": null,
 							"free": false
@@ -27422,7 +27422,7 @@
 							"payPerRequest": 0.014746666666666668,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 19,
 							"valueIndex": null,
 							"free": false
@@ -27719,7 +27719,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 68,
 							"valueIndex": null,
 							"free": false
@@ -27935,7 +27935,7 @@
 							"payPerRequest": 0.00052,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 60,
 							"valueIndex": null,
 							"free": false
@@ -28286,7 +28286,7 @@
 							"payPerRequest": 0.0282,
 							"multiplier": 1,
 							"ability": null,
-							"tps": 98.6800114380655,
+							"tps": 98.5637565262834,
 							"index": 11,
 							"valueIndex": null,
 							"free": false
@@ -28598,7 +28598,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 64,
 							"valueIndex": 88,
 							"free": false
@@ -28620,7 +28620,7 @@
 							"payPerRequest": 0.00015066666666666665,
 							"multiplier": 1.5,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 80,
 							"valueIndex": 100,
 							"free": false
@@ -28647,7 +28647,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 75,
 							"valueIndex": 91,
 							"free": false
@@ -28673,7 +28673,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 40,
 							"valueIndex": 68,
 							"free": false
@@ -28695,7 +28695,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 65,
 							"valueIndex": 85,
 							"free": false
@@ -28721,7 +28721,7 @@
 							"payPerRequest": 0.000039,
 							"multiplier": 10,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 63,
 							"valueIndex": 83,
 							"free": false
@@ -28751,7 +28751,7 @@
 							"ability": 36.1,
 							"tps": null,
 							"index": 75,
-							"valueIndex": 83,
+							"valueIndex": 82,
 							"free": false
 						}
 					},
@@ -28776,7 +28776,7 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 43,
 							"valueIndex": 80,
 							"free": false
@@ -28802,7 +28802,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 38,
 							"valueIndex": 56,
 							"free": false
@@ -28824,7 +28824,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 69,
 							"valueIndex": 79,
 							"free": false
@@ -28851,7 +28851,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1.5,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 46,
 							"valueIndex": 79,
 							"free": false
@@ -28885,33 +28885,6 @@
 						}
 					},
 					{
-						"key": "subqsavant15",
-						"name": "SubQ Savant 1.5",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 441176.47058823524,
-							"requestsPerFiveHour": 132352.94117647057,
-							"requestsPerWeek": 264705.88235294115,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
-							"index": 69,
-							"valueIndex": 78,
-							"free": false
-						}
-					},
-					{
 						"key": "gemini4carbon",
 						"name": "Gemini 4 Carbon",
 						"oc": null,
@@ -28932,8 +28905,35 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 60.1,
-							"tps": 93.2090021641622,
+							"tps": 94.0127578602712,
 							"index": 43,
+							"valueIndex": 77,
+							"free": false
+						}
+					},
+					{
+						"key": "subqsavant15",
+						"name": "SubQ Savant 1.5",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 441176.47058823524,
+							"requestsPerFiveHour": 132352.94117647057,
+							"requestsPerWeek": 264705.88235294115,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": 37.4212601659118,
+							"tps": 169.263569491251,
+							"index": 69,
 							"valueIndex": 77,
 							"free": false
 						}
@@ -28959,9 +28959,9 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 64.8220829086377,
-							"tps": 129.302733191507,
+							"tps": 127.639002025956,
 							"index": 32,
-							"valueIndex": 76,
+							"valueIndex": 75,
 							"free": false
 						}
 					},
@@ -29013,7 +29013,7 @@
 							"payPerRequest": 0.0129,
 							"multiplier": 1,
 							"ability": 61.5,
-							"tps": 132.772981883375,
+							"tps": 132.001489966887,
 							"index": 35,
 							"valueIndex": 74,
 							"free": false
@@ -29040,7 +29040,7 @@
 							"payPerRequest": 0.0005126666666666667,
 							"multiplier": 1.5,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 68,
 							"valueIndex": 74,
 							"free": false
@@ -29094,7 +29094,7 @@
 							"payPerRequest": 0.024399999999999998,
 							"multiplier": 1,
 							"ability": 64.8,
-							"tps": 108.866780101007,
+							"tps": 108.956000704244,
 							"index": 28,
 							"valueIndex": 70,
 							"free": false
@@ -29148,7 +29148,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 57.3,
-							"tps": 66.183650585353,
+							"tps": 65.7276106864079,
 							"index": 39,
 							"valueIndex": 67,
 							"free": false
@@ -29174,7 +29174,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 21,
 							"valueIndex": 43,
 							"free": false
@@ -29196,7 +29196,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 51,
 							"valueIndex": 66,
 							"free": false
@@ -29250,7 +29250,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1,
 							"ability": 51.4,
-							"tps": 64.1198092141967,
+							"tps": 64.0274629479874,
 							"index": 46,
 							"valueIndex": 66,
 							"free": false
@@ -29277,7 +29277,7 @@
 							"payPerRequest": 0.0010253333333333334,
 							"multiplier": 1.5,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 61,
 							"valueIndex": 65,
 							"free": false
@@ -29303,7 +29303,7 @@
 							"payPerRequest": 0.000026219999999999996,
 							"multiplier": 10,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 68,
 							"valueIndex": 54,
 							"free": false
@@ -29325,7 +29325,7 @@
 							"payPerRequest": 0.00017479999999999997,
 							"multiplier": 1.5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 79,
 							"valueIndex": 62,
 							"free": false
@@ -29405,7 +29405,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 38,
 							"valueIndex": 38,
 							"free": false
@@ -29427,7 +29427,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 69,
 							"valueIndex": 60,
 							"free": false
@@ -29453,7 +29453,7 @@
 							"payPerRequest": 0.00005133333333333334,
 							"multiplier": 6,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 61,
 							"valueIndex": 47,
 							"free": false
@@ -29475,7 +29475,7 @@
 							"payPerRequest": 0.00020533333333333333,
 							"multiplier": 1.5,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 77,
 							"valueIndex": 59,
 							"free": false
@@ -29501,7 +29501,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 5,
 							"valueIndex": 31,
 							"free": false
@@ -29523,7 +29523,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 39,
 							"valueIndex": 59,
 							"free": false
@@ -29550,7 +29550,7 @@
 							"payPerRequest": 0.0344,
 							"multiplier": 1,
 							"ability": 64,
-							"tps": 53.4863888766296,
+							"tps": 53.0251118361437,
 							"index": 24,
 							"valueIndex": 59,
 							"free": false
@@ -29576,7 +29576,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 38,
 							"valueIndex": 34,
 							"free": false
@@ -29598,7 +29598,7 @@
 							"payPerRequest": 0.000468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 69,
 							"valueIndex": 57,
 							"free": false
@@ -29624,7 +29624,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 37,
 							"valueIndex": 37,
 							"free": false
@@ -29646,7 +29646,7 @@
 							"payPerRequest": 0.00066,
 							"multiplier": 1.5,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 65,
 							"valueIndex": 57,
 							"free": false
@@ -29672,7 +29672,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 15,
 							"valueIndex": 32,
 							"free": false
@@ -29694,7 +29694,7 @@
 							"payPerRequest": 0.004226666666666667,
 							"multiplier": 1.5,
 							"ability": 40.4,
-							"tps": 162.631455350103,
+							"tps": 163.155160615796,
 							"index": 46,
 							"valueIndex": 55,
 							"free": false
@@ -29720,7 +29720,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 16,
 							"valueIndex": 31,
 							"free": false
@@ -29742,7 +29742,7 @@
 							"payPerRequest": 0.0039,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 47,
 							"valueIndex": 54,
 							"free": false
@@ -29769,7 +29769,7 @@
 							"payPerRequest": 0.0012933333333333334,
 							"multiplier": 1.5,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 58,
 							"valueIndex": 53,
 							"free": false
@@ -29795,7 +29795,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 36,
 							"valueIndex": 37,
 							"free": false
@@ -29817,7 +29817,7 @@
 							"payPerRequest": 0.0021782666666666666,
 							"multiplier": 1.5,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 53,
 							"valueIndex": 49,
 							"free": false
@@ -30053,7 +30053,7 @@
 							"payPerRequest": 0.0002866666666666667,
 							"multiplier": 6,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 43,
 							"valueIndex": 32,
 							"free": false
@@ -30075,7 +30075,7 @@
 							"payPerRequest": 0.0011466666666666665,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 59,
 							"valueIndex": 44,
 							"free": false
@@ -30101,7 +30101,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 6,
 							"valueIndex": 21,
 							"free": false
@@ -30123,7 +30123,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 37,
 							"valueIndex": 43,
 							"free": false
@@ -30149,7 +30149,7 @@
 							"payPerRequest": 0.0022666666666666664,
 							"multiplier": 6,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 22,
 							"valueIndex": 30,
 							"free": false
@@ -30171,7 +30171,7 @@
 							"payPerRequest": 0.009066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 38,
 							"valueIndex": 42,
 							"free": false
@@ -30198,7 +30198,7 @@
 							"payPerRequest": 0.00058,
 							"multiplier": 1.5,
 							"ability": 20.1,
-							"tps": 87.1476372332633,
+							"tps": 89.7648240655921,
 							"index": 67,
 							"valueIndex": 42,
 							"free": false
@@ -30225,7 +30225,7 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 43.7,
-							"tps": 102.656667538846,
+							"tps": 103.209203807602,
 							"index": 32,
 							"valueIndex": 40,
 							"free": false
@@ -30252,7 +30252,7 @@
 							"payPerRequest": 0.0028640000000000002,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 50,
 							"valueIndex": 38,
 							"free": false
@@ -30305,9 +30305,9 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 27,
-							"valueIndex": 14,
+							"valueIndex": 13,
 							"free": false
 						},
 						"cc": {
@@ -30327,7 +30327,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 58,
 							"valueIndex": 36,
 							"free": false
@@ -30429,7 +30429,7 @@
 							"payPerRequest": 0.00468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 99.1934383402992,
+							"tps": 97.9190922057204,
 							"index": 45,
 							"valueIndex": 34,
 							"free": false
@@ -30483,7 +30483,7 @@
 							"payPerRequest": 0.0015066666666666666,
 							"multiplier": 1.5,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 57,
 							"valueIndex": 33,
 							"free": false
@@ -30660,7 +30660,7 @@
 							"payPerRequest": 0.006233333333333334,
 							"multiplier": 1.5,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 42,
 							"valueIndex": 27,
 							"free": false
@@ -30687,7 +30687,7 @@
 							"payPerRequest": 0.005949333333333333,
 							"multiplier": 1.5,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 43,
 							"valueIndex": 25,
 							"free": false
@@ -30713,7 +30713,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 0,
 							"valueIndex": 0,
 							"free": false
@@ -30735,7 +30735,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 31,
 							"valueIndex": 23,
 							"free": false
@@ -30762,7 +30762,7 @@
 							"payPerRequest": 0.00224,
 							"multiplier": 1,
 							"ability": 11.7,
-							"tps": 330.633194353167,
+							"tps": 331.336336672678,
 							"index": 53,
 							"valueIndex": 23,
 							"free": false
@@ -30788,9 +30788,9 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 3,
-							"valueIndex": 19,
+							"valueIndex": 18,
 							"free": false
 						},
 						"cc": null
@@ -30818,7 +30818,7 @@
 							"ability": 12.9,
 							"tps": null,
 							"index": 47,
-							"valueIndex": 15,
+							"valueIndex": 14,
 							"free": false
 						}
 					},
@@ -30870,9 +30870,9 @@
 							"payPerRequest": 0.00464,
 							"multiplier": 1.5,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 45,
-							"valueIndex": 7,
+							"valueIndex": 8,
 							"free": false
 						}
 					},
@@ -30924,7 +30924,7 @@
 							"payPerRequest": 0.0067399999999999995,
 							"multiplier": 1.5,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 41,
 							"valueIndex": 3,
 							"free": false
@@ -30998,7 +30998,7 @@
 							"payPerRequest": 0.000338,
 							"multiplier": 3,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 41,
 							"valueIndex": null,
 							"free": false
@@ -31020,7 +31020,7 @@
 							"payPerRequest": 0.0006813333333333333,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 65,
 							"valueIndex": null,
 							"free": false
@@ -31046,7 +31046,7 @@
 							"payPerRequest": 0.00044,
 							"multiplier": 6,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 39,
 							"valueIndex": null,
 							"free": false
@@ -31068,7 +31068,7 @@
 							"payPerRequest": 0.0030933333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 49,
 							"valueIndex": null,
 							"free": false
@@ -31602,7 +31602,7 @@
 							"payPerRequest": 0.007373333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 40,
 							"valueIndex": null,
 							"free": false
@@ -31629,7 +31629,7 @@
 							"payPerRequest": 0.014746666666666668,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 33,
 							"valueIndex": null,
 							"free": false
@@ -31926,7 +31926,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 75,
 							"valueIndex": null,
 							"free": false
@@ -32142,7 +32142,7 @@
 							"payPerRequest": 0.00052,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 68,
 							"valueIndex": null,
 							"free": false
@@ -32493,7 +32493,7 @@
 							"payPerRequest": 0.0282,
 							"multiplier": 1,
 							"ability": null,
-							"tps": 98.6800114380655,
+							"tps": 98.5637565262834,
 							"index": 27,
 							"valueIndex": null,
 							"free": false
@@ -32803,7 +32803,7 @@
 							"payPerRequest": 0.00003766666666666666,
 							"multiplier": 6,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 74,
 							"valueIndex": 98,
 							"free": false
@@ -32825,7 +32825,7 @@
 							"payPerRequest": 0.00015066666666666665,
 							"multiplier": 1.5,
 							"ability": 40.8,
-							"tps": 283.36680424949,
+							"tps": 285.164769081898,
 							"index": 77,
 							"valueIndex": 100,
 							"free": false
@@ -32852,7 +32852,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 71,
 							"valueIndex": 91,
 							"free": false
@@ -32878,7 +32878,7 @@
 							"payPerRequest": 0.000078,
 							"multiplier": 5,
 							"ability": 40.6,
-							"tps": 223.19820584077,
+							"tps": 222.764972747618,
 							"index": 66,
 							"valueIndex": 87,
 							"free": false
@@ -32905,7 +32905,7 @@
 							"payPerRequest": 0.00039,
 							"multiplier": 2,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 46,
 							"valueIndex": 75,
 							"free": false
@@ -32927,7 +32927,7 @@
 							"payPerRequest": 0.000696,
 							"multiplier": 1.5,
 							"ability": 40.6,
-							"tps": 446.39641168154,
+							"tps": 445.529945495236,
 							"index": 59,
 							"valueIndex": 83,
 							"free": false
@@ -32980,7 +32980,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 45,
 							"valueIndex": 64,
 							"free": false
@@ -33002,36 +33002,9 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 36.5,
-							"tps": 257.819025524335,
+							"tps": 256.978706085096,
 							"index": 64,
 							"valueIndex": 78,
-							"free": false
-						}
-					},
-					{
-						"key": "subqsavant15",
-						"name": "SubQ Savant 1.5",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.1,
-								"output": 0.5,
-								"cacheRead": 0.01,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 441176.47058823524,
-							"requestsPerFiveHour": 132352.94117647057,
-							"requestsPerWeek": 264705.88235294115,
-							"costPerRequest": 0.00068,
-							"payPerRequest": 0.00045333333333333337,
-							"multiplier": 1.5,
-							"ability": 37.4212601659118,
-							"tps": 184.289100701663,
-							"index": 64,
-							"valueIndex": 77,
 							"free": false
 						}
 					},
@@ -33056,8 +33029,35 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 59.1400012794192,
-							"tps": 169.173097525473,
+							"tps": 169.435768298979,
 							"index": 33,
+							"valueIndex": 76,
+							"free": false
+						}
+					},
+					{
+						"key": "subqsavant15",
+						"name": "SubQ Savant 1.5",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.1,
+								"output": 0.5,
+								"cacheRead": 0.01,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 441176.47058823524,
+							"requestsPerFiveHour": 132352.94117647057,
+							"requestsPerWeek": 264705.88235294115,
+							"costPerRequest": 0.00068,
+							"payPerRequest": 0.00045333333333333337,
+							"multiplier": 1.5,
+							"ability": 37.4212601659118,
+							"tps": 169.263569491251,
+							"index": 64,
 							"valueIndex": 76,
 							"free": false
 						}
@@ -33110,7 +33110,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1.5,
 							"ability": 54.7610961734445,
-							"tps": 233.501680816375,
+							"tps": 234.906916186248,
 							"index": 37,
 							"valueIndex": 75,
 							"free": false
@@ -33137,7 +33137,7 @@
 							"payPerRequest": 0.005733333333333333,
 							"multiplier": 1.5,
 							"ability": 60.1,
-							"tps": 93.2090021641622,
+							"tps": 94.0127578602712,
 							"index": 33,
 							"valueIndex": 73,
 							"free": false
@@ -33164,7 +33164,7 @@
 							"payPerRequest": 0.0005126666666666667,
 							"multiplier": 1.5,
 							"ability": 33.2797757887012,
-							"tps": 286.453994566217,
+							"tps": 288.549820604555,
 							"index": 62,
 							"valueIndex": 73,
 							"free": false
@@ -33218,7 +33218,7 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 64.8220829086377,
-							"tps": 129.302733191507,
+							"tps": 127.639002025956,
 							"index": 20,
 							"valueIndex": 70,
 							"free": false
@@ -33272,7 +33272,7 @@
 							"payPerRequest": 0.0129,
 							"multiplier": 1,
 							"ability": 61.5,
-							"tps": 132.772981883375,
+							"tps": 132.001489966887,
 							"index": 24,
 							"valueIndex": 69,
 							"free": false
@@ -33326,7 +33326,7 @@
 							"payPerRequest": 0.024399999999999998,
 							"multiplier": 1,
 							"ability": 64.8,
-							"tps": 108.866780101007,
+							"tps": 108.956000704244,
 							"index": 16,
 							"valueIndex": 64,
 							"free": false
@@ -33380,7 +33380,7 @@
 							"payPerRequest": 0.0010253333333333334,
 							"multiplier": 1.5,
 							"ability": 36.6653457101621,
-							"tps": 140.712818286196,
+							"tps": 141.902988690442,
 							"index": 54,
 							"valueIndex": 64,
 							"free": false
@@ -33406,7 +33406,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 24,
 							"valueIndex": 49,
 							"free": false
@@ -33428,7 +33428,7 @@
 							"payPerRequest": 0.0025066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.7,
-							"tps": 90.3733722134406,
+							"tps": 90.975228153625,
 							"index": 43,
 							"valueIndex": 63,
 							"free": false
@@ -33454,7 +33454,7 @@
 							"payPerRequest": 0.00005243999999999999,
 							"multiplier": 5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 70,
 							"valueIndex": 59,
 							"free": false
@@ -33476,7 +33476,7 @@
 							"payPerRequest": 0.00017479999999999997,
 							"multiplier": 1.5,
 							"ability": 22.2505986690725,
-							"tps": 123.783114682671,
+							"tps": 123.812059204503,
 							"index": 75,
 							"valueIndex": 62,
 							"free": false
@@ -33503,7 +33503,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 57.3,
-							"tps": 66.183650585353,
+							"tps": 65.7276106864079,
 							"index": 29,
 							"valueIndex": 62,
 							"free": false
@@ -33530,7 +33530,7 @@
 							"payPerRequest": 0.0043,
 							"multiplier": 1,
 							"ability": 51.4,
-							"tps": 64.1198092141967,
+							"tps": 64.0274629479874,
 							"index": 37,
 							"valueIndex": 62,
 							"free": false
@@ -33556,7 +33556,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 45,
 							"valueIndex": 46,
 							"free": false
@@ -33578,7 +33578,7 @@
 							"payPerRequest": 0.00045333333333333337,
 							"multiplier": 1.5,
 							"ability": 27.9,
-							"tps": 140.866464543034,
+							"tps": 142.034614530757,
 							"index": 64,
 							"valueIndex": 60,
 							"free": false
@@ -33604,7 +33604,7 @@
 							"payPerRequest": 0.00010266666666666668,
 							"multiplier": 3,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 62,
 							"valueIndex": 51,
 							"free": false
@@ -33626,7 +33626,7 @@
 							"payPerRequest": 0.00020533333333333333,
 							"multiplier": 1.5,
 							"ability": 26.8,
-							"tps": 38.7683787861421,
+							"tps": 38.8312919672212,
 							"index": 73,
 							"valueIndex": 59,
 							"free": false
@@ -33706,7 +33706,7 @@
 							"payPerRequest": 0.0004688333333333333,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 44,
 							"valueIndex": 42,
 							"free": false
@@ -33728,7 +33728,7 @@
 							"payPerRequest": 0.000468,
 							"multiplier": 1.5,
 							"ability": 29.9,
-							"tps": 49.5967191701496,
+							"tps": 48.9595461028602,
 							"index": 64,
 							"valueIndex": 56,
 							"free": false
@@ -33754,7 +33754,7 @@
 							"payPerRequest": 0.000495,
 							"multiplier": 2,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 44,
 							"valueIndex": 45,
 							"free": false
@@ -33776,7 +33776,7 @@
 							"payPerRequest": 0.00066,
 							"multiplier": 1.5,
 							"ability": 29.1,
-							"tps": 130.580504394206,
+							"tps": 130.709801670232,
 							"index": 59,
 							"valueIndex": 56,
 							"free": false
@@ -33802,7 +33802,7 @@
 							"payPerRequest": 0.011466666666666665,
 							"multiplier": 1.5,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 6,
 							"valueIndex": 35,
 							"free": false
@@ -33824,7 +33824,7 @@
 							"payPerRequest": 0.0086,
 							"multiplier": 1,
 							"ability": 50.5,
-							"tps": 95.0046842063249,
+							"tps": 95.4464221672104,
 							"index": 29,
 							"valueIndex": 54,
 							"free": false
@@ -33851,57 +33851,9 @@
 							"payPerRequest": 0.0344,
 							"multiplier": 1,
 							"ability": 64,
-							"tps": 53.4863888766296,
+							"tps": 53.0251118361437,
 							"index": 12,
 							"valueIndex": 53,
-							"free": false
-						}
-					},
-					{
-						"key": "step5",
-						"name": "Step 5",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go Plus",
-							"pricing": {
-								"input": 1,
-								"output": 2.7,
-								"cacheRead": 0.1,
-								"cacheWrite": null
-							},
-							"allowance": 60,
-							"requestsPerMonth": 9463.72239747634,
-							"requestsPerFiveHour": 1892.744479495268,
-							"requestsPerWeek": 4731.86119873817,
-							"costPerRequest": 0.00634,
-							"payPerRequest": 0.004226666666666667,
-							"multiplier": 1.5,
-							"ability": 40.4,
-							"tps": 162.631455350103,
-							"index": 18,
-							"valueIndex": 37,
-							"free": false
-						},
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 1,
-								"output": 2.7,
-								"cacheRead": 0.1,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 47318.6119873817,
-							"requestsPerFiveHour": 14195.58359621451,
-							"requestsPerWeek": 28391.16719242902,
-							"costPerRequest": 0.00634,
-							"payPerRequest": 0.004226666666666667,
-							"multiplier": 1.5,
-							"ability": 40.4,
-							"tps": 162.631455350103,
-							"index": 37,
-							"valueIndex": 52,
 							"free": false
 						}
 					},
@@ -33925,7 +33877,7 @@
 							"payPerRequest": 0.0039000000000000003,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 19,
 							"valueIndex": 37,
 							"free": false
@@ -33947,8 +33899,56 @@
 							"payPerRequest": 0.0039,
 							"multiplier": 1.5,
 							"ability": 42.8,
-							"tps": 84.3558948147664,
+							"tps": 84.6656059347627,
 							"index": 38,
+							"valueIndex": 51,
+							"free": false
+						}
+					},
+					{
+						"key": "step5",
+						"name": "Step 5",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 1,
+								"output": 2.7,
+								"cacheRead": 0.1,
+								"cacheWrite": null
+							},
+							"allowance": 60,
+							"requestsPerMonth": 9463.72239747634,
+							"requestsPerFiveHour": 1892.744479495268,
+							"requestsPerWeek": 4731.86119873817,
+							"costPerRequest": 0.00634,
+							"payPerRequest": 0.004226666666666667,
+							"multiplier": 1.5,
+							"ability": 40.4,
+							"tps": 163.155160615796,
+							"index": 18,
+							"valueIndex": 37,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 1,
+								"output": 2.7,
+								"cacheRead": 0.1,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 47318.6119873817,
+							"requestsPerFiveHour": 14195.58359621451,
+							"requestsPerWeek": 28391.16719242902,
+							"costPerRequest": 0.00634,
+							"payPerRequest": 0.004226666666666667,
+							"multiplier": 1.5,
+							"ability": 40.4,
+							"tps": 163.155160615796,
+							"index": 37,
 							"valueIndex": 51,
 							"free": false
 						}
@@ -33974,7 +33974,7 @@
 							"payPerRequest": 0.0012933333333333334,
 							"multiplier": 1.5,
 							"ability": 30.7,
-							"tps": 145.298982562427,
+							"tps": 143.656916364165,
 							"index": 51,
 							"valueIndex": 51,
 							"free": false
@@ -34000,7 +34000,7 @@
 							"payPerRequest": 0.0005445666666666665,
 							"multiplier": 6,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 42,
 							"valueIndex": 45,
 							"free": false
@@ -34022,7 +34022,7 @@
 							"payPerRequest": 0.0021782666666666666,
 							"multiplier": 1.5,
 							"ability": 34.6,
-							"tps": 96.990979252609,
+							"tps": 97.7074341182985,
 							"index": 45,
 							"valueIndex": 47,
 							"free": false
@@ -34099,7 +34099,7 @@
 							"ability": 29.7,
 							"tps": null,
 							"index": 44,
-							"valueIndex": 45,
+							"valueIndex": 44,
 							"free": false
 						}
 					},
@@ -34126,7 +34126,7 @@
 							"ability": 29.7,
 							"tps": null,
 							"index": 44,
-							"valueIndex": 45,
+							"valueIndex": 44,
 							"free": false
 						}
 					},
@@ -34153,7 +34153,7 @@
 							"ability": 44.1,
 							"tps": null,
 							"index": 23,
-							"valueIndex": 44,
+							"valueIndex": 43,
 							"free": false
 						}
 					},
@@ -34177,7 +34177,7 @@
 							"payPerRequest": 0.0003822222222222222,
 							"multiplier": 4.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 47,
 							"valueIndex": 38,
 							"free": false
@@ -34199,7 +34199,7 @@
 							"payPerRequest": 0.0011466666666666665,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 63.7480940873432,
+							"tps": 63.7143714333411,
 							"index": 53,
 							"valueIndex": 42,
 							"free": false
@@ -34228,6 +34228,33 @@
 							"ability": 56.9,
 							"tps": null,
 							"index": 4,
+							"valueIndex": 42,
+							"free": false
+						}
+					},
+					{
+						"key": "inkling2mini",
+						"name": "Inkling 2 Mini",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.075,
+								"output": 0.3,
+								"cacheRead": 0.015,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 344827.5862068965,
+							"requestsPerFiveHour": 103448.27586206896,
+							"requestsPerWeek": 206896.5517241379,
+							"costPerRequest": 0.00087,
+							"payPerRequest": 0.00058,
+							"multiplier": 1.5,
+							"ability": 20.1,
+							"tps": 89.7648240655921,
+							"index": 61,
 							"valueIndex": 42,
 							"free": false
 						}
@@ -34287,33 +34314,6 @@
 						}
 					},
 					{
-						"key": "inkling2mini",
-						"name": "Inkling 2 Mini",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.075,
-								"output": 0.3,
-								"cacheRead": 0.015,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 344827.5862068965,
-							"requestsPerFiveHour": 103448.27586206896,
-							"requestsPerWeek": 206896.5517241379,
-							"costPerRequest": 0.00087,
-							"payPerRequest": 0.00058,
-							"multiplier": 1.5,
-							"ability": 20.1,
-							"tps": 87.1476372332633,
-							"index": 61,
-							"valueIndex": 41,
-							"free": false
-						}
-					},
-					{
 						"key": "glm54",
 						"name": "GLM-5.4",
 						"oc": {
@@ -34333,7 +34333,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 7,
 							"valueIndex": 25,
 							"free": false
@@ -34355,7 +34355,7 @@
 							"payPerRequest": 0.01,
 							"multiplier": 1.5,
 							"ability": 41.7,
-							"tps": 101.664618129703,
+							"tps": 102.674370261567,
 							"index": 27,
 							"valueIndex": 39,
 							"free": false
@@ -34381,7 +34381,7 @@
 							"payPerRequest": 0.004533333333333333,
 							"multiplier": 3,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 17,
 							"valueIndex": 30,
 							"free": false
@@ -34403,7 +34403,7 @@
 							"payPerRequest": 0.009066666666666666,
 							"multiplier": 1.5,
 							"ability": 46.6,
-							"tps": 33.6485328679879,
+							"tps": 33.4411900160147,
 							"index": 28,
 							"valueIndex": 38,
 							"free": false
@@ -34430,7 +34430,7 @@
 							"payPerRequest": 0.0028640000000000002,
 							"multiplier": 1.5,
 							"ability": 27.7,
-							"tps": 127.4961881746864,
+							"tps": 127.4287428666822,
 							"index": 42,
 							"valueIndex": 35,
 							"free": false
@@ -34457,7 +34457,7 @@
 							"payPerRequest": 0.0172,
 							"multiplier": 1,
 							"ability": 43.7,
-							"tps": 102.656667538846,
+							"tps": 103.209203807602,
 							"index": 20,
 							"valueIndex": 35,
 							"free": false
@@ -34483,7 +34483,7 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 31,
 							"valueIndex": 20,
 							"free": false
@@ -34505,36 +34505,9 @@
 							"payPerRequest": 0.0013493333333333335,
 							"multiplier": 1.5,
 							"ability": 23.1,
-							"tps": 92.5287322678852,
+							"tps": 92.3523966909603,
 							"index": 51,
 							"valueIndex": 34,
-							"free": false
-						}
-					},
-					{
-						"key": "mimov26proultraspeed",
-						"name": "MiMo V2.6 Pro UltraSpeed",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 4.35,
-								"output": 8.7,
-								"cacheRead": 0.036,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 42735.04273504274,
-							"requestsPerFiveHour": 12820.512820512822,
-							"requestsPerWeek": 25641.025641025644,
-							"costPerRequest": 0.007019999999999999,
-							"payPerRequest": 0.00468,
-							"multiplier": 1.5,
-							"ability": 29.9,
-							"tps": 99.1934383402992,
-							"index": 36,
-							"valueIndex": 31,
 							"free": false
 						}
 					},
@@ -34559,7 +34532,7 @@
 							"payPerRequest": 0.0015066666666666666,
 							"multiplier": 1.5,
 							"ability": 13.6,
-							"tps": 388.218951890416,
+							"tps": 390.516541273688,
 							"index": 49,
 							"valueIndex": 31,
 							"free": false
@@ -34636,7 +34609,7 @@
 							"ability": 31.6,
 							"tps": null,
 							"index": 27,
-							"valueIndex": 28,
+							"valueIndex": 27,
 							"free": false
 						}
 					},
@@ -34711,6 +34684,33 @@
 							"ability": 33.7,
 							"tps": null,
 							"index": 26,
+							"valueIndex": 30,
+							"free": false
+						}
+					},
+					{
+						"key": "mimov26proultraspeed",
+						"name": "MiMo V2.6 Pro UltraSpeed",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 4.35,
+								"output": 8.7,
+								"cacheRead": 0.036,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 42735.04273504274,
+							"requestsPerFiveHour": 12820.512820512822,
+							"requestsPerWeek": 25641.025641025644,
+							"costPerRequest": 0.007019999999999999,
+							"payPerRequest": 0.00468,
+							"multiplier": 1.5,
+							"ability": 29.9,
+							"tps": 97.9190922057204,
+							"index": 36,
 							"valueIndex": 30,
 							"free": false
 						}
@@ -34865,7 +34865,7 @@
 							"payPerRequest": 0.006233333333333334,
 							"multiplier": 1.5,
 							"ability": 24.9,
-							"tps": 201.579818542762,
+							"tps": 202.479309745538,
 							"index": 32,
 							"valueIndex": 23,
 							"free": false
@@ -34891,7 +34891,7 @@
 							"payPerRequest": 0.013599999999999998,
 							"multiplier": 2,
 							"ability": 46.6,
-							"tps": 67.2970657359758,
+							"tps": 66.8823800320294,
 							"index": 4,
 							"valueIndex": 22,
 							"free": false
@@ -34919,7 +34919,7 @@
 							"payPerRequest": 0.00224,
 							"multiplier": 1,
 							"ability": 11.7,
-							"tps": 330.633194353167,
+							"tps": 331.336336672678,
 							"index": 45,
 							"valueIndex": 21,
 							"free": false
@@ -34946,7 +34946,7 @@
 							"payPerRequest": 0.005949333333333333,
 							"multiplier": 1.5,
 							"ability": 26.1,
-							"tps": 112.273844784349,
+							"tps": 110.933493423557,
 							"index": 33,
 							"valueIndex": 21,
 							"free": false
@@ -34972,7 +34972,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 0,
 							"valueIndex": 4,
 							"free": false
@@ -34994,7 +34994,7 @@
 							"payPerRequest": 0.018533333333333332,
 							"multiplier": 1.5,
 							"ability": 35.4,
-							"tps": 65.9749416111567,
+							"tps": 66.2960334224473,
 							"index": 19,
 							"valueIndex": 18,
 							"free": false
@@ -35102,7 +35102,7 @@
 							"payPerRequest": 0.00464,
 							"multiplier": 1.5,
 							"ability": 11.8,
-							"tps": 146.65670727125098,
+							"tps": 149.3909021725055,
 							"index": 36,
 							"valueIndex": 5,
 							"free": false
@@ -35129,7 +35129,7 @@
 							"payPerRequest": 0.0067399999999999995,
 							"multiplier": 1.5,
 							"ability": 12.5,
-							"tps": 138.93026141949,
+							"tps": 140.188347574338,
 							"index": 31,
 							"valueIndex": 0,
 							"free": false
@@ -35203,7 +35203,7 @@
 							"payPerRequest": 0.00045066666666666665,
 							"multiplier": 2.25,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 45,
 							"valueIndex": null,
 							"free": false
@@ -35225,7 +35225,7 @@
 							"payPerRequest": 0.0006813333333333333,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 93.6776257317171,
+							"tps": 93.2586236792919,
 							"index": 59,
 							"valueIndex": null,
 							"free": false
@@ -35251,7 +35251,7 @@
 							"payPerRequest": 0.0005866666666666667,
 							"multiplier": 4.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 41,
 							"valueIndex": null,
 							"free": false
@@ -35273,7 +35273,7 @@
 							"payPerRequest": 0.0030933333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.6785482502837,
+							"tps": 57.8343727962111,
 							"index": 41,
 							"valueIndex": null,
 							"free": false
@@ -35807,7 +35807,7 @@
 							"payPerRequest": 0.007373333333333334,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 82.6597305764972,
+							"tps": 82.7940732889052,
 							"index": 30,
 							"valueIndex": null,
 							"free": false
@@ -35834,7 +35834,7 @@
 							"payPerRequest": 0.014746666666666668,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 165.3194611529944,
+							"tps": 165.5881465778104,
 							"index": 22,
 							"valueIndex": null,
 							"free": false
@@ -36131,7 +36131,7 @@
 							"payPerRequest": 0.00026,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 209.810950182012,
+							"tps": 208.626480116144,
 							"index": 71,
 							"valueIndex": null,
 							"free": false
@@ -36347,7 +36347,7 @@
 							"payPerRequest": 0.00052,
 							"multiplier": 1.5,
 							"ability": null,
-							"tps": 57.750028575062,
+							"tps": 58.2637226576597,
 							"index": 62,
 							"valueIndex": null,
 							"free": false
@@ -36698,7 +36698,7 @@
 							"payPerRequest": 0.0282,
 							"multiplier": 1,
 							"ability": null,
-							"tps": 98.6800114380655,
+							"tps": 98.5637565262834,
 							"index": 14,
 							"valueIndex": null,
 							"free": false
