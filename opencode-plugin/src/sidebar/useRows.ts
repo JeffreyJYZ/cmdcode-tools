@@ -22,6 +22,7 @@ import {
 	loadMeta,
 	loadOd,
 	loadQwen,
+	loadVuse,
 	loadUsage,
 	loadZen,
 } from "./data";
@@ -44,6 +45,7 @@ import {
 	usageRows,
 } from "./rows";
 import { type QwenUsage, qwenRows } from "./qwen";
+import { type VuseUsage, vuseRows } from "./vuse";
 import { type ZenUsage, type ZenWindowStarts, zenRows } from "./zen";
 
 /**
@@ -295,6 +297,7 @@ export function useRows(
 	const [ark, setArk] = createSignal<ArkUsage | undefined>(seededArk());
 	const [od, setOd] = createSignal<OdUsage | undefined>(seededOd());
 	const [qwen, setQwen] = createSignal<QwenUsage | undefined>(seededQwen());
+	const [vuse, setVuse] = createSignal<VuseUsage | undefined>();
 	const [meta, setMeta] = createSignal<Map<string, ModelMeta>>(seededMeta());
 	const [modelUsage, setModelUsage] = createSignal<
 		{ key: string; session?: string; usage: ModelUsage } | undefined
@@ -339,6 +342,18 @@ export function useRows(
 			.then((next) => {
 				rememberOd(next);
 				setOd(next);
+			})
+			.catch(() => {});
+	};
+	/**
+	 * Re-read the Vercel Token Pass snapshot. Independent of family: vuse reads
+	 * the opencode store and its own credential, so it runs on every covered
+	 * session. A missing binary or credential keeps the last snapshot.
+	 */
+	const refreshVuse = (): void => {
+		void loadVuse(loadPrefs().vusePlan)
+			.then((next) => {
+				setVuse(next);
 			})
 			.catch(() => {});
 	};
@@ -407,6 +422,7 @@ export function useRows(
 			// The OpenDesign block is its own family (its provider, not this store),
 			// so it rides the same tick only for that session kind.
 			refreshOd(kind);
+			refreshVuse();
 			if (kind === "ours") {
 				const snapshot = keepUsage(await loadUsage(), lastSnapshot);
 				rememberSnapshot(snapshot);
@@ -558,6 +574,7 @@ export function useRows(
 				...modelRows(model, usageFor(id), session, fallbackName),
 			];
 		})();
-		return rows;
+		const vuseBlock = vuseRows(vuse());
+		return vuseBlock.length ? [...rows, ...vuseBlock] : rows;
 	});
 }

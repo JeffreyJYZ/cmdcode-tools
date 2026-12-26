@@ -1,6 +1,7 @@
 pub mod dates;
 pub mod qwen;
 pub mod reports;
+pub mod vuse;
 pub mod wire;
 pub use dates::parse_iso_utc;
 pub use wire::{

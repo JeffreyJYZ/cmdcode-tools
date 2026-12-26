@@ -73,6 +73,10 @@ pub fn default_for(binary: Binary) -> Config {
             statusline_template: "{plan} {month} {month_pct} · {local}".into(),
             ..Config::default()
         },
+        Binary::Vuse => Config {
+            statusline_template: "{plan} {month} {month_pct} · {local}".into(),
+            ..Config::default()
+        },
     }
 }
 
@@ -86,6 +90,7 @@ pub fn config_path(binary: Binary) -> PathBuf {
         Binary::Arkuse => "arkuse/config.json",
         Binary::Oduse => "oduse/config.json",
         Binary::Quse => "quse/config.json",
+        Binary::Vuse => "vuse/config.json",
     };
     std::env::var("XDG_CONFIG_HOME")
         .map(|d| PathBuf::from(d).join(rel))

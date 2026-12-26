@@ -11,10 +11,12 @@ import {
 	OD_PLANS,
 	POLL_CHOICES,
 	QWEN_PLANS,
+	VUSE_PLANS,
 	type CostMode,
 	type OcPlan,
 	type OdPlan,
 	type QwenPlan,
+	type VusePlan,
 } from "../constants/sidebar";
 import type { Prefs } from "./prefs";
 
@@ -101,6 +103,18 @@ export function settingRows(
 			},
 			describe: () =>
 				"The Token Plan tier whose monthly credit quota the Qwen section divides by. Only the month is metered — the plan has no 5-hour or weekly window.",
+		},
+		{
+			title: "Vercel plan",
+			values: () => [...VUSE_PLANS],
+			value: () => prefs().vusePlan,
+			set: (label) => {
+				if ((VUSE_PLANS as readonly string[]).includes(label)) {
+					save({ vusePlan: label as VusePlan });
+				}
+			},
+			describe: () =>
+				"The Vercel Token Pass tier: token-pass has a 5-hour window, token-pass-plus has none.",
 		},
 		{
 			title: "Refresh",

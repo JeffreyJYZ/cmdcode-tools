@@ -51,6 +51,10 @@ export const QWEN_PLANS = ["lite", "essential", "standard", "pro"] as const;
 export type QwenPlan = (typeof QWEN_PLANS)[number];
 export const QWEN_PLAN_DEFAULT: QwenPlan = "essential";
 
+export const VUSE_PLANS = ["token-pass", "token-pass-plus"] as const;
+export type VusePlan = (typeof VUSE_PLANS)[number];
+export const VUSE_PLAN_DEFAULT: VusePlan = "token-pass";
+
 /** Go's documented per-model window shares of the monthly allowance. */
 export const GO_WINDOW_SHARE = {
 	fiveHour: 0.2,
@@ -95,6 +99,7 @@ export const PREF_DEFAULTS: Prefs = {
 	od: true,
 	odPlan: OD_PLAN_DEFAULT,
 	qwenPlan: QWEN_PLAN_DEFAULT,
+	vusePlan: VUSE_PLAN_DEFAULT,
 	pollMs: POLL_DEFAULT_MS,
 	cost: COST_MODE_DEFAULT,
 	costMs: COST_REFRESH_DEFAULT_MS,

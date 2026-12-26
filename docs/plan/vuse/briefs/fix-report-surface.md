@@ -1,0 +1,19 @@
+# Brief: finish vuse report surfaces and Vercel wording
+
+Repo `/Users/jyz/dev/cmdcode-tools`, one tree, no worktree. Read `docs/plan/vuse/design.md`. Own only `cmduse/src/vuse/**` (and `cmduse/tests/frame_parity.rs` if a fixture needs updating). Do not edit core, docs, plugin, scripts. Do not commit or push.
+
+Live `vuse` now has the Vercel meter, statusline and plans/models working, but these defects remain:
+
+1. Reports still emit quse shapes:
+   - `vuse model --json`, `daily --json`, `session --json`, `hourly --json` emit `usdUpperBound` and omit `reasoning`. Design requires each Totals inner JSON to be `{requests, tokensIn, tokensOut, reasoning, cacheRead, cacheWrite, costUsd, listCostUsd}` where `costUsd` is estimated Token Pass allowance dollars and `listCostUsd` is list price. Fix totals/JSON emitters and tests.
+   - Table money columns and footnotes still use quse upper-bound language/`≤$`; use Vercel local-estimate wording per design. Remove `MONEY_FOOTNOTE` Qwen text.
+   - CSV headers currently end `usd_upper_bound`; design requires `...reasoning,cache_read,cache_write,cost_usd,list_cost_usd`. Fix daily/hourly/model/session CSV headers and all tests.
+2. Non-featured models leak into local attribution. Live `vuse model` shows `reflection/beam` and `reflection/beam-free`, and `vuse daily` shows Oct/Nov rows. The local opencode/pi/dsh loading path used by reports must filter every row/model to `core::vuse::is_featured(model)` and provider `vercel`; non-featured/free rows must disappear from dashboard, model, daily, hourly, session, JSON and CSV. Also confirm `vuse -1 --json`/`statusline --json` still show only featured local models and correct totals.
+3. Plain dashboard wording: current output `9.5% of 5 credits used (0) · $0.48 of $5.00 used · resets in 30d 3h · server` has stray `(0)` and credits wording. Print USD allowance wording per design (used/remaining), e.g. `9.5% of $5.00 allowance used ($0.48) · resets ...`; keep 5h window row and footnotes. Ensure no `credits` unit language for Token Pass.
+4. Help text: current `vuse --help` says `vercel-token-pass CLI`, `Token Plan usage`, `Local credits by model`, `plans ... tiers, credits, prices`. Replace with accurate Vercel Token Pass wording: no external CLI exists (reads opencode.db/pi/dsh and GET ai-gateway.vercel.sh/v1/credits with the Token Pass key), money is USD allowance, plans are tiers and featured model rates/multipliers.
+5. Remove Qwen remnants: `rg -l -i 'qwen|qwencloud|creditsPerUsd|usdUpperBound|400 credits' cmduse/src/vuse` should be empty (except maybe a historical note if truly needed; no test assertions or live output with Qwen/upper bound wording). Grep all live outputs for `Qwen|credits` and fix.
+6. Tests must assert the Vercel contract (no weakened tests). Run foreground only, no background shells, no sleep, no python/sed/grep/find:
+   `cargo test -p cmd-usage vuse`, `cargo test -p cmd-usage cli_tests`, `cargo test -p cmd-usage mcp_tests`, `cargo test -p cmd-usage --test frame_parity`, `cargo fmt --all -- --check`, `cargo check -p cmd-usage --bins`, `cargo clippy --all-targets -- -D warnings`.
+   Note: the full clippy gate currently fails in `cmduse/src/vuse` with unused imports (`cmduse_core::vuse`, `Window`), redundant field names, unused variables (`m`, `tier`), unnecessary `mut`, dead quse constants/functions (`PEAK_START_HOUR`, `PEAK_END_HOUR`, `PEAK_OFFSET_MS`, `HOUR_MS`, `is_peak`), and a large enum-variant size lint; clean all of them as part of removing Qwen leftovers.
+   Then live GET-only smoke against real local DB and paste key actual outputs:
+   `./target/debug/vuse -1 --json`, `statusline --json`, `-1`, `plans`, `plans --json`, `models --json`, `model`, `model --json`, `daily --json`, `daily --csv`, `session --json`, `hourly --json`, `--help`. Show that model/daily/session contain only featured models, `costUsd`/`listCostUsd` keys, CSV new headers, and no Qwen/credits wording.

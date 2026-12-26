@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-const BINS = ["cmduse", "ocuse", "arkuse", "oduse", "quse"] as const;
+const BINS = ["cmduse", "ocuse", "arkuse", "oduse", "quse", "vuse"] as const;
 type Bin = (typeof BINS)[number];
 
 interface Allow {
@@ -40,18 +40,18 @@ const ALLOW: Allow[] = [
 	},
 	{
 		flag: "--gated",
-		binaries: ["cmduse", "ocuse", "arkuse", "quse"],
-		reason: "OpenDesign prices models per plan but never restricts which ones a plan may call, so a gate filter there would invent a restriction the source does not have (the parser rejects it for oduse). quse accepts it as a documented no-op for the same reason: a Token Plan meters credits, it does not gate models.",
+		binaries: ["cmduse", "ocuse", "arkuse", "quse", "vuse"],
+		reason: "OpenDesign prices models per plan but never restricts which ones a plan may call, so a gate filter there would invent a restriction the source does not have (the parser rejects it for oduse). quse and vuse accept it as a documented no-op for the same reason: a Token Plan meters credits, it does not gate models.",
 	},
 	{
 		flag: "--db",
-		binaries: ["ocuse", "arkuse", "oduse", "quse"],
-		reason: "Only those four point a local store at the tool (opencode.db / the app's sqlite). cmduse's local source is ~/.commandcode/projects, so a --db path has nothing to select.",
+		binaries: ["ocuse", "arkuse", "oduse", "quse", "vuse"],
+		reason: "Only those five point a local store at the tool (opencode.db / the app's sqlite). cmduse's local source is ~/.commandcode/projects, so a --db path has nothing to select.",
 	},
 	{
 		flag: "--no-api",
-		binaries: ["ocuse", "arkuse", "oduse", "quse"],
-		reason: "Each skips its own remote meter (Go usage endpoint / arkcli control plane / the Vela CLI and console snapshot / the qwencloud CLI). cmduse's equivalent skip is --local, and oduse's wallet is a separate route with its own --no-wallet.",
+		binaries: ["ocuse", "arkuse", "oduse", "quse", "vuse"],
+		reason: "Each skips its own remote meter (Go usage endpoint / arkcli control plane / the Vela CLI and console snapshot / the qwencloud CLI / the Vercel credits endpoint). cmduse's equivalent skip is --local, and oduse's wallet is a separate route with its own --no-wallet.",
 	},
 	{
 		flag: "--workspace",
@@ -70,8 +70,8 @@ const ALLOW: Allow[] = [
 	},
 	{
 		flag: "--plan",
-		binaries: ["ocuse", "arkuse", "oduse", "quse"],
-		reason: "Names which plan's limits to measure against for sources that cannot report it themselves (Go tier / ARK tier / OpenDesign tier / the Token Plan tier). cmduse's plan comes from its own account.",
+		binaries: ["ocuse", "arkuse", "oduse", "quse", "vuse"],
+		reason: "Names which plan's limits to measure against for sources that cannot report it themselves (Go tier / ARK tier / OpenDesign tier / the Token Plan tier / the Vercel Token Pass tier). cmduse's plan comes from its own account.",
 	},
 	{
 		flag: "--profile",
@@ -80,12 +80,12 @@ const ALLOW: Allow[] = [
 	},
 	{
 		flag: "--window",
-		binaries: ["ocuse", "arkuse", "oduse", "quse"],
+		binaries: ["ocuse", "arkuse", "oduse", "quse", "vuse"],
 		reason: "Local stores need their report cut (month / all / <n>d) chosen here; cmduse's account API hands its period back and its reports use --days/--since.",
 	},
 	{
 		flag: "--period-start",
-		binaries: ["ocuse", "arkuse", "oduse", "quse"],
+		binaries: ["ocuse", "arkuse", "oduse", "quse", "vuse"],
 		reason: "Pins a local store's billing period; cmduse gets its period from the account API, so there is nothing to pin.",
 	},
 	{
@@ -95,13 +95,13 @@ const ALLOW: Allow[] = [
 	},
 	{
 		flag: "--cache",
-		binaries: ["ocuse", "oduse", "quse"],
-		reason: "ocuse and oduse price turns from a model catalogue fetched live and held on disk, so --cache picks that file's TTL (0 disables it); quse accepts the same flag as a documented no-op, because its rates are baked in core/qwen.json and it has no fetched file to expire. cmduse's prices arrive with the account API's usage and arkuse's ark.json is baked AFP coefficients with no endpoint to refetch, so neither has anything to expire.",
+		binaries: ["ocuse", "oduse", "quse", "vuse"],
+		reason: "ocuse and oduse price turns from a model catalogue fetched live and held on disk, so --cache picks that file's TTL (0 disables it); quse and vuse accept the same flag as a documented no-op, because their rates are baked in core/qwen.json / core/vuse.json and neither has a fetched file to expire. cmduse's prices arrive with the account API's usage and arkuse's ark.json is baked AFP coefficients with no endpoint to refetch, so neither has anything to expire.",
 	},
 	{
 		flag: "--no-cache",
-		binaries: ["quse"],
-		reason: "Accepted beside --cache for the same reason: quse has no cache to turn off, and a user who reaches for the shorthand should not hit an unknown-arg error for a flag the family advertises.",
+		binaries: ["quse", "vuse"],
+		reason: "Accepted beside --cache for the same reason: quse and vuse have no cache to turn off, and a user who reaches for the shorthand should not hit an unknown-arg error for a flag the family advertises.",
 	},
 	{
 		flag: "--no-catalog",

@@ -18,6 +18,9 @@ import {
 	QWEN_PLAN_DEFAULT,
 	QWEN_PLANS,
 	type QwenPlan,
+	VUSE_PLAN_DEFAULT,
+	VUSE_PLANS,
+	type VusePlan,
 } from "../constants/sidebar";
 
 /** A plan id is only accepted verbatim; anything else asks for the default. */
@@ -54,6 +57,17 @@ export function qwenPlanFrom(value: unknown, source: string): QwenPlan | undefin
 	}
 	console.warn(
 		`[command-code] ignoring unknown Qwen plan ${JSON.stringify(value)} (${source}); using "${QWEN_PLAN_DEFAULT}"`,
+	);
+	return undefined;
+}
+
+export function vusePlanFrom(value: unknown, source: string): VusePlan | undefined {
+	if (value === undefined) return undefined;
+	if (typeof value === "string" && (VUSE_PLANS as readonly string[]).includes(value)) {
+		return value as VusePlan;
+	}
+	console.warn(
+		`[command-code] ignoring unknown Vercel plan ${JSON.stringify(value)} (${source}); using "${VUSE_PLAN_DEFAULT}"`,
 	);
 	return undefined;
 }
