@@ -1,6 +1,20 @@
 {
-	"generatedAt": "2026-12-19T18:53:56.044Z",
+	"generatedAt": "2026-12-26T06:14:10.943Z",
 	"github": [
+		{
+			"tag": "cmduse-v0.9.5",
+			"name": "cmduse-v0.9.5",
+			"publishedAt": "2026-12-26T06:08:55Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.9.5",
+			"notes": "## What's Changed\n* fix(vuse): correct help and MCP descriptions for Token Pass by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/67\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.9.4...cmduse-v0.9.5"
+		},
+		{
+			"tag": "cmduse-v0.9.4",
+			"name": "cmduse-v0.9.4",
+			"publishedAt": "2026-12-26T05:40:42Z",
+			"url": "https://github.com/JeffreyJYZ/cmdcode-tools/releases/tag/cmduse-v0.9.4",
+			"notes": "## What's Changed\n* feat: add vuse reader for Vercel Token Pass by @jyzbot in https://github.com/JeffreyJYZ/cmdcode-tools/pull/66\n\n\n**Full Changelog**: https://github.com/JeffreyJYZ/cmdcode-tools/compare/cmduse-v0.9.3...cmduse-v0.9.4"
+		},
 		{
 			"tag": "cmduse-v0.9.3",
 			"name": "cmduse-v0.9.3",
@@ -910,6 +924,12 @@
 			"url": "https://www.npmjs.com/package/@jeffreyjyz/opencode-command-code/v/0.5.45"
 		},
 		{
+			"package": "@jeffreyjyz/opencode-command-code",
+			"version": "0.5.46",
+			"date": "2026-12-26T05:36:07.895Z",
+			"url": "https://www.npmjs.com/package/@jeffreyjyz/opencode-command-code/v/0.5.46"
+		},
+		{
 			"package": "@jeffreyjyz/opencode-context",
 			"version": "0.1.0",
 			"date": "2026-10-04T06:05:56.479Z",
@@ -1019,6 +1039,18 @@
 		}
 	],
 	"crates": [
+		{
+			"crate": "cmd-usage",
+			"version": "0.9.5",
+			"date": "2026-12-26T06:00:10.565401Z",
+			"url": "https://crates.io/crates/cmd-usage/0.9.5"
+		},
+		{
+			"crate": "cmd-usage",
+			"version": "0.9.4",
+			"date": "2026-12-26T05:32:50.151956Z",
+			"url": "https://crates.io/crates/cmd-usage/0.9.4"
+		},
 		{
 			"crate": "cmd-usage",
 			"version": "0.9.3",
@@ -1558,6 +1590,12 @@
 			"version": "0.1.0",
 			"date": "2026-09-04T07:50:07.640696Z",
 			"url": "https://crates.io/crates/cmd-usage/0.1.0"
+		},
+		{
+			"crate": "cmduse-core",
+			"version": "2.8.0",
+			"date": "2026-12-26T05:29:48.666983Z",
+			"url": "https://crates.io/crates/cmduse-core/2.8.0"
 		},
 		{
 			"crate": "cmduse-core",
