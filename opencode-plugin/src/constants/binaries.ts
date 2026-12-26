@@ -46,3 +46,10 @@ export const QUSE_BIN_CANDIDATES: readonly string[] = [
 	"/opt/homebrew/bin/quse",
 	"/usr/local/bin/quse",
 ];
+
+/** Fallback lookup paths for vuse (VUSE_BIN wins when set). */
+export const VUSE_BIN_CANDIDATES: readonly string[] = [
+	"vuse",
+	"/opt/homebrew/bin/vuse",
+	"/usr/local/bin/vuse",
+];

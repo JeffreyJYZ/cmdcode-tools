@@ -36,9 +36,19 @@ import {
 	PREF_DEFAULTS,
 	QWEN_PLAN_DEFAULT,
 	type QwenPlan,
+	VUSE_PLAN_DEFAULT,
+	type VusePlan,
 } from "../constants/sidebar";
 import { PREFS_CACHE_MS } from "../constants/timing";
-import { boolFrom, costFrom, numberFrom, odPlanFrom, planFrom, qwenPlanFrom } from "./prefs-values";
+import {
+	boolFrom,
+	costFrom,
+	numberFrom,
+	odPlanFrom,
+	planFrom,
+	qwenPlanFrom,
+	vusePlanFrom,
+} from "./prefs-values";
 
 export interface Prefs {
 	colors: boolean;
@@ -51,6 +61,8 @@ export interface Prefs {
 	/** Qwen Cloud Token Plan tier its quota is read against (a setting, like the
 	 *  other two: the CLI's `specCode` only answers when the API did). */
 	qwenPlan: QwenPlan;
+	/** Vercel Token Pass tier: token-pass or token-pass-plus. */
+	vusePlan: VusePlan;
 	/** Sidebar poll cadence in ms; one of `POLL_CHOICES`. */
 	pollMs: number;
 	/**
@@ -80,6 +92,7 @@ export function parsePrefs(raw: unknown): Prefs {
 				od?: unknown;
 				odPlan?: unknown;
 				qwenPlan?: unknown;
+				vusePlan?: unknown;
 				pollMs?: unknown;
 				cost?: unknown;
 				costMs?: unknown;
@@ -91,6 +104,7 @@ export function parsePrefs(raw: unknown): Prefs {
 		od: boolFrom(obj?.od, PREF_DEFAULTS.od, "od"),
 		odPlan: odPlanFrom(obj?.odPlan, "file") ?? OD_PLAN_DEFAULT,
 		qwenPlan: qwenPlanFrom(obj?.qwenPlan, "file") ?? QWEN_PLAN_DEFAULT,
+		vusePlan: vusePlanFrom(obj?.vusePlan, "file") ?? VUSE_PLAN_DEFAULT,
 		pollMs: numberFrom(obj?.pollMs, POLL_CHOICES, POLL_DEFAULT_MS, "pollMs"),
 		cost: costFrom(obj?.cost),
 		costMs: numberFrom(obj?.costMs, COST_REFRESH_CHOICES, COST_REFRESH_DEFAULT_MS, "costMs"),
@@ -146,6 +160,8 @@ export function loadPrefs(env: NodeJS.ProcessEnv = process.env, now = Date.now()
 	if (envOdPlan !== undefined) prefs = { ...prefs, odPlan: envOdPlan };
 	const envQwenPlan = qwenPlanFrom(env.CMD_QWEN_PLAN, "CMD_QWEN_PLAN");
 	if (envQwenPlan !== undefined) prefs = { ...prefs, qwenPlan: envQwenPlan };
+	const envVusePlan = vusePlanFrom(env.CMD_VUSE_PLAN, "CMD_VUSE_PLAN");
+	if (envVusePlan !== undefined) prefs = { ...prefs, vusePlan: envVusePlan };
 	cached = { at: now, prefs };
 	return prefs;
 }

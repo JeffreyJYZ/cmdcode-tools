@@ -6,7 +6,16 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { type RunOptions, runArkuse, runCmduse, runMpc, runOcuse, runOduse, runQuse } from "../cli";
+import {
+	type RunOptions,
+	runArkuse,
+	runCmduse,
+	runMpc,
+	runOcuse,
+	runOduse,
+	runQuse,
+	runVuse,
+} from "../cli";
 import { SPAWN_OPTIONS } from "../constants/cli";
 import { CACHE_DIR, ccCatalogFile } from "../constants/paths";
 import {
@@ -16,6 +25,8 @@ import {
 	type OdPlan,
 	QWEN_PLAN_DEFAULT,
 	type QwenPlan,
+	VUSE_PLAN_DEFAULT,
+	type VusePlan,
 } from "../constants/sidebar";
 import {
 	ARK_SNAPSHOT_TTL_MS,
@@ -26,6 +37,7 @@ import {
 import { type ArkUsage, parseArkJson } from "./ark";
 import { type OdUsage, parseOdJson } from "./od";
 import { parseQwenJson, type QwenUsage } from "./qwen";
+import { parseVuseJson, type VuseUsage } from "./vuse";
 import {
 	actionableAccountError,
 	type CmdModels,
@@ -386,4 +398,12 @@ export function qwenArgs(plan: QwenPlan): string[] {
  */
 export async function loadQwen(plan: QwenPlan = QWEN_PLAN_DEFAULT): Promise<QwenUsage> {
 	return parseQwenJson(await runQuse(qwenArgs(plan), SIDEBAR_OPTS));
+}
+
+export function vuseArgs(plan: VusePlan): string[] {
+	return ["-1", "--json", "--plan", plan];
+}
+
+export async function loadVuse(plan: VusePlan = VUSE_PLAN_DEFAULT): Promise<VuseUsage> {
+	return parseVuseJson(await runVuse(vuseArgs(plan), SIDEBAR_OPTS));
 }

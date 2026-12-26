@@ -10,6 +10,7 @@ pub enum Binary {
     Arkuse,
     Oduse,
     Quse,
+    Vuse,
 }
 
 impl Binary {
@@ -21,6 +22,7 @@ impl Binary {
             Binary::Arkuse => "arkuse",
             Binary::Oduse => "oduse",
             Binary::Quse => "quse",
+            Binary::Vuse => "vuse",
         }
     }
 }
@@ -183,6 +185,7 @@ pub(crate) fn parse_args_from(
                     Binary::Arkuse => crate::arkuse::render::set_verbose(true),
                     Binary::Oduse => crate::oduse::render::set_verbose(true),
                     Binary::Quse => crate::quse::render::set_verbose(true),
+                    Binary::Vuse => crate::vuse::render::set_verbose(true),
                 }
             }
             Long("tz") => {
@@ -271,7 +274,7 @@ pub(crate) fn parse_args_from(
             Long("db") => {
                 if !matches!(
                     binary,
-                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse | Binary::Vuse
                 ) {
                     return Err(unknown_long("db"));
                 }
@@ -280,7 +283,7 @@ pub(crate) fn parse_args_from(
             Long("plan") => {
                 if !matches!(
                     binary,
-                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse | Binary::Vuse
                 ) {
                     return Err(unknown_long("plan"));
                 }
@@ -295,7 +298,7 @@ pub(crate) fn parse_args_from(
             Long("no-api") => {
                 if !matches!(
                     binary,
-                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse | Binary::Vuse
                 ) {
                     return Err(unknown_long("no-api"));
                 }
@@ -312,7 +315,7 @@ pub(crate) fn parse_args_from(
             Long("window") => {
                 if !matches!(
                     binary,
-                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse | Binary::Vuse
                 ) {
                     return Err(unknown_long("window"));
                 }
@@ -324,7 +327,7 @@ pub(crate) fn parse_args_from(
             Long("period-start") => {
                 if !matches!(
                     binary,
-                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse
+                    Binary::Ocuse | Binary::Arkuse | Binary::Oduse | Binary::Quse | Binary::Vuse
                 ) {
                     return Err(unknown_long("period-start"));
                 }
@@ -697,5 +700,6 @@ pub fn usage_text(binary: Binary) -> &'static str {
         Binary::Arkuse => ARKUSE_HELP,
         Binary::Oduse => crate::oduse::help::ODUSE_HELP,
         Binary::Quse => crate::quse::help::QUSE_HELP,
+        Binary::Vuse => crate::vuse::help::VUSE_HELP,
     }
 }

@@ -30,7 +30,7 @@ impl Window {
         self.remaining_credits * CREDIT_TO_USD
     }
     pub fn left_pct(&self) -> Option<f64> {
-        (self.limit_credits > 0.0).then(|| self.remaining_credits / self.limit_credits * 100.0)
+        (self.limit_credits > 0.0).then_some(self.remaining_credits / self.limit_credits * 100.0)
     }
     /// The server's own used share: the figure the console prints, so a reader
     /// never has to subtract.

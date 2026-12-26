@@ -1,0 +1,27 @@
+{
+	"extractedAt": "2026-12-26",
+	"source": "Token Pass plans and list prices from the Vercel AI Gateway docs (Token Pass section) as captured 2026-12-26; model multipliers and plan windows from the same documented table. Cache-write price is unpublished and priced at the input rate. Reasoning bills at the output rate.",
+	"currency": "USD",
+	"notes": [
+		"Two tiers: token-pass ($5/mo, 5-hour window = 20% of monthly grant) and token-pass-plus ($20/mo, no window).",
+		"Allowance consumed by a request = list price cost / model multiplier. Equivalent full-month list-price coverage = plan price * multiplier.",
+		"Cache write price is unpublished; cache-write tokens are priced at the input rate.",
+		"Reasoning tokens bill at the output rate and are tracked separately in reports.",
+		"Server `granted` is the current period allowance in plan dollars (may be prorated); `remaining` is what is left. Server `window.limit` is 20% of the monthly grant on Token Pass."
+	],
+	"plans": [
+		{ "id": "token-pass", "name": "Token Pass", "priceUsd": 5.0, "grantedUsd": 5.0, "fiveHourFraction": 0.2 },
+		{ "id": "token-pass-plus", "name": "Token Pass Plus", "priceUsd": 20.0, "grantedUsd": 20.0, "fiveHourFraction": null }
+	],
+	"models": [
+		{ "id": "moonshotai/kimi-k3", "name": "Kimi K3", "inputUSDPerM": 3.0, "cacheReadUSDPerM": 0.3, "outputUSDPerM": 15.0, "multiplierTokenPass": 5.0, "multiplierTokenPassPlus": 2.5 },
+		{ "id": "moonshotai/kimi-k3.1-pro", "name": "Kimi K3.1 Pro", "inputUSDPerM": 2.0, "cacheReadUSDPerM": 0.2, "outputUSDPerM": 10.0, "multiplierTokenPass": 5.0, "multiplierTokenPassPlus": 2.5 },
+		{ "id": "zai/glm-5.3", "name": "GLM 5.3", "inputUSDPerM": 1.4, "cacheReadUSDPerM": 0.26, "outputUSDPerM": 4.4, "multiplierTokenPass": 20.0, "multiplierTokenPassPlus": 10.0 },
+		{ "id": "zai/glm-5.3-flash", "name": "GLM 5.3 Flash", "inputUSDPerM": 0.15, "cacheReadUSDPerM": 0.03, "outputUSDPerM": 0.5, "multiplierTokenPass": 5.0, "multiplierTokenPassPlus": 2.5 },
+		{ "id": "zai/glm-5.4", "name": "GLM 5.4", "inputUSDPerM": 1.2, "cacheReadUSDPerM": 0.22, "outputUSDPerM": 4.0, "multiplierTokenPass": 15.0, "multiplierTokenPassPlus": 7.5 },
+		{ "id": "deepseek/deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash", "inputUSDPerM": 0.15, "cacheReadUSDPerM": 0.003, "outputUSDPerM": 0.6, "multiplierTokenPass": 10.0, "multiplierTokenPassPlus": 5.0 },
+		{ "id": "deepseek/deepseek-v4.1-flash-1017", "name": "DeepSeek V4.1 Flash 1017", "inputUSDPerM": 0.15, "cacheReadUSDPerM": 0.003, "outputUSDPerM": 0.6, "multiplierTokenPass": 10.0, "multiplierTokenPassPlus": 5.0 },
+		{ "id": "deepseek/deepseek-v4.1-flash-1214", "name": "DeepSeek V4.1 Flash 1214", "inputUSDPerM": 0.15, "cacheReadUSDPerM": 0.003, "outputUSDPerM": 0.6, "multiplierTokenPass": 10.0, "multiplierTokenPassPlus": 5.0 },
+		{ "id": "amazon/ergo-1.0", "name": "Amazon Ergo 1.0", "inputUSDPerM": 1.0, "cacheReadUSDPerM": 0.03, "outputUSDPerM": 3.0, "multiplierTokenPass": 5.0, "multiplierTokenPassPlus": 2.5 }
+	]
+}

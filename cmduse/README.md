@@ -463,3 +463,58 @@ Config lives at `~/.config/quse/config.json` with cmduse's keys (`interval_secs`
 - [Source (GitHub)](https://github.com/JeffreyJYZ/cmdcode-tools/tree/main/cmduse)
 - [crates.io: cmd-usage](https://crates.io/crates/cmd-usage)
 - [MIT license](LICENSE-MIT)
+
+### vuse — Vercel Token Pass (same crate, sixth binary)
+
+The same crate ships `vuse`, which tracks a **Vercel Token Pass** at the same command/flag parity as `cmduse`, `ocuse`, `arkuse`, `oduse` and `quse` — every subcommand, `--json`/`--csv`, the same watch frame, config keys, update check, cap notification and MCP server.
+
+```sh
+vuse                        # watch: live frame (Token Pass meter, model block)
+vuse -1                     # one-shot dashboard
+vuse -1 --verbose           # full legacy layout
+vuse -1 --json              # one-shot, machine-readable
+vuse daily [--days N] [--json|--csv] [--tz ±HH:MM]
+vuse hourly [--hours N] [--json|--csv] [--tz ±HH:MM]
+vuse model [id] [--days N | --since ISO] [--json|--csv]
+vuse session [--since ISO] [--json|--csv]
+vuse models [--gated] [--json]   # the Token Pass featured model set
+vuse plans [--json]              # both tiers and their published rates
+vuse statusline [--json]
+vuse mcp                     # MCP stdio server (usage/plans/models/daily/hourly/session/model)
+```
+
+Two tiers exist. **Token Pass** is $5 per month with a $5 monthly grant and a 5-hour window at 20% of the monthly grant. **Token Pass Plus** is $20 per month with a $20 monthly grant and no 5-hour window. The server `granted` value is the current period allowance in plan dollars (it may be prorated) and `remaining` is what is left. The 5-hour window is a block that starts on the first request.
+
+Vercel Token Pass usage comes from `GET https://ai-gateway.vercel.sh/v1/credits` with a Token Pass-scoped key. `GET /v1/report` is unavailable on Token Pass keys (403), so vuse does not use it. `GET /v1/models` and `GET /v1/models/{creator}/{model}/endpoints` are public catalogue and provider endpoints; the Token Pass prices below come from the documented list-price table, not from `/v1/models` (DeepSeek differs there). No network fetch of the catalogue is required.
+
+Credential rule (hard safety): only the Token Pass-scoped key may ever be used. Resolution order:
+
+1. Env `VERCEL_TOKEN_PASS_API_KEY` if set and non-empty. No other env var is a credential source. Never read `AI_GATEWAY_API_KEY`, `VERCEL_AI_GATEWAY_API_KEY`, `VERCEL_OIDC_TOKEN`, or gateway-named vars.
+2. `opencode.db` table `credential`: query read-only for `integration_id = 'vercel' AND active = 1 AND lower(label) LIKE '%token pass%'`, ordered by `time_updated DESC`, limit 1. Parse the `value` JSON object and take its `key` field. The active row labelled `Token Pass` is used. The inactive row labelled `Vercel AI Gateway` is the gateway key and must be ignored even if it ever becomes active without the Token Pass label.
+3. If neither exists, return a clear error: no Token Pass credential found; refusing to use an AI Gateway key. Never fall back to another vercel credential row.
+
+DB path uses the shared opencode path (`$OPENCODE_DB` or `~/.local/share/opencode/opencode.db`, same as `ocuse::db`).
+
+Local attribution: `opencode.db` assistant rows with provider `vercel`, plus `pi` and `dsh` session logs filtered to provider `vercel`, priced with the documented Token Pass list prices and the selected plan's multiplier. Models outside the featured set (for example `reflection/beam-free`) are excluded. Cache write tokens are priced at the input rate. Reasoning tokens are billed at the output rate and counted with output for price but tracked separately in reports. Reports sort by estimated allowance spend descending, name as tiebreak. The local figure is an estimate; the server meter wins.
+
+Published flat Token Pass list prices (USD per 1M tokens):
+
+| Model id | Name | Input | Cached input | Output | Multiplier Token Pass | Multiplier Plus |
+| --- | --- | --- | --- | --- | --- | --- |
+| `moonshotai/kimi-k3` | Kimi K3 | 3.00 | 0.30 | 15.00 | 5 | 2.5 |
+| `moonshotai/kimi-k3.1-pro` | Kimi K3.1 Pro | 2.00 | 0.20 | 10.00 | 5 | 2.5 |
+| `zai/glm-5.3` | GLM 5.3 | 1.40 | 0.26 | 4.40 | 20 | 10 |
+| `zai/glm-5.3-flash` | GLM 5.3 Flash | 0.15 | 0.03 | 0.50 | 5 | 2.5 |
+| `zai/glm-5.4` | GLM 5.4 | 1.20 | 0.22 | 4.00 | 15 | 7.5 |
+| `deepseek/deepseek-v4.1-flash` | DeepSeek V4.1 Flash | 0.15 | 0.003 | 0.60 | 10 | 5 |
+| `deepseek/deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash 1017 | 0.15 | 0.003 | 0.60 | 10 | 5 |
+| `deepseek/deepseek-v4.1-flash-1214` | DeepSeek V4.1 Flash 1214 | 0.15 | 0.003 | 0.60 | 10 | 5 |
+| `amazon/ergo-1.0` | Amazon Ergo 1.0 | 1.00 | 0.03 | 3.00 | 5 | 2.5 |
+
+Equivalent full-month list-price coverage = plan price times multiplier (for example Token Pass GLM 5.3 $100, DeepSeek $50, GLM 5.4 $75, Kimi/Ergo/GLM Flash $25; Plus $200/$100/$150/$50).
+
+`vuse -1 --json` carries the shared report envelope keys plus `source: "vercel-token-pass"`, `plan`, `planName`, `planCost`, `periodStart`/`periodStartAt`/`periodEnd`/`periodEndAt`, `meter` (null when no server reading), `meterError`, `meterSource`, `summary`, `models`, `providers` and `sources`. `statusline --json` carries the shared key set (`fiveHourSpent`/`fiveHourCap`, `weeklySpent`/`weeklyCap`, `monthSpent`/`monthCap`, plus `plan`, `source`, `period`, `periodEnd` and `model`), with the 5-hour window populated on Token Pass and null on Plus, and the weekly keys always null. `vuse plans --json` and `vuse models --json` follow the quse catalogue object shape. Reports `daily`/`hourly`/`model`/`session` use the shared `REPORT_*_KEYS` envelopes with `source: "vercel-token-pass"` and inner totals `{requests, tokensIn, tokensOut, reasoning, cacheRead, cacheWrite, costUsd, listCostUsd}`. MCP exposes the same seven tools as the other readers: `usage`, `plans`, `models`, `daily`, `hourly`, `session`, `model`.
+
+Config lives at `~/.config/vuse/config.json` with the same keys as cmduse's (`interval_secs`, `bar_width`, `burst_enabled`, `burst_samples`, `notify_on_cap`, `statusline_template`, `statusline_colors`, `statusline_ascii`, `check_updates`, `dismissed_update`). The live frame refreshes every 5s. `--plan token-pass|token-pass-plus` overrides the tier; `--db <path>` points the local store; `--no-api` skips `/v1/credits`; `--window month|all|<n>d` sets the local report window; `--period-start YYYY-MM-DD` pins the period start; `--infer-anniversary` is refused (the server publishes the reset); `--profile` is refused; `--gated` is accepted as a no-op; `--cache`/`--no-cache` are accepted and only affect store scan memoisation (rates are baked). Shared flags (`-1`/`--once`, `--json`, `--csv`, `--plain`, `--tz`, `--days`, `--hours`, `--since`, `--rows`, `--width`, `--interval`, `--bar-width`, `--bursts`, `--verbose`, `--dismiss-update`, `config set`, `mcp`, `statusline`, `notify`, `daily`, `hourly`, `model`, `session`, `plans`, `models`) work as on the other readers.
+
+The frame carries a monthly Token Pass allowance meter and, on Token Pass, a 5-hour window meter (idle prints a stated reason or `—`, never `0%`). There is no weekly row. The summary labels local attribution as a local estimate; the meter source note is included. Footnotes carry the monthly reset in UTC, the 5-hour reset in UTC, the local estimate note, and the separate AI Gateway balance when present. An error line appears only when there is something the reader can act on.

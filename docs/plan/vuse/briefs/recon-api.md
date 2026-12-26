@@ -1,0 +1,23 @@
+# Recon brief: Vercel Token Pass endpoints and usage contract
+
+Repo: `/Users/jyz/dev/cmdcode-tools` (one tree, no worktree). Write only the report file `docs/plan/vuse/recon-api.md`; do not edit repo source.
+
+Hard safety rule: ONLY use the Token Pass API key. Never use the AI Gateway key with real money. The Token Pass key lives in `~/.local/share/opencode/opencode.db` table `credential`, row `integration_id = 'vercel'`, `active = 1` (label `Token Pass`); its value is JSON with a `key` field. An inactive row labelled `Vercel AI Gateway` is the gateway key: never read or use it. Never use env keys such as `AI_GATEWAY_API_KEY`, never call chat/completions, embeddings, images, or any endpoint that spends credit. Only GET read-only endpoints. Never print, log or write the key itself.
+
+Find and document the API surface for a new `vuse` tool:
+
+1. Verify and document `GET https://ai-gateway.vercel.sh/v1/credits` with the Token Pass key: exact JSON shape, every field and meaning, string vs number, values for our account (`balance`, `total_used`, `token_pass.granted`, `remaining`, `resets_at`, `window.limit`, `used`, `started_at`, `resets_at`). Note whether window can be null or fields can be null, and what happens before first request (read docs; do not spend a request). Cite official docs URLs.
+2. Probe `GET https://ai-gateway.vercel.sh/v1/models` (public) and `?include_availability` with the Token Pass key. List the fields on featured Token Pass models and on the response. Note pricing shape for featured models and whether it matches the Token Pass list-price table in the docs.
+3. Probe `GET https://ai-gateway.vercel.sh/v1/models/{creator}/{model}/endpoints` for featured models, especially any `token-pass` provider entry and its pricing, plus the general shape.
+4. Confirm `GET /v1/report` behavior with the Token Pass key (expected 403 because Token Pass scoped). Check whether any other read-only endpoint returns per-request history/generations usable with the Token Pass key (for example `/v1/generation` docs). Check Vercel's own REST API endpoints: search the cached OpenAPI spec at `~/Library/Application Support/com.vercel.cli/openapi-spec.json` and the installed CLI package at `~/.bun/install/global/node_modules/vercel/` for token-pass, tokenPass, AI Gateway usage, credits, or billing endpoints. Also try `vercel usage --json` and `vercel ai-gateway budgets list --format json` read-only with the logged-in CLI if useful to see whether the dashboard Token Pass tab uses a different endpoint; do not spend money and do not use the gateway key. Report what exists and what does not.
+5. Local attribution source: query `~/.local/share/opencode/opencode.db` for assistant rows where provider is `vercel`. Report row count, model ids, token fields present (`input`, `output`, `cache.read`, `cache.write`, `reasoning`?), recorded cost, credentialID, time range. Filter featured model ids only and compute Token Pass allowance consumption with the documented list prices and multipliers for both tiers (Token Pass $5 and Token Pass Plus $20) and compare to server `window.used` and monthly `granted - remaining`. State the formula and the delta. Also check whether `pi` or `dsh` stores (`~/.pi`, `~/.local/share/dsh`, see `cmduse/src/stores.rs`) have any `vercel` provider rows.
+6. Plan/tier detection: from docs, determine how to distinguish Token Pass vs Token Pass Plus from the credits response (`granted`, `window` null or present) including proration and inactive window cases. Record the documented rules.
+7. Credential safety: document how to resolve only the Token Pass credential: preferred source is the active `vercel` credential row labelled `Token Pass` in opencode.db. Check whether `vercel ai-gateway api-keys list --format json` reports `metadata.tokenPass` and `partialKey` (last characters) and whether that can verify a key is Token Pass scoped. Explain a safe fallback and env var naming that cannot accidentally read the gateway key. Do not print the actual key or partial secrets in the report; list key id/name/label only.
+
+Deliverable: a precise report at `docs/plan/vuse/recon-api.md` with endpoints, exact field tables, sample JSON (no keys), documented formula, local-vs-server evidence, and recommended key resolution and fallback behavior.
+
+Gate: none. Do not commit, push, tag or publish.
+
+Rules: `rg`/`fd` with explicit paths, never `grep`, `find` or `sed`. Never use `agent-desktop`, never move the cursor or synthesize input on the user's screen. One tree, no worktree.
+
+DO NOT WASTE TURNS: do as much as possible in one turn/response, batch every independent call, chain dependent steps, never yield between them.

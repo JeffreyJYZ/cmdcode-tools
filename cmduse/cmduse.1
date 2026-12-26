@@ -1803,3 +1803,6 @@ this crate's OpenDesign twin, documented above under
 .BR quse ,
 this crate's Qwen Cloud Token Plan twin, documented above under
 .BR QUSE .
+
+.SH VUSE
+vuse tracks a Vercel Token Pass with the same command and flag parity as cmduse, ocuse, arkuse, oduse and quse. Tiers: Token Pass ($5/month, $5 grant, 5-hour window at 20%) and Token Pass Plus ($20/month, $20 grant, no 5-hour window). Usage comes from GET https://ai-gateway.vercel.sh/v1/credits with a Token Pass-scoped key resolved from VERCEL_TOKEN_PASS_API_KEY or the active vercel credential labelled Token Pass in opencode.db. Never uses AI_GATEWAY_API_KEY or the Vercel AI Gateway credential. /v1/report is unavailable on Token Pass keys. Local attribution prices opencode.db provider vercel rows (plus pi and dsh logs on provider vercel) with the documented Token Pass list prices and the selected plan multiplier; cache write priced at input rate, reasoning at output rate. Config at ~/.config/vuse/config.json. Shared flags, reports, statusline and MCP tools match the other readers.

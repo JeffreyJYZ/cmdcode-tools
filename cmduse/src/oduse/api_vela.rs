@@ -108,7 +108,7 @@ impl Window {
         Some(format!("{:02}:{:02}Z", sec / 3600, (sec % 3600) / 60))
     }
     pub fn left_pct(&self) -> Option<f64> {
-        (self.limit_credits > 0.0).then(|| self.remaining_credits / self.limit_credits * 100.0)
+        (self.limit_credits > 0.0).then_some(self.remaining_credits / self.limit_credits * 100.0)
     }
     /// The server's own used figure, so a consumer never has to subtract.
     pub fn used_pct(&self) -> Option<f64> {

@@ -18,9 +18,11 @@ mod paths;
 // Qwen Cloud Token Plan half (the `quse` bin): the plan's monthly meter through
 // the `qwencloud` CLI plus local token attribution, against core/qwen.json.
 pub mod quse;
+// Vercel Token Pass half (`vuse` bin): HTTP credits meter + local attribution.
 mod render;
 mod report_render;
 mod reports;
+pub mod vuse;
 // The one dashboard frame all five binaries draw through: a neutral model
 // (`Frame`) plus one renderer, so a layout or percentage rule is fixed once.
 pub mod frame;
