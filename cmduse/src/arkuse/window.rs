@@ -115,7 +115,7 @@ impl Report {
     pub fn afp_per_request(&self) -> Option<f64> {
         let account = self.account.as_ref()?;
         let requests = self.five_hour.requests;
-        (requests > 0).then(|| account.five_hour.used / requests as f64)
+        (requests > 0).then_some(account.five_hour.used / requests as f64)
     }
 
     /// Meter vs computed AFP over the 5-hour window, as a signed percentage of
@@ -134,7 +134,7 @@ impl Report {
     /// would consume over a day. `None` before the block has any use.
     pub fn burn_per_day(&self) -> Option<f64> {
         let account = self.account.as_ref()?;
-        (account.five_hour.used > 0.0).then(|| account.five_hour.used / 5.0 * 24.0)
+        (account.five_hour.used > 0.0).then_some(account.five_hour.used / 5.0 * 24.0)
     }
 
     /// The plan's own quota for a window: its monthly AFP times the catalogue's

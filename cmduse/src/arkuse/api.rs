@@ -206,12 +206,10 @@ impl Period {
         let used = self
             .used
             .unwrap_or_else(|| self.total * self.percent.unwrap_or(0.0) / 100.0);
-        let percent = self.percent.unwrap_or_else(|| {
-            if self.total > 0.0 {
-                used / self.total * 100.0
-            } else {
-                0.0
-            }
+        let percent = self.percent.unwrap_or(if self.total > 0.0 {
+            used / self.total * 100.0
+        } else {
+            0.0
         });
         (used, percent)
     }
