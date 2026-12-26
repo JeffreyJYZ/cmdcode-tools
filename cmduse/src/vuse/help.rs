@@ -1,7 +1,7 @@
 // `vuse --help`.
 //
 // The shared block is cmduse's, reproduced here for the parity check
-// (`scripts/check-parity.ts` compares long flags across all five binaries), so
+// (`scripts/check-parity.ts` compares long flags across all six binaries), so
 // every flag the other readers advertise appears in the same style. Extra flags
 // are vuse's own and are documented where they sit.
 //
@@ -47,13 +47,13 @@ Options:
       --db <path>       opencode store (default $OPENCODE_DB or
                         ~/.local/share/opencode/opencode.db); the pi and dsh
                         session logs are read beside it
-      --plan <id>       token plan tier: lite, essential (default), standard,
-                        pro — taken from the server's own specCode when it answers
-      --no-api          Skip the vercel-token-pass CLI and stay on the local attribution
+      --plan <id>       Token Pass tier: token-pass (default) or token-pass-plus;
+                        inferred from the server meter when omitted
+      --no-api          Skip GET /v1/credits and stay on the local attribution
       --cache <dur>     store-scan cache TTL: 0 (off), 30s, 15m, 6h (default), 1d
       --no-cache        Rescan the stores on every frame (same as --cache 0)
-      --window <w>      report window: month (default, the subscription
-                        anniversary), all, or <n>d
+      --window <w>      report window: month (default, the billing reset when
+                        the server answers), all, or <n>d
       --period-start <date>  pin the period start (YYYY-MM-DD)
       --rows <n>        table rows to print (0 = all)
       --verbose         full dashboard: window rows, gauges, pace, figures
@@ -68,8 +68,9 @@ Config: ~/.config/vuse/config.json
     \"statusline_colors\": true, \"statusline_ascii\": false,
     \"check_updates\": true, \"dismissed_update\": null }
 
-A Vercel Token Pass Token Plan has one window only: the monthly quota, anchored on the
-subscription anniversary (the weekly quota was removed 2026-09-22). The meter is
-the server's own percentage, read through `vercel-token-pass subscription tokenplan
-status`; local tokens from opencode and the pi/dsh logs are attribution, priced
-from the published rates in core/vuse.json. --no-api keeps every figure local.";
+Vercel Token Pass has a monthly allowance that resets at the server's billing reset,
+plus a fixed 5-hour window on Token Pass (20% of the monthly grant; Token Pass Plus has
+no 5-hour window). The meter is read with the Token Pass-scoped key from
+GET https://ai-gateway.vercel.sh/v1/credits; local tokens from opencode and the pi/dsh
+logs are attribution on featured models, priced from core/vuse.json. --no-api keeps
+every figure local.";

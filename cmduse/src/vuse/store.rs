@@ -1,4 +1,4 @@
-// Vercel Token Pass Token Plan usage, attributed from the local harness stores.
+// Vercel Token Pass usage, attributed from the local harness stores.
 //
 // This module answers one question only: how many tokens each model and each
 // session spent on this plan. It carries no money and no plan table, because the

@@ -1,4 +1,4 @@
-// The Vercel Token Pass Token Plan half (`vuse`): the server's monthly meter through
+// The Vercel Token Pass half (`vuse`): the server's monthly meter through
 // the `vercel-token-pass` CLI, plus local token attribution from opencode's store and
 // the `pi`/`dsh` logs. Credit and dollar math lives in `cmduse_core::vuse`.
 //
