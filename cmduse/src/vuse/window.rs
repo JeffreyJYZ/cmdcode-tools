@@ -19,7 +19,7 @@ use crate::vuse::status::Meter;
 /// the label, so a fallback is visible rather than inferred from prose.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PeriodSource {
-    /// `individual.period` from `vercel-token-pass subscription tokenplan status`.
+    /// `token_pass.resets_at` from GET https://ai-gateway.vercel.sh/v1/credits.
     Server,
     /// Pinned by `--period-start`.
     Pinned,

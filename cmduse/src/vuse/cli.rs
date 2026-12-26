@@ -334,7 +334,7 @@ fn crossed_cap(meter: &Source, over: bool, notify_on_cap: bool) -> bool {
     if notify_on_cap && now_over && !over {
         crate::notify::cap(
             "vuse: limit exceeded",
-            "Vercel Token Pass Token Plan monthly quota is used up",
+            "Vercel Token Pass monthly allowance is used up",
         );
     }
     now_over
