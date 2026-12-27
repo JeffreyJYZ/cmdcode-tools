@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-12-26T00:32:50.088Z",
+	"generatedAt": "2026-12-27T23:41:09.559Z",
 	"plans": [
 		{
 			"key": "go",
@@ -2866,33 +2866,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 1046.0251046025103,
-							"requestsPerFiveHour": 313.80753138075306,
-							"requestsPerWeek": 627.6150627615061,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.000956,
-							"multiplier": 10,
-							"ability": null,
-							"tps": null,
-							"index": 14,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "glm5",
 						"name": "GLM-5",
 						"oc": null,
@@ -2981,7 +2954,7 @@
 					"odWins": 0,
 					"ties": 1,
 					"ocOnly": 21,
-					"ccOnly": 49,
+					"ccOnly": 48,
 					"odOnly": 0
 				}
 			},
@@ -5793,33 +5766,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 1046.0251046025103,
-							"requestsPerFiveHour": 313.80753138075306,
-							"requestsPerWeek": 627.6150627615061,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.000956,
-							"multiplier": 10,
-							"ability": null,
-							"tps": null,
-							"index": 12,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "glm5",
 						"name": "GLM-5",
 						"oc": null,
@@ -5908,7 +5854,7 @@
 					"odWins": 0,
 					"ties": 1,
 					"ocOnly": 21,
-					"ccOnly": 49,
+					"ccOnly": 48,
 					"odOnly": 0
 				}
 			}
@@ -9184,33 +9130,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "GOAT",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 20,
-							"requestsPerMonth": 2092.0502092050206,
-							"requestsPerFiveHour": 418.41004184100416,
-							"requestsPerWeek": 1046.0251046025103,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.00478,
-							"multiplier": 2,
-							"ability": null,
-							"tps": null,
-							"index": 17,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "glm5",
 						"name": "GLM-5",
 						"oc": null,
@@ -9299,7 +9218,7 @@
 					"odWins": 0,
 					"ties": 5,
 					"ocOnly": 17,
-					"ccOnly": 63,
+					"ccOnly": 62,
 					"odOnly": 0
 				}
 			},
@@ -12573,33 +12492,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "GOAT",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 20,
-							"requestsPerMonth": 2092.0502092050206,
-							"requestsPerFiveHour": 418.41004184100416,
-							"requestsPerWeek": 1046.0251046025103,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.00478,
-							"multiplier": 2,
-							"ability": null,
-							"tps": null,
-							"index": 14,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "glm5",
 						"name": "GLM-5",
 						"oc": null,
@@ -12688,7 +12580,7 @@
 					"odWins": 0,
 					"ties": 4,
 					"ocOnly": 17,
-					"ccOnly": 63,
+					"ccOnly": 62,
 					"odOnly": 0
 				}
 			}
@@ -16471,33 +16363,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 30,
-							"requestsPerMonth": 3138.075313807531,
-							"requestsPerFiveHour": 627.6150627615062,
-							"requestsPerWeek": 1569.0376569037655,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.006373333333333333,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 23,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "glm5",
 						"name": "GLM-5",
 						"oc": null,
@@ -16586,7 +16451,7 @@
 					"odWins": 0,
 					"ties": 9,
 					"ocOnly": 16,
-					"ccOnly": 81,
+					"ccOnly": 80,
 					"odOnly": 0
 				}
 			},
@@ -20367,33 +20232,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 30,
-							"requestsPerMonth": 3138.075313807531,
-							"requestsPerFiveHour": 627.6150627615062,
-							"requestsPerWeek": 1569.0376569037655,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.006373333333333333,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 19,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "glm5",
 						"name": "GLM-5",
 						"oc": null,
@@ -20482,7 +20320,7 @@
 					"odWins": 0,
 					"ties": 9,
 					"ocOnly": 16,
-					"ccOnly": 81,
+					"ccOnly": 80,
 					"odOnly": 0
 				}
 			}
@@ -23575,33 +23413,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 15690.376569037655,
-							"requestsPerFiveHour": 4707.112970711296,
-							"requestsPerWeek": 9414.225941422592,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.006373333333333334,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 37,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "kimik25",
 						"name": "Kimi K2.5",
 						"oc": null,
@@ -24743,7 +24554,7 @@
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 16,
-					"ccOnly": 95,
+					"ccOnly": 94,
 					"odOnly": 0
 				}
 			},
@@ -27834,33 +27645,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 15690.376569037655,
-							"requestsPerFiveHour": 4707.112970711296,
-							"requestsPerWeek": 9414.225941422592,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.006373333333333334,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 29,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "kimik25",
 						"name": "Kimi K2.5",
 						"oc": null,
@@ -29002,7 +28786,7 @@
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 16,
-					"ccOnly": 95,
+					"ccOnly": 94,
 					"odOnly": 0
 				}
 			}
@@ -32095,33 +31879,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 31380.75313807531,
-							"requestsPerFiveHour": 9414.225941422592,
-							"requestsPerWeek": 18828.451882845184,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.006373333333333334,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 42,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "kimik25",
 						"name": "Kimi K2.5",
 						"oc": null,
@@ -33263,7 +33020,7 @@
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 16,
-					"ccOnly": 95,
+					"ccOnly": 94,
 					"odOnly": 0
 				}
 			},
@@ -36354,33 +36111,6 @@
 						}
 					},
 					{
-						"key": "kimik26",
-						"name": "Kimi K2.6",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 0.95,
-								"output": 4,
-								"cacheRead": 0.16,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 31380.75313807531,
-							"requestsPerFiveHour": 9414.225941422592,
-							"requestsPerWeek": 18828.451882845184,
-							"costPerRequest": 0.00956,
-							"payPerRequest": 0.006373333333333334,
-							"multiplier": 1.5,
-							"ability": null,
-							"tps": null,
-							"index": 32,
-							"valueIndex": null,
-							"free": false
-						}
-					},
-					{
 						"key": "kimik25",
 						"name": "Kimi K2.5",
 						"oc": null,
@@ -37522,7 +37252,7 @@
 					"odWins": 0,
 					"ties": 8,
 					"ocOnly": 16,
-					"ccOnly": 95,
+					"ccOnly": 94,
 					"odOnly": 0
 				}
 			}
