@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-12-27T23:41:09.559Z",
+	"generatedAt": "2026-12-28T03:25:08.133Z",
 	"plans": [
 		{
 			"key": "go",
@@ -214,7 +214,28 @@
 							"valueIndex": 78,
 							"free": false
 						},
-						"cc": null
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 10,
+							"requestsPerMonth": 12820.51282051282,
+							"requestsPerFiveHour": 3846.1538461538457,
+							"requestsPerWeek": 7692.3076923076915,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.000078,
+							"multiplier": 10,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 44,
+							"valueIndex": 75,
+							"free": false
+						}
 					},
 					{
 						"key": "subqsavant15",
@@ -2948,12 +2969,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 21,
+					"headToHead": 22,
 					"ocWins": 2,
-					"ccWins": 18,
+					"ccWins": 19,
 					"odWins": 0,
 					"ties": 1,
-					"ocOnly": 21,
+					"ocOnly": 20,
 					"ccOnly": 48,
 					"odOnly": 0
 				}
@@ -3087,7 +3108,28 @@
 							"valueIndex": 81,
 							"free": false
 						},
-						"cc": null
+						"cc": {
+							"provider": "cc",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 10,
+							"requestsPerMonth": 12820.51282051282,
+							"requestsPerFiveHour": 3846.1538461538457,
+							"requestsPerWeek": 7692.3076923076915,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.000078,
+							"multiplier": 10,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 38,
+							"valueIndex": 71,
+							"free": false
+						}
 					},
 					{
 						"key": "subqsavant15",
@@ -5848,12 +5890,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 21,
+					"headToHead": 22,
 					"ocWins": 0,
-					"ccWins": 20,
+					"ccWins": 21,
 					"odWins": 0,
 					"ties": 1,
-					"ocOnly": 21,
+					"ocOnly": 20,
 					"ccOnly": 48,
 					"odOnly": 0
 				}
@@ -6016,7 +6058,55 @@
 							"valueIndex": 77,
 							"free": false
 						},
-						"cc": null
+						"cc": {
+							"provider": "cc",
+							"plan": "GOAT",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 15,
+							"requestsPerMonth": 19230.76923076923,
+							"requestsPerFiveHour": 3846.153846153846,
+							"requestsPerWeek": 9615.384615384615,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 46,
+							"valueIndex": 77,
+							"free": false
+						}
+					},
+					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "GOAT",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 10256.410256410258,
+							"requestsPerFiveHour": 2051.2820512820517,
+							"requestsPerWeek": 5128.205128205129,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.000975,
+							"multiplier": 1,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 38,
+							"valueIndex": 77,
+							"free": false
+						}
 					},
 					{
 						"key": "museember",
@@ -6267,33 +6357,6 @@
 							"tps": 291.28646884347,
 							"index": 46,
 							"valueIndex": 65,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "GOAT",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 3205.128205128205,
-							"requestsPerFiveHour": 641.0256410256411,
-							"requestsPerWeek": 1602.5641025641025,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00312,
-							"multiplier": 1,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 23,
-							"valueIndex": 64,
 							"free": false
 						}
 					},
@@ -9212,12 +9275,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 25,
+					"headToHead": 26,
 					"ocWins": 9,
 					"ccWins": 11,
 					"odWins": 0,
-					"ties": 5,
-					"ocOnly": 17,
+					"ties": 6,
+					"ocOnly": 16,
 					"ccOnly": 62,
 					"odOnly": 0
 				}
@@ -9378,7 +9441,28 @@
 							"valueIndex": 81,
 							"free": false
 						},
-						"cc": null
+						"cc": {
+							"provider": "cc",
+							"plan": "GOAT",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 15,
+							"requestsPerMonth": 19230.76923076923,
+							"requestsPerFiveHour": 3846.153846153846,
+							"requestsPerWeek": 9615.384615384615,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 39,
+							"valueIndex": 72,
+							"free": false
+						}
 					},
 					{
 						"key": "subqsavant15",
@@ -9473,6 +9557,33 @@
 							"tps": 257.386487710299,
 							"index": 43,
 							"valueIndex": 66,
+							"free": false
+						}
+					},
+					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "GOAT",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 10,
+							"requestsPerMonth": 10256.410256410258,
+							"requestsPerFiveHour": 2051.2820512820517,
+							"requestsPerWeek": 5128.205128205129,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.000975,
+							"multiplier": 1,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 32,
+							"valueIndex": 73,
 							"free": false
 						}
 					},
@@ -9677,33 +9788,6 @@
 							"tps": null,
 							"index": 8,
 							"valueIndex": 62,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "GOAT",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 10,
-							"requestsPerMonth": 3205.128205128205,
-							"requestsPerFiveHour": 641.0256410256411,
-							"requestsPerWeek": 1602.5641025641025,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00312,
-							"multiplier": 1,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 19,
-							"valueIndex": 61,
 							"free": false
 						}
 					},
@@ -12574,12 +12658,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 25,
+					"headToHead": 26,
 					"ocWins": 8,
 					"ccWins": 13,
 					"odWins": 0,
-					"ties": 4,
-					"ocOnly": 17,
+					"ties": 5,
+					"ocOnly": 16,
 					"ccOnly": 62,
 					"odOnly": 0
 				}
@@ -12691,6 +12775,33 @@
 						"cc": null
 					},
 					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 20,
+							"requestsPerMonth": 20512.820512820515,
+							"requestsPerFiveHour": 4102.564102564103,
+							"requestsPerWeek": 10256.410256410258,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.000975,
+							"multiplier": 1,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 47,
+							"valueIndex": 81,
+							"free": false
+						}
+					},
+					{
 						"key": "deepseekv41flashfast",
 						"name": "DeepSeek V4.1 Flash 1214 Fast",
 						"oc": {
@@ -12718,6 +12829,54 @@
 						"cc": null
 					},
 					{
+						"key": "kimik32flash",
+						"name": "Kimi K3.2 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 15,
+							"requestsPerMonth": 19230.76923076923,
+							"requestsPerFiveHour": 3846.153846153846,
+							"requestsPerWeek": 9615.384615384615,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 46,
+							"valueIndex": 74,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 25,
+							"requestsPerMonth": 32051.28205128205,
+							"requestsPerFiveHour": 6410.25641025641,
+							"requestsPerWeek": 16025.641025641025,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.000624,
+							"multiplier": 1.25,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 53,
+							"valueIndex": 78,
+							"free": false
+						}
+					},
+					{
 						"key": "museember",
 						"name": "Muse Ember",
 						"oc": null,
@@ -12743,33 +12902,6 @@
 							"valueIndex": 77,
 							"free": false
 						}
-					},
-					{
-						"key": "kimik32flash",
-						"name": "Kimi K3.2 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.3,
-								"output": 1.2,
-								"cacheRead": 0.006,
-								"cacheWrite": 0.3
-							},
-							"allowance": 15,
-							"requestsPerMonth": 19230.76923076923,
-							"requestsPerFiveHour": 3846.153846153846,
-							"requestsPerWeek": 9615.384615384615,
-							"costPerRequest": 0.00078,
-							"payPerRequest": 0.00052,
-							"multiplier": 1.5,
-							"ability": 43.6525028354744,
-							"tps": null,
-							"index": 46,
-							"valueIndex": 74,
-							"free": false
-						},
-						"cc": null
 					},
 					{
 						"key": "claudehaiku55",
@@ -13020,33 +13152,6 @@
 							"tps": 291.28646884347,
 							"index": 53,
 							"valueIndex": 67,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 20,
-							"requestsPerMonth": 6410.25641025641,
-							"requestsPerFiveHour": 1282.0512820512822,
-							"requestsPerWeek": 3205.128205128205,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00312,
-							"multiplier": 1,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 32,
-							"valueIndex": 66,
 							"free": false
 						}
 					},
@@ -16445,12 +16550,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 26,
-					"ocWins": 15,
+					"headToHead": 27,
+					"ocWins": 16,
 					"ccWins": 2,
 					"odWins": 0,
 					"ties": 9,
-					"ocOnly": 16,
+					"ocOnly": 15,
 					"ccOnly": 80,
 					"odOnly": 0
 				}
@@ -16611,7 +16716,55 @@
 							"valueIndex": 78,
 							"free": false
 						},
-						"cc": null
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 25,
+							"requestsPerMonth": 32051.28205128205,
+							"requestsPerFiveHour": 6410.25641025641,
+							"requestsPerWeek": 16025.641025641025,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.000624,
+							"multiplier": 1.25,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 44,
+							"valueIndex": 72,
+							"free": false
+						}
+					},
+					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Pro",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 20,
+							"requestsPerMonth": 20512.820512820515,
+							"requestsPerFiveHour": 4102.564102564103,
+							"requestsPerWeek": 10256.410256410258,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.000975,
+							"multiplier": 1,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 39,
+							"valueIndex": 75,
+							"free": false
+						}
 					},
 					{
 						"key": "subqsavant15",
@@ -16915,33 +17068,6 @@
 							"ability": 33.5236430325685,
 							"tps": 291.28646884347,
 							"index": 45,
-							"valueIndex": 62,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Pro",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 20,
-							"requestsPerMonth": 6410.25641025641,
-							"requestsPerFiveHour": 1282.0512820512822,
-							"requestsPerWeek": 3205.128205128205,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00312,
-							"multiplier": 1,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 27,
 							"valueIndex": 62,
 							"free": false
 						}
@@ -20314,12 +20440,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 26,
-					"ocWins": 13,
+					"headToHead": 27,
+					"ocWins": 14,
 					"ccWins": 4,
 					"odWins": 0,
 					"ties": 9,
-					"ocOnly": 16,
+					"ocOnly": 15,
 					"ccOnly": 80,
 					"odOnly": 0
 				}
@@ -20404,6 +20530,33 @@
 						}
 					},
 					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 153846.15384615384,
+							"requestsPerFiveHour": 46153.84615384615,
+							"requestsPerWeek": 92307.6923076923,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.00065,
+							"multiplier": 1.5,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 63,
+							"valueIndex": 91,
+							"free": false
+						}
+					},
+					{
 						"key": "deepseekv41flash",
 						"name": "DeepSeek V4.1 Flash 1214",
 						"oc": {
@@ -20429,6 +20582,54 @@
 							"free": false
 						},
 						"cc": null
+					},
+					{
+						"key": "kimik32flash",
+						"name": "Kimi K3.2 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 15,
+							"requestsPerMonth": 19230.76923076923,
+							"requestsPerFiveHour": 3846.153846153846,
+							"requestsPerWeek": 9615.384615384615,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 40,
+							"valueIndex": 66,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 150,
+							"requestsPerMonth": 192307.6923076923,
+							"requestsPerFiveHour": 57692.307692307695,
+							"requestsPerWeek": 115384.61538461539,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 65,
+							"valueIndex": 85,
+							"free": false
+						}
 					},
 					{
 						"key": "museember",
@@ -20556,33 +20757,6 @@
 							"tps": 228.66943256782,
 							"index": 42,
 							"valueIndex": 78,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 48076.92307692308,
-							"requestsPerFiveHour": 14423.076923076924,
-							"requestsPerWeek": 28846.153846153848,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00208,
-							"multiplier": 1.5,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 50,
-							"valueIndex": 76,
 							"free": false
 						}
 					},
@@ -20849,33 +21023,6 @@
 							"valueIndex": 67,
 							"free": false
 						}
-					},
-					{
-						"key": "kimik32flash",
-						"name": "Kimi K3.2 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.3,
-								"output": 1.2,
-								"cacheRead": 0.006,
-								"cacheWrite": 0.3
-							},
-							"allowance": 15,
-							"requestsPerMonth": 19230.76923076923,
-							"requestsPerFiveHour": 3846.153846153846,
-							"requestsPerWeek": 9615.384615384615,
-							"costPerRequest": 0.00078,
-							"payPerRequest": 0.00052,
-							"multiplier": 1.5,
-							"ability": 43.6525028354744,
-							"tps": null,
-							"index": 40,
-							"valueIndex": 66,
-							"free": false
-						},
-						"cc": null
 					},
 					{
 						"key": "claudeopus55",
@@ -24548,12 +24695,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 26,
+					"headToHead": 27,
 					"ocWins": 14,
 					"ccWins": 4,
 					"odWins": 0,
-					"ties": 8,
-					"ocOnly": 16,
+					"ties": 9,
+					"ocOnly": 15,
 					"ccOnly": 94,
 					"odOnly": 0
 				}
@@ -24663,6 +24810,81 @@
 						}
 					},
 					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 150,
+							"requestsPerMonth": 153846.15384615384,
+							"requestsPerFiveHour": 46153.84615384615,
+							"requestsPerWeek": 92307.6923076923,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.00065,
+							"multiplier": 1.5,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 57,
+							"valueIndex": 86,
+							"free": false
+						}
+					},
+					{
+						"key": "kimik32flash",
+						"name": "Kimi K3.2 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 60,
+							"requestsPerMonth": 76923.07692307692,
+							"requestsPerFiveHour": 15384.615384615385,
+							"requestsPerWeek": 38461.53846153846,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 49,
+							"valueIndex": 73,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 10x",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 150,
+							"requestsPerMonth": 192307.6923076923,
+							"requestsPerFiveHour": 57692.307692307695,
+							"requestsPerWeek": 115384.61538461539,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 60,
+							"valueIndex": 81,
+							"free": false
+						}
+					},
+					{
 						"key": "museember",
 						"name": "Muse Ember",
 						"oc": null,
@@ -24765,33 +24987,6 @@
 						}
 					},
 					{
-						"key": "kimik32flash",
-						"name": "Kimi K3.2 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go Plus",
-							"pricing": {
-								"input": 0.3,
-								"output": 1.2,
-								"cacheRead": 0.006,
-								"cacheWrite": 0.3
-							},
-							"allowance": 60,
-							"requestsPerMonth": 76923.07692307692,
-							"requestsPerFiveHour": 15384.615384615385,
-							"requestsPerWeek": 38461.53846153846,
-							"costPerRequest": 0.00078,
-							"payPerRequest": 0.00052,
-							"multiplier": 1.5,
-							"ability": 43.6525028354744,
-							"tps": null,
-							"index": 49,
-							"valueIndex": 73,
-							"free": false
-						},
-						"cc": null
-					},
-					{
 						"key": "subqsavant15",
 						"name": "SubQ Savant 1.5",
 						"oc": {
@@ -24890,33 +25085,6 @@
 							"tps": 228.66943256782,
 							"index": 34,
 							"valueIndex": 72,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 10x",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 150,
-							"requestsPerMonth": 48076.92307692308,
-							"requestsPerFiveHour": 14423.076923076924,
-							"requestsPerWeek": 28846.153846153848,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00208,
-							"multiplier": 1.5,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 43,
-							"valueIndex": 71,
 							"free": false
 						}
 					},
@@ -28780,12 +28948,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 26,
+					"headToHead": 27,
 					"ocWins": 14,
 					"ccWins": 4,
 					"odWins": 0,
-					"ties": 8,
-					"ocOnly": 16,
+					"ties": 9,
+					"ocOnly": 15,
 					"ccOnly": 94,
 					"odOnly": 0
 				}
@@ -28843,6 +29011,33 @@
 						}
 					},
 					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 307692.3076923077,
+							"requestsPerFiveHour": 92307.6923076923,
+							"requestsPerWeek": 184615.3846153846,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.00065,
+							"multiplier": 1.5,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 65,
+							"valueIndex": 92,
+							"free": false
+						}
+					},
+					{
 						"key": "deepseekv41flash1214",
 						"name": "DeepSeek V4.1 Flash 1214",
 						"oc": null,
@@ -28866,6 +29061,54 @@
 							"tps": 213.041771092316,
 							"index": 75,
 							"valueIndex": 91,
+							"free": false
+						}
+					},
+					{
+						"key": "kimik32flash",
+						"name": "Kimi K3.2 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 15,
+							"requestsPerMonth": 19230.76923076923,
+							"requestsPerFiveHour": 3846.153846153846,
+							"requestsPerWeek": 9615.384615384615,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 37,
+							"valueIndex": 63,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 300,
+							"requestsPerMonth": 384615.3846153846,
+							"requestsPerFiveHour": 115384.61538461539,
+							"requestsPerWeek": 230769.23076923078,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 68,
+							"valueIndex": 86,
 							"free": false
 						}
 					},
@@ -29022,33 +29265,6 @@
 							"tps": 257.386487710299,
 							"index": 69,
 							"valueIndex": 79,
-							"free": false
-						}
-					},
-					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 96153.84615384616,
-							"requestsPerFiveHour": 28846.153846153848,
-							"requestsPerWeek": 57692.307692307695,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00208,
-							"multiplier": 1.5,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 53,
-							"valueIndex": 78,
 							"free": false
 						}
 					},
@@ -29498,33 +29714,6 @@
 							"valueIndex": 65,
 							"free": false
 						}
-					},
-					{
-						"key": "kimik32flash",
-						"name": "Kimi K3.2 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go",
-							"pricing": {
-								"input": 0.3,
-								"output": 1.2,
-								"cacheRead": 0.006,
-								"cacheWrite": 0.3
-							},
-							"allowance": 15,
-							"requestsPerMonth": 19230.76923076923,
-							"requestsPerFiveHour": 3846.153846153846,
-							"requestsPerWeek": 9615.384615384615,
-							"costPerRequest": 0.00078,
-							"payPerRequest": 0.00052,
-							"multiplier": 1.5,
-							"ability": 43.6525028354744,
-							"tps": null,
-							"index": 37,
-							"valueIndex": 63,
-							"free": false
-						},
-						"cc": null
 					},
 					{
 						"key": "hy4flash",
@@ -33014,12 +33203,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 26,
+					"headToHead": 27,
 					"ocWins": 14,
 					"ccWins": 4,
 					"odWins": 0,
-					"ties": 8,
-					"ocOnly": 16,
+					"ties": 9,
+					"ocOnly": 15,
 					"ccOnly": 94,
 					"odOnly": 0
 				}
@@ -33102,6 +33291,33 @@
 						}
 					},
 					{
+						"key": "deepseekv41flashultrafast",
+						"name": "DeepSeek V4.1 Flash Ultrafast",
+						"oc": null,
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.375,
+								"output": 1.5,
+								"cacheRead": 0.0075,
+								"cacheWrite": null
+							},
+							"allowance": 300,
+							"requestsPerMonth": 307692.3076923077,
+							"requestsPerFiveHour": 92307.6923076923,
+							"requestsPerWeek": 184615.3846153846,
+							"costPerRequest": 0.000975,
+							"payPerRequest": 0.00065,
+							"multiplier": 1.5,
+							"ability": 40.6,
+							"tps": 1000,
+							"index": 60,
+							"valueIndex": 90,
+							"free": false
+						}
+					},
+					{
 						"key": "deepseekv41flash",
 						"name": "DeepSeek V4.1 Flash 1214",
 						"oc": {
@@ -33127,6 +33343,54 @@
 							"free": false
 						},
 						"cc": null
+					},
+					{
+						"key": "kimik32flash",
+						"name": "Kimi K3.2 Flash",
+						"oc": {
+							"provider": "oc-go",
+							"plan": "Go Plus",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 60,
+							"requestsPerMonth": 76923.07692307692,
+							"requestsPerFiveHour": 15384.615384615385,
+							"requestsPerWeek": 38461.53846153846,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 43,
+							"valueIndex": 70,
+							"free": false
+						},
+						"cc": {
+							"provider": "cc",
+							"plan": "Max 20x",
+							"pricing": {
+								"input": 0.3,
+								"output": 1.2,
+								"cacheRead": 0.006,
+								"cacheWrite": 0.3
+							},
+							"allowance": 300,
+							"requestsPerMonth": 384615.3846153846,
+							"requestsPerFiveHour": 115384.61538461539,
+							"requestsPerWeek": 230769.23076923078,
+							"costPerRequest": 0.00078,
+							"payPerRequest": 0.00052,
+							"multiplier": 1.5,
+							"ability": 43.6525028354744,
+							"tps": null,
+							"index": 62,
+							"valueIndex": 85,
+							"free": false
+						}
 					},
 					{
 						"key": "museember",
@@ -33333,33 +33597,6 @@
 						}
 					},
 					{
-						"key": "deepseekv41flashultrafast",
-						"name": "DeepSeek V4.1 Flash Ultrafast",
-						"oc": null,
-						"cc": {
-							"provider": "cc",
-							"plan": "Max 20x",
-							"pricing": {
-								"input": 1.2,
-								"output": 4.8,
-								"cacheRead": 0.024,
-								"cacheWrite": null
-							},
-							"allowance": 300,
-							"requestsPerMonth": 96153.84615384616,
-							"requestsPerFiveHour": 28846.153846153848,
-							"requestsPerWeek": 57692.307692307695,
-							"costPerRequest": 0.00312,
-							"payPerRequest": 0.00208,
-							"multiplier": 1.5,
-							"ability": 40.6,
-							"tps": 1000,
-							"index": 46,
-							"valueIndex": 74,
-							"free": false
-						}
-					},
-					{
 						"key": "mistral5nano",
 						"name": "Mistral 5 Nano",
 						"oc": null,
@@ -33412,33 +33649,6 @@
 							"valueIndex": 71,
 							"free": false
 						}
-					},
-					{
-						"key": "kimik32flash",
-						"name": "Kimi K3.2 Flash",
-						"oc": {
-							"provider": "oc-go",
-							"plan": "Go Plus",
-							"pricing": {
-								"input": 0.3,
-								"output": 1.2,
-								"cacheRead": 0.006,
-								"cacheWrite": 0.3
-							},
-							"allowance": 60,
-							"requestsPerMonth": 76923.07692307692,
-							"requestsPerFiveHour": 15384.615384615385,
-							"requestsPerWeek": 38461.53846153846,
-							"costPerRequest": 0.00078,
-							"payPerRequest": 0.00052,
-							"multiplier": 1.5,
-							"ability": 43.6525028354744,
-							"tps": null,
-							"index": 43,
-							"valueIndex": 70,
-							"free": false
-						},
-						"cc": null
 					},
 					{
 						"key": "claudeopus56",
@@ -37246,12 +37456,12 @@
 					}
 				],
 				"tally": {
-					"headToHead": 26,
+					"headToHead": 27,
 					"ocWins": 14,
 					"ccWins": 4,
 					"odWins": 0,
-					"ties": 8,
-					"ocOnly": 16,
+					"ties": 9,
+					"ocOnly": 15,
 					"ccOnly": 94,
 					"odOnly": 0
 				}
